@@ -1,43 +1,563 @@
 <!doctype html>
 <html lang="es">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>El rey ha muerto</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;700;800&display=swap">
 <style>
-body { font: 28px sans-serif; text-align: center; }
-button { font-size: 28px; padding: 16px; margin: 8px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { font: 500 17px/1.3 Urbanist, sans-serif; background: #dfdfdf; color: #111; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 29px; line-height: 1.05; letter-spacing: -.02em; }
+h2 { font-size: 18px; }
+button { font: 700 17px/1.15 Urbanist, sans-serif; color: #111; background: #fff; border: 0; border-radius: 22px; min-height: 48px; padding: 6px 10px; }
+button.si, .negra { background: #111; color: #fff; }
+button.fin { width: 100%; min-height: 56px; border-radius: 28px; font-size: 20px; font-weight: 800; }
+button:disabled { background: #c6c6c6; color: #444; }
+small { font-size: 15px; color: #555; }
+.negra small, .si small { color: #ccc; }
+[data-a] { cursor: pointer; }
+svg { display: block; }
+.ic { width: 28px; height: 28px; margin: 0 auto 3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.g { display: grid; grid-gap: 10px; align-content: start; }
+.c2 { grid-template-columns: 1fr 1fr; }
+.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; }
+.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 8px; }
+.t { background: #fff; border-radius: 26px; padding: 16px; }
+.t.negra { background: #111; }
+.f { display: flex; align-items: center; justify-content: space-between; }
+.esc { flex: none; width: 26px; height: 31px; border-radius: 4px 4px 13px 13px; margin-right: 10px; }
+.crece { flex: 1; min-width: 0; }
+.mas { width: 46px; min-height: 46px; padding: 0; border-radius: 23px; background: #e4e4e4; font-size: 25px; }
+.num { min-width: 40px; text-align: center; font-size: 24px; font-weight: 800; }
+.tacha { text-decoration: line-through; opacity: .6; background: transparent; }
+.hueco { background: transparent; border: 2px dashed #777; color: #444; }
+
+/* Móvil */
+#movil { height: 100%; display: flex; flex-direction: column; }
+#cab { margin: 10px 12px; padding: 0 16px; height: 52px; flex: none; background: #fff; border-radius: 26px; font-size: 19px; font-weight: 800; }
+#cab span { margin-left: 13px; }
+#mapa { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: #e9e9e9; }
+#mapa svg { width: 772px; height: 728px; }
+#pag { padding: 14px 14px 10px; }
+#pag.llena { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+#nav { flex: none; margin: 0 12px 12px; padding: 6px; border-radius: 32px; }
+#nav button { background: transparent; color: #fff; font-size: 14px; padding: 0; min-height: 46px; }
+#nav button.si { background: #fff; color: #111; }
+
+/* iPad */
+#mesa { height: 100%; padding: 12px; display: flex; }
+#mesa > svg { height: 100%; flex: 0 1 auto; max-width: 76%; border-radius: 28px; background: #e9e9e9; }
+#lado { flex: 1; min-width: 200px; margin-left: 12px; overflow: auto; }
+#reloj { font-size: 58px; line-height: 1; font-weight: 700; letter-spacing: -.04em; }
 </style>
+</head>
 <body>
-<h1 id="titulo"></h1>
-<div id="zona"></div>
+<div id="movil" hidden>
+  <div id="cab" class="f"></div>
+  <div id="mapa"><svg viewBox="0 0 772 728"></svg></div>
+  <div id="pag"></div>
+  <div id="nav" class="g c4 negra"></div>
+</div>
+<div id="mesa" hidden><svg viewBox="0 0 772 728"></svg><div id="lado" class="g"></div></div>
+
 <script src="https://unpkg.com/playroomkit@0.0.97/multiplayer.full.umd.js" crossorigin="anonymous"></script>
 <script>
-const P = Playroom, jugadores = [];
-const titulo = document.getElementById('titulo');
-const zona = document.getElementById('zona');
+// ---------- 1. AJUSTES ----------
+const SEGUNDOS = 180, TROPAS = 3, MONEDAS = 5;
+const P = Playroom, $ = id => document.getElementById(id);
+const CASA = [['Lobo', '#cf4a3f', '#fff'], ['León', '#f0b740', '#111'], ['Ciervo', '#6cc09c', '#111'], ['Cuervo', '#5d50b0', '#fff']];
+const QUIEN = ['Reina', 'Consejero', 'Bufón', 'Capitán', 'Obispo', 'Médica'];
+const ARMA = ['Daga', 'Veneno', 'Ballesta', 'Soga', 'Maza', 'Hacha'];
+const LUGAR = ['Faro Viejo', 'Abadía', 'Molino Alto', 'Cantera', 'Las Minas', 'Puerto Gris', 'Bosque Negro', 'Catedral', 'Fragua', 'Torre Rota', 'Posada', 'Cripta', 'Mercado', 'Puente', 'Termas', 'Salinas', 'Huerto', 'Viñedo', 'Archivo', 'Fortaleza'];
+const REGION = [0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3];
+const ZONA = [['Costa Norte', 12, 26, 'start'], ['Sierra Alta', 760, 26, 'end'], ['Marca Sur', 12, 716, 'start'], ['Valle Real', 760, 716, 'end']];
 
-P.onPlayerJoin(j => jugadores.push(j));
+// ---------- 2. MAPA Y DIBUJOS ----------
+const VECINO = [[1,5], [0,2,6,7], [1,3,7], [2,4,7,8], [3,9], [0,6,10], [1,5,7,11,12], [1,2,3,6,8,12], [3,7,9,13,14], [4,8,14], [5,11,15], [6,10,12,15,16], [6,7,11,13,17], [8,12,14,17,18,19], [8,9,13,19], [10,11,16], [11,15,17], [12,13,16,18], [13,17,19], [13,14,18]];
+const CENTRO = [[103,146], [248,152], [388,84], [510,124], [661,134], [99,250], [245,307], [412,234], [561,325], [682,220], [68,484], [212,488], [363,400], [507,491], [665,428], [113,581], [250,634], [406,597], [551,651], [662,569]];
+const FORMA = [
+'37,180 37,181 37,182 38,182 38,183 39,183 39,184 40,184 41,184 82,186 127,190 161,192 162,192 162,191 163,191 164,191 164,190 165,189 165,188 163,152 162,107 162,106 163,61 163,60 163,44 163,43 163,42 162,42 162,41 161,41 160,40 159,40 158,40 112,48 112,49 66,64 65,65 64,65 64,66 63,67 46,108 46,109 41,158 40,159',
+'318,197 331,176 322,131 311,87 301,42 299,30 262,35 218,40 169,34 169,60 168,106 169,152 171,198 236,206 301,213',
+'379,164 425,148 431,102 439,56 444,32 426,37 386,31 346,34 304,29 299,30 301,42 311,87 322,131 331,176',
+'476,178 521,219 561,203 602,190 595,145 588,101 588,55 588,24 564,21 517,17 469,24 444,32 439,56 431,102 425,148',
+'588,55 588,101 595,145 602,190 610,193 617,197 660,185 704,174 736,167 735,159 724,113 697,74 652,54 613,28 588,24',
+'151,312 169,256 171,198 126,196 82,192 37,190 29,190 27,202 30,247 23,285 35,325 36,340 60,348 103,359 146,369',
+'236,206 171,198 169,256 151,312 146,369 146,370 189,382 235,375 278,385 308,350 342,320 321,267 301,213',
+'321,267 342,320 403,329 459,353 471,305 505,266 521,219 476,178 425,148 379,164 331,176 318,197 301,213',
+'505,266 471,305 459,353 460,354 460,355 501,373 542,389 581,410 624,374 666,337 640,293 635,243 617,197 610,193 602,190 561,203 521,219',
+'704,174 660,185 617,197 635,243 640,293 666,337 711,346 755,358 759,359 752,324 746,286 732,250 739,205 736,167',
+'103,359 60,348 36,340 37,362 31,399 25,438 11,483 21,524 23,533 29,532 73,522 117,513 127,465 128,416 146,370 146,369',
+'301,543 305,539 303,487 281,437 278,385 235,375 189,382 146,370 128,416 127,465 117,513 157,535 193,564 246,562 298,547',
+'308,350 278,385 281,437 303,487 305,539 358,519 414,512 424,458 447,408 460,355 460,354 459,353 403,329 342,320',
+'589,467 581,410 542,389 501,373 460,355 447,408 424,458 414,512 459,547 507,579 544,575 580,565 598,544 610,520',
+'755,358 711,346 666,337 624,374 581,410 589,467 610,520 655,514 701,508 746,505 747,505 750,480 745,438 756,401 759,362 759,359',
+'157,535 117,513 73,522 29,532 23,533 29,570 45,614 73,652 110,682 169,681 170,681 175,652 184,608 193,564',
+'246,562 193,564 184,608 175,652 170,681 218,684 264,683 305,691 339,703 333,690 323,642 315,593 298,547',
+'459,547 414,512 358,519 305,539 301,543 298,547 315,593 323,642 333,690 339,703 344,704 386,699 427,701 460,698 475,664 488,620 507,579',
+'544,575 507,579 488,620 475,664 460,698 469,697 514,701 564,704 607,687 640,675 627,649 603,607 580,565',
+'739,516 739,515 739,514 738,513 738,512 737,512 736,512 735,512 701,514 656,519 656,520 616,525 615,526 614,526 614,527 613,527 603,547 602,548 589,563 589,564 589,565 588,565 588,566 588,567 589,567 589,568 608,604 632,646 642,665 642,666 643,666 644,666 644,667 645,667 646,667 646,666 648,666 649,666 649,665 650,665 680,634 680,633 714,604 715,604 715,603 735,567 735,566 739,521'
+];
+const FRONTERA = [
+'331,177 299,30',
+'379,164 425,147',
+'331,176 379,164',
+'476,178 522,219',
+'425,147 476,178',
+'36,340 60,348 146,369',
+'146,370 189,382 235,375 279,385',
+'278,385 308,350 342,320',
+'459,353 472,305 505,266 521,219',
+'342,320 403,329 459,353',
+'460,354 542,389 582,410',
+'581,410 665,336',
+'665,336 758,358',
+'304,540 303,487 281,438 278,385',
+'305,539 358,518 414,511',
+'414,511 459,546 507,579',
+'460,698 475,664 488,620 506,579'
+];
+const DIBUJO = [
+'M9 21l1-12h4l1 12zM8 9h8M10 9V5h4v4M3 5l4 1M21 5l-4 1M6 21h12',
+'M4 21V12l5-4 5 4v9zM14 21V7l3-4 3 4v14zM8 21v-4h2v4',
+'M9 21l1-10h4l1 10zM12 10L5 4M12 10l7-6M12 10l-7 5M12 10l7 5',
+'M3 20h18v-6h-6V8H9v6H3zM9 14v6M15 14v6M9 14h6',
+'M2 20l6-12 4 6 3-5 7 11zM10 20v-3h3v3',
+'M10 4.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 6.5V21M8 10h8M4 14c1 5 4 7 8 7s7-2 8-7',
+'M8 3l5 7h-2l4 7H2l4-7H3zM8 17v4M17 8l4 6h-2l3 4h-5M18 18v3',
+'M4 21V8l2.5-5L9 8v13M15 21V8l2.5-5L20 8v13M9 12l3-3 3 3M4 21h16M11 21v-4h2v4',
+'M3 8h13c0 3-2 5-5 5v3h4v4H6v-4h3v-3C5 13 3 11 3 8zM16 9h5',
+'M7 21V9l2 2 2-4 2 3 4-2v13zM11 21v-4h2v4',
+'M5 8h11v12H5zM16 11h3a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 19 17h-3M5 8c0-4 4-5 6-3 3-1 5 0 5 3M9 12v4M12.5 12v4',
+'M5 21V10a7 7 0 0 1 14 0v11M12 8v7M9.5 10.5h5M3 21h18',
+'M4 10v10h16V10M3 10l2-6h14l2 6zM9 4l-1 6M15 4l1 6M9 20v-6h6v6',
+'M2 10h20M2 19V8M22 19V8M5 19c0-8 14-8 14 0M8 10v4M16 10v4',
+'M3 15c3-3 6 3 9 0s6 3 9 0M3 20c3-3 6 3 9 0s6 3 9 0M8 11c-2-3 2-4 0-7M14 11c-2-3 2-4 0-7',
+'M2 19l5-9 5 9M10 15l5-9 7 13M2 19h20',
+'M12 21v-8M8 21h8M6.5 8.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M12 13l3-3',
+'M6.2 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0M13.2 11a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0M9.7 12a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0M7.7 16a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0M11.7 16a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0M9.7 20a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0M12 9V3M12 5c2-2 5-2 6 0-2 1-4 1-6 0',
+'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 4v16',
+'M3 21V7h3v2h3V7h6v2h3V7h3v14zM10 21v-5a2 2 0 0 1 4 0v5'
+];
+const ICONO = {
+'Reina': 'M4 19h16M4 15.5L3 6l5 4 4-6 4 6 5-4-1 9.5z',
+'Consejero': 'M9 4h10v13a3 3 0 0 1-3 3H7a3 3 0 0 0 2-3zM5 7V6a2 2 0 0 1 4 0M5 7h4M12 8h4M12 12h4',
+'Bufón': 'M6 17h12v3H6zM6 17C7 12 6 9 3.5 10M18 17c-1-5 0-8 2.5-7M6.5 13C7 9 9 7 12 5c3 2 5 4 5.5 8M12 17V8M1.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M19.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M10.5 3.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0',
+'Capitán': 'M5 20V11a7 7 0 0 1 14 0v9h-5v-6h-4v6zM12 4v6',
+'Obispo': 'M6 20C5 13 7 8 12 3c5 5 7 10 6 17zM12 8v8M9 11h6',
+'Médica': 'M4 11h16c0 5-3 8-8 8s-8-3-8-8zM8 21h8M13 11l5-8',
+'Daga': 'M12 2l2.5 4v9h-5V6zM7 15h10M12 15v6',
+'Veneno': 'M10 3h4v5l4 6v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-5l4-6zM6 15h12',
+'Ballesta': 'M3 9c5-5 13-5 18 0M3 9l9 7 9-7M12 3v18',
+'Soga': 'M12 2v8M10 8h4M6.5 15.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0',
+'Maza': 'M4 20l9-9M16 2v2M22 8h-2M20.5 3.5L19 5M11 3.5L13 5M12 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',
+'Hacha': 'M6 21L15 5M13 4c4-1 7 1 8 5-3 2-7 1-10-1z'
+};
 
-P.insertCoin({ streamMode: true }).then(() => {
-  if (P.isStreamScreen()) {
-    titulo.textContent = 'El rey ha muerto';
-    setInterval(() => {
-      zona.innerText = jugadores.map(j =>
-        j.getProfile().name + (j.getState('orden') ? ': listo' : ': pensando')
-      ).join('\n');
-    }, 500);
-  } else {
-    titulo.textContent = 'Tu orden secreta';
-    ['Atacar', 'Defender', 'Investigar'].forEach(orden => {
-      const b = document.createElement('button');
-      b.textContent = orden;
-      b.onclick = () => {
-        P.myPlayer().setState('orden', orden);
-        titulo.textContent = 'Has elegido: ' + orden;
-      };
-      zona.append(b);
+// ---------- 3. UTILIDADES ----------
+const jugadores = [];
+const azar = a => a[Math.floor(Math.random() * a.length)];
+const dado = () => 1 + Math.floor(Math.random() * 6);
+const baraja = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const limpia = s => String(s).replace(/[&<>"]/g, '');
+const leer = () => P.getState('g');
+const guarda = g => P.setState('g', g, true);
+const clave = g => g.p + '-' + g.r;
+const de = k => jugadores.find(j => j.getState('casa') === k);
+const nom = k => CASA[k][0];
+const par = (a, b) => Math.min(a, b) + '' + Math.max(a, b);
+const tierras = (g, k) => LUGAR.map((_, i) => i).filter(i => g.due[i] === k);
+const tropas = (g, k) => tierras(g, k).reduce((s, i) => s + g.tro[i], 0);
+const vivos = g => [0, 1, 2, 3].filter(k => g.j[k]);
+const escudo = k => `<div class="esc" style="background:${CASA[k][1]}"></div>`;
+const ic = n => `<svg class="ic" viewBox="0 0 24 24"><path d="${ICONO[n] || DIBUJO[LUGAR.indexOf(n)]}"/></svg>`;
+const reloj = g => { const s = Math.max(0, Math.ceil((g.fin - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+
+// ---------- 4. REGLAS (las ejecuta el móvil anfitrión) ----------
+function nueva() {
+  const ks = [0, 1, 2, 3].filter(de), sol = [azar(QUIEN), azar(ARMA), azar(LUGAR)];
+  const mazo = baraja(QUIEN.concat(ARMA, LUGAR).filter(c => !sol.includes(c)));
+  const cada = Math.floor(mazo.length / ks.length);
+  const g = { p: Date.now(), r: 0, sol, j: [null, null, null, null], due: [], tro: [], pac: {}, acu: [], log: ['Alguien ha matado al rey.'], hechos: {}, marca: [], gana: null };
+  ks.forEach(k => { g.j[k] = { n: limpia(de(k).getProfile().name).slice(0, 14), m: MONEDAS, res: 0, c: mazo.splice(0, cada), s: {}, av: [], ban: 0 }; });
+  g.vista = mazo;
+  baraja(LUGAR.map((_, i) => i)).forEach((t, i) => { g.due[t] = ks[i % ks.length]; g.tro[t] = TROPAS; });
+  ronda(g);
+  guarda(g);
+}
+
+function ronda(g) {
+  g.r++; g.fin = Date.now() + SEGUNDOS * 1000; g.hechos = {};
+  vivos(g).forEach(k => {
+    const t = tierras(g, k), regiones = [0, 1, 2, 3].filter(z => REGION.every((x, i) => x !== z || g.due[i] === k)).length;
+    g.j[k].m += t.length + (g.due[4] === k ? 1 : 0);
+    g.j[k].res += Math.max(2, Math.floor(t.length / 2)) + 2 * regiones;
+  });
+  Object.keys(g.pac).forEach(x => { if (g.pac[x] < g.r) delete g.pac[x]; });
+}
+
+function ensena(g, dueno, a, solo) {
+  let c = g.j[dueno].c.filter(x => !solo || solo.includes(x));
+  const nuevas = c.filter(x => g.j[a].s[x] === undefined);
+  if (!solo && nuevas.length) c = nuevas;
+  if (!c.length) return false;
+  const x = azar(c);
+  g.j[a].s[x] = dueno;
+  g.j[a].av.push(`${nom(dueno)} tiene: ${x}`);
+  return true;
+}
+
+function resolver(g) {
+  const ks = vivos(g), log = [], O = {}, def = {}, van = [], ataques = {}, antes = g.due.slice();
+  g.marca = [];
+  ks.forEach(k => {
+    const p = de(k), o = p && p.getState('ord');
+    O[k] = o && o.r === clave(g) ? o : { rec: {}, ord: [], esp: null };
+    g.j[k].av = [];
+  });
+  // Reclutar: primero las tropas gratis, luego a 2 monedas
+  ks.forEach(k => Object.keys(O[k].rec).forEach(t => {
+    for (let i = 0; i < O[k].rec[t] && g.due[t] === k; i++) {
+      if (g.j[k].res > 0) g.j[k].res--; else if (g.j[k].m >= 2) g.j[k].m -= 2; else break;
+      g.tro[t]++;
+    }
+  }));
+  // Defender y mover
+  ks.forEach(k => O[k].ord.forEach(o => {
+    if (o.v === 'Defender' && g.due[o.t] === k) def[o.t] = 2;
+    if (o.v === 'Mover' && g.due[o.d] === k && VECINO[o.d].includes(o.t)) {
+      const c = Math.min(o.c, g.tro[o.d] - 1);
+      if (c > 0) { g.tro[o.d] -= c; van.push({ k, t: o.t, c }); }
+    }
+  }));
+  van.forEach(x => {
+    if (antes[x.t] === x.k) { g.tro[x.t] += x.c; return; }
+    const id = x.k + '-' + x.t;
+    if (ataques[id]) ataques[id].c += x.c; else ataques[id] = x;
+  });
+  // Combates, del ejército mayor al menor
+  Object.values(ataques).sort((a, b) => b.c - a.c).forEach(({ k, t, c }) => {
+    const d = g.due[t], pacto = par(k, d);
+    g.marca.push(t);
+    if (g.pac[pacto] && antes[t] === d) {
+      const multa = Math.min(5, g.j[k].m);
+      g.j[k].m -= multa; g.j[d].m += multa; delete g.pac[pacto];
+      log.push(`${nom(k)} rompe el pacto y paga ${multa} a ${nom(d)}.`);
+    }
+    if (c + dado() > g.tro[t] + dado() + (def[t] || 0)) {
+      g.tro[t] = Math.max(1, c - Math.floor(g.tro[t] / 2));
+      g.due[t] = k; def[t] = 0;
+      ensena(g, d, k);
+      log.push(`${nom(k)} conquista ${LUGAR[t]} a ${nom(d)}.`);
+    } else {
+      g.tro[t] = Math.max(1, g.tro[t] - Math.floor(c / 2));
+      log.push(`${nom(d)} resiste en ${LUGAR[t]} ante ${nom(k)}.`);
+    }
+  });
+  // Investigar y espiar
+  ks.forEach(k => {
+    O[k].ord.filter(o => o.v === 'Investigar').slice(0, 1).forEach(o => {
+      if (g.due[o.t] !== k) { log.push(`${nom(k)} pierde ${LUGAR[o.t]} y no investiga.`); return; }
+      const orden = [1, 2, 3].map(i => (k + i) % 4).filter(x => g.j[x]);
+      const quien = orden.find(x => ensena(g, x, k, [o.q, o.a, LUGAR[o.t]]));
+      if (quien === undefined) g.j[k].av.push('Nadie tiene esas cartas.');
+      log.push(`${nom(k)} pregunta: ${o.q}, ${o.a}, ${LUGAR[o.t]}. ${quien === undefined ? 'Nadie responde.' : 'Responde ' + nom(quien) + '.'}`);
     });
+    const e = O[k].esp;
+    if (e !== null && g.j[e] && e !== k && g.j[k].m >= 5) { g.j[k].m -= 5; ensena(g, e, k); }
+  });
+  // Acusaciones de la ronda anterior
+  const previas = g.acu; g.acu = [];
+  previas.forEach(x => {
+    if (g.gana) return;
+    if (g.due[x.t] !== x.k) { log.push(`${nom(x.k)} pierde ${LUGAR[x.t]}: su acusación cae.`); return; }
+    if (x.q === g.sol[0] && x.a === g.sol[1] && LUGAR[x.t] === g.sol[2]) { g.gana = { k: x.k }; return; }
+    tierras(g, x.k).forEach(t => { g.tro[t] = Math.ceil(g.tro[t] / 2); });
+    g.j[x.k].ban = g.r + 2;
+    log.push(`${nom(x.k)} acusa mal y pierde media tropa.`);
+  });
+  // Acusaciones nuevas
+  ks.forEach(k => O[k].ord.filter(o => o.v === 'Acusar').slice(0, 1).forEach(o => {
+    if (g.gana || g.due[o.t] !== k || g.j[k].ban >= g.r) return;
+    g.acu.push({ k, t: o.t, q: o.q, a: o.a });
+    log.push(`¡${nom(k)} acusa en ${LUGAR[o.t]}!`);
+  }));
+  // Nadie queda eliminado
+  ks.forEach(k => {
+    if (tierras(g, k).length) return;
+    const rico = ks.slice().sort((a, b) => tierras(g, b).length - tierras(g, a).length)[0];
+    const t = tierras(g, rico).sort((a, b) => g.tro[a] - g.tro[b])[0];
+    g.due[t] = k; g.tro[t] = 3;
+    log.push(`${nom(k)} vuelve en ${LUGAR[t]}.`);
+  });
+  g.log = log.length ? log : ['Ronda tranquila.'];
+  if (!g.gana) ronda(g);
+}
+
+function tratos(g) {
+  let cambio = false;
+  jugadores.forEach(p => {
+    const o = p.getState('ofe'), k = p.getState('casa');
+    if (!o || o.r !== clave(g) || g.hechos[o.id] || !g.j[k] || !g.j[o.a]) return;
+    const otro = de(o.a), resp = otro && otro.getState('resp');
+    if (!resp || resp[o.id] === undefined) return;
+    cambio = true;
+    if (!resp[o.id]) { g.hechos[o.id] = 'Rechazada'; return; }
+    const puede = (x, q) => g.j[x].m >= q[0] && g.j[x].res + tropas(g, x) - tierras(g, x).length >= q[1];
+    if (!puede(k, o.das) || !puede(o.a, o.pides)) { g.hechos[o.id] = 'No se puede pagar'; return; }
+    const da = (x, y, q) => {
+      g.j[x].m -= q[0]; g.j[y].m += q[0];
+      for (let i = 0; i < q[1]; i++) {
+        if (g.j[x].res > 0) g.j[x].res--; else g.tro[tierras(g, x).sort((a, b) => g.tro[b] - g.tro[a])[0]]--;
+        g.j[y].res++;
+      }
+      for (let i = 0; i < q[2]; i++) ensena(g, x, y);
+    };
+    da(k, o.a, o.das); da(o.a, k, o.pides);
+    if (o.paz) g.pac[par(k, o.a)] = g.r + o.paz - 1;
+    g.hechos[o.id] = 'Aceptada';
+    g.log.unshift(`${nom(k)} y ${nom(o.a)} cierran un trato.`);
+  });
+  return cambio;
+}
+
+function anfitrion() {
+  const g = leer();
+  if (!g || g.gana) return;
+  const listos = vivos(g).every(k => { const p = de(k); if (!p) return true; const o = p.getState('ord'); return o && o.r === clave(g); });
+  if (vivos(g).some(de) && (listos || Date.now() > g.fin + 1500)) { resolver(g); guarda(g); } else if (tratos(g)) guarda(g);
+}
+
+// ---------- 5. DIBUJAR EL MAPA ----------
+function pintaMapa(svg, g, o) {
+  let s = '';
+  for (let i = 0; i < 9; i++) s += `<path d="M-20 ${i * 90} Q180 ${i * 90 - 70} 380 ${i * 90} T800 ${i * 90}" fill="none" stroke="${i % 2 ? '#d6d6d6' : '#f6f6f6'}" stroke-width="34"/>`;
+  s += '<g transform="translate(0 8)" stroke="#111" stroke-width="4">' + FORMA.map(f => `<polygon points="${f}"/>`).join('') + '</g>';
+  s += '<g stroke="#fff" stroke-width="3" stroke-linejoin="round">' + FORMA.map((f, i) => `<polygon points="${f}" fill="${CASA[g.due[i]][1]}"/>`).join('') + '</g>';
+  s += '<g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + FRONTERA.map(f => `<polyline points="${f}"/>`).join('') + '</g>';
+  if (o.vale) FORMA.forEach((f, i) => { if (!o.vale.includes(i) && i !== o.sel) s += `<polygon points="${f}" fill="#fff" opacity=".6"/>`; });
+  const borde = (i, c) => `<g fill="none" stroke-linejoin="round"><polygon points="${FORMA[i]}" stroke="#111" stroke-width="13"/><polygon points="${FORMA[i]}" stroke="${c}" stroke-width="6"/></g>`;
+  (o.marca || []).forEach(i => { s += borde(i, '#bbb'); });
+  g.acu.forEach(x => { s += borde(x.t, '#fff'); });
+  if (o.sel !== undefined && o.sel !== null) s += borde(o.sel, '#fff');
+  FORMA.forEach((f, i) => {
+    const c = CASA[g.due[i]][2], b = c === '#fff' ? '#111' : '#fff', n = g.tro[i] + ((o.rec || {})[i] || 0);
+    s += `<g data-a="ter" data-x="${i}"><polygon points="${f}" fill="transparent"/><g transform="translate(${CENTRO[i]})">
+      <path transform="translate(-39 -32) scale(1.45)" d="${DIBUJO[i]}" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="3" y="-32" width="36" height="34" rx="12" fill="${c}"/>
+      <g text-anchor="middle" font-family="Urbanist, sans-serif" font-weight="800"><text x="21" y="-7" font-size="22" fill="${b}">${n}</text><text y="24" font-size="17" fill="${c}">${LUGAR[i]}</text></g></g></g>`;
+  });
+  s += '<g font-family="Urbanist, sans-serif" font-size="16" font-weight="700">' + ZONA.map(z => `<text x="${z[1]}" y="${z[2]}" text-anchor="${z[3]}">${z[0]}</text>`).join('') + '</g>';
+  svg.innerHTML = s;
+}
+
+// ---------- 6. PANTALLA DEL IPAD ----------
+function pintaMesa(g) {
+  const svg = document.querySelector('#mesa svg');
+  if (!g) {
+    svg.style.display = 'none';
+    $('lado').innerHTML = `<div class="t negra"><h1>El rey ha muerto</h1><p>Elegid casa en el móvil. Sala ${limpia(P.getRoomCode() || '')}</p></div><div class="g c2">` +
+      CASA.map((c, k) => `<div class="t f">${escudo(k)}<div class="crece"><h2>${c[0]}</h2><small>${de(k) ? limpia(de(k).getProfile().name) : 'Libre'}</small></div></div>`).join('') + '</div>';
+    return;
   }
+  svg.style.display = '';
+  pintaMapa(svg, g, { marca: g.marca });
+  let h;
+  if (g.gana) h = `<div class="t negra g">${escudo(g.gana.k)}<h1>¡Gana ${nom(g.gana.k)}!</h1><p>${g.sol[0]}, con ${g.sol[1]}, en ${g.sol[2]}.</p></div>`;
+  else h = `<div class="t negra g"><div class="f"><span>Ronda ${g.r}</span><span>Sala ${limpia(P.getRoomCode() || '')}</span></div><div id="reloj">${reloj(g)}</div></div>`;
+  h += '<div class="t g">' + vivos(g).map(k => {
+    const o = de(k) && de(k).getState('ord'), listo = o && o.r === clave(g);
+    return `<div class="f">${escudo(k)}<div class="crece"><h2>${nom(k)}</h2><small>${g.j[k].n}, ${tropas(g, k)} tropas</small></div><div style="text-align:right"><b>${g.j[k].m} mon.</b><br><small>${de(k) ? (listo ? 'Listo' : 'Pensando') : 'Fuera'}</small></div></div>`;
+  }).join('') + '</div>';
+  if (!g.gana) g.acu.forEach(x => { h += `<div class="t negra"><h2>${nom(x.k)} acusa en ${LUGAR[x.t]}</h2><small>Quitádsela en esta ronda</small></div>`; });
+  const pac = Object.keys(g.pac).map(x => `<p><b>Paz:</b> ${nom(x[0])} y ${nom(x[1])}, hasta la ronda ${g.pac[x]}</p>`).join('');
+  h += `<div class="t g">${pac}${g.log.map(x => `<p>${x}</p>`).join('')}${g.vista.length ? `<small>Descubiertas: ${g.vista.join(', ')}</small>` : ''}</div>`;
+  $('lado').innerHTML = h;
+}
+
+// ---------- 7. PANTALLA DEL MÓVIL ----------
+let plan = null, visto = false;
+const ui = { tab: 'Mapa', sel: null, desde: null, dest: null, c: 1, msg: '', lista: 'Quién', q: null, a: null, t: null, of: { a: null, das: [0, 0, 0], pides: [0, 0, 0], paz: 0 } };
+const yo = () => P.myPlayer().getState('casa');
+const mio = (k, v) => P.myPlayer().setState(k, v, true);
+const enviado = g => { const o = P.myPlayer().getState('ord'); return !!o && o.r === clave(g); };
+const reclutas = () => Object.values(plan.rec).reduce((a, b) => a + b, 0);
+const oro = (g, k) => g.j[k].m - 2 * Math.max(0, reclutas() - g.j[k].res) - (plan.esp !== null ? 5 : 0);
+const quedan = (g, t) => g.tro[t] + (plan.rec[t] || 0) - 1 - plan.ord.filter(o => o.v === 'Mover' && o.d === t).reduce((s, o) => s + o.c, 0);
+const bot = (txt, a, x, si, no) => `<button data-a="${a}" data-x="${x === undefined ? '' : x}" class="${si ? 'si' : ''}" ${no ? 'disabled' : ''}>${txt}</button>`;
+const fin = (txt, a, no) => `<button class="fin si" data-a="${a}" ${no ? 'disabled' : ''}>${txt}</button>`;
+const paso = (txt, n, a, x) => `<div class="f"><span class="crece">${txt}</span><button class="mas" data-a="${a}" data-x="${x},-1">−</button><span class="num">${n}</span><button class="mas" data-a="${a}" data-x="${x},1">+</button></div>`;
+
+function textoOrden(g, k, o) {
+  if (o.v === 'Mover') return `${g.due[o.t] === k ? 'Mover' : 'Atacar'} ${LUGAR[o.t]} (${o.c})`;
+  return `${o.v} ${o.v === 'Defender' ? LUGAR[o.t] : 'en ' + LUGAR[o.t]}`;
+}
+function ofertas(g, k) {
+  const resp = P.myPlayer().getState('resp') || {};
+  return jugadores.map(p => ({ o: p.getState('ofe'), k: p.getState('casa') })).filter(x => x.o && x.o.a === k && x.o.r === clave(g) && !g.hechos[x.o.id] && resp[x.o.id] === undefined);
+}
+
+function pagMapa(g, k) {
+  let h = '', s = ui.sel;
+  if (ui.desde !== null && ui.dest === null) h = `<div class="t f"><b class="crece">Desde ${LUGAR[ui.desde]}: toca un territorio vecino</b>${bot('Cancelar', 'cancelar')}</div>`;
+  else if (ui.desde !== null) h = `<div class="t g"><h2>${g.due[ui.dest] === k ? 'Mover a' : 'Atacar'} ${LUGAR[ui.dest]}</h2>${paso('Tropas', ui.c, 'cant', 0)}<div class="g c2">${bot('Cancelar', 'cancelar')}${bot('Añadir orden', 'mover', '', 1)}</div></div>`;
+  else if (s === null) h = '<div class="t"><b>Toca un territorio</b><br><small>Los de tu color son tuyos.</small></div>';
+  else {
+    const d = g.due[s], paz = d !== k && g.pac[par(k, d)];
+    h = `<div class="f">${escudo(d)}<div class="crece"><h1>${LUGAR[s]}</h1><small>${d === k ? 'Tuyo' : 'De ' + nom(d) + (paz ? ', en paz contigo' : '')}, ${g.tro[s]} tropas</small></div></div>`;
+    if (d === k) h += `<div class="t" style="padding:8px 14px">${paso(`Reclutar <small>(${Math.max(0, g.j[k].res - reclutas())} gratis, luego 2 mon.)</small>`, plan.rec[s] || 0, 'rec', s)}</div><div class="g c3">${bot('Mover o atacar', 'desde', s)}${bot('Defender', 'def', s)}${bot('Investigar', 'aInv', s)}</div>`;
+    else h += `<div class="g c2">${bot('Negociar', 'aTrato', d)}${bot(plan.esp === d ? 'Espía enviado' : 'Espiar (5 mon.)', 'esp', d, plan.esp === d)}</div>`;
+  }
+  h += `<b>${ui.msg || `Órdenes secretas: ${plan.ord.length} de 3`}</b><div class="g c3">` + [0, 1, 2].map(i => plan.ord[i] ? bot(textoOrden(g, k, plan.ord[i]), 'quita', i, 1) : '<button class="hueco" disabled>Libre</button>').join('') + '</div>';
+  return h + (enviado(g) ? fin('Enviadas. Tocar para cambiar', 'cambia') : fin('Enviar en secreto', 'envia'));
+}
+
+function pagTratos(g, k) {
+  const f = ui.of, cosas = q => [q[0] && 'monedas: ' + q[0], q[1] && 'tropas: ' + q[1], q[2] && 'ver cartas: ' + q[2]].filter(Boolean).join(', ') || 'nada';
+  let h = '<h1>Tratos</h1>';
+  ofertas(g, k).forEach(({ o, k: x }) => {
+    h += `<div class="t negra g"><div class="f">${escudo(x)}<h2 class="crece">${nom(x)} te propone</h2></div><p>Recibes: <b>${cosas(o.das)}</b></p><p>Das: <b>${cosas(o.pides)}</b></p>${o.paz ? `<p>Rondas de paz: <b>${o.paz}</b></p>` : ''}<div class="g c2">${bot('Rechazar', 'resp', o.id + ',0')}${bot('Aceptar', 'resp', o.id + ',1')}</div></div>`;
+  });
+  h += `<h2>Proponer a</h2><div class="g c3">${vivos(g).filter(x => x !== k).map(x => bot(nom(x), 'ofA', x, f.a === x)).join('')}</div>`;
+  const lista = (t, c) => `<div class="t g"><h2>${t}</h2>${['Monedas', 'Tropas', 'Ver cartas'].map((n, i) => paso(n, f[c][i], 'of', c + ',' + i)).join('')}</div>`;
+  h += lista('Tú das', 'das') + lista('Tú pides', 'pides');
+  h += `<h2>Pacto de paz, en rondas</h2><div class="g c4">${[0, 1, 2, 3].map(n => bot(n || 'Sin', 'paz', n, f.paz === n)).join('')}</div><small>Quien lo rompa paga 5 monedas al otro.</small>`;
+  const m = P.myPlayer().getState('ofe'), viva = m && m.r === clave(g);
+  if (viva) h += `<b>Tu oferta a ${nom(m.a)}: ${g.hechos[m.id] || 'esperando respuesta'}</b>`;
+  return h + fin(viva && !g.hechos[m.id] ? 'Cambiar la oferta' : 'Enviar oferta', 'ofEnvia', f.a === null || !(f.paz || f.das.concat(f.pides).some(Boolean)));
+}
+
+function pagInvestigar(g, k) {
+  const fichas = (l, c) => `<div class="g c3">${l.map(x => bot(ic(x) + x, 'inv', c + ',' + x, ui[c] === x)).join('')}</div>`;
+  if (ui.t !== null && g.due[ui.t] !== k) ui.t = null;
+  const falta = ui.t === null || !ui.q || !ui.a;
+  return `<h1>¿Quién mató al rey?</h1><h2>Lugar (tuyo)</h2><div class="g c3">${tierras(g, k).map(i => bot(LUGAR[i], 'invT', i, ui.t === i)).join('')}</div><h2>Sospechoso</h2>${fichas(QUIEN, 'q')}<h2>Arma</h2>${fichas(ARMA, 'a')}
+    <b>${ui.msg}</b><div class="g c2">${bot('Preguntar', 'pregunta', 'Investigar', 1, falta)}${bot('Acusar', 'pregunta', 'Acusar', 1, falta || g.j[k].ban >= g.r)}</div><small>Preguntar: todos ven la pregunta y solo tú la carta. Acusar: tienes que conservar el lugar una ronda más.</small>`;
+}
+
+function pagCuaderno(g, k) {
+  const j = g.j[k], notas = P.myPlayer().getState('notas') || {}, mias = notas.p === g.p ? notas.x : {};
+  const L = { 'Quién': QUIEN, Arma: ARMA, Lugar: LUGAR }[ui.lista];
+  const sabe = c => j.c.includes(c) ? 'Tuya' : g.vista.includes(c) ? 'Descubierta' : j.s[c] !== undefined ? 'De ' + nom(j.s[c]) : '';
+  return (j.av.length ? `<div class="t negra"><h2>Lo que has averiguado</h2>${j.av.map(x => `<p>${x}</p>`).join('')}</div>` : '') +
+    `<h1>Tus ${j.c.length} cartas</h1><div class="g c4">${j.c.map(c => `<div class="t negra" style="padding:10px 2px;text-align:center;font-size:14px">${ic(c)}${c}</div>`).join('')}</div>
+    <div class="g c3">${['Quién', 'Arma', 'Lugar'].map(x => bot(x, 'lista', x, ui.lista === x)).join('')}</div>` +
+    L.map(c => { const e = sabe(c); return `<button data-a="nota" data-x="${c}" class="f ${e || mias[c] ? 'tacha' : ''}" ${e ? 'style="color:#111" disabled' : ''}><span>${c}</span><small>${e || (mias[c] ? 'Descartado' : 'Posible')}</small></button>`; }).join('');
+}
+
+function pintaMovil(g) {
+  const k = yo(), dentro = g ? g.j[k] : null, pag = $('pag');
+  $('nav').style.display = $('cab').style.display = dentro ? '' : 'none';
+  $('mapa').style.display = dentro && ui.tab === 'Mapa' && !g.gana ? '' : 'none';
+  pag.className = 'g' + (dentro && ui.tab === 'Mapa' && !g.gana ? '' : ' llena');
+  if (!dentro) {
+    const quienes = [0, 1, 2, 3].filter(de), puedo = g ? vivos(g) : [0, 1, 2, 3];
+    pag.innerHTML = `<div class="t negra"><h1>Elige tu casa</h1></div><div class="g c2">${CASA.map((c, i) => `<button data-a="casa" data-x="${i}" class="f ${k === i ? 'si' : ''}" style="min-height:90px" ${(de(i) && k !== i) || !puedo.includes(i) ? 'disabled' : ''}>${escudo(i)}<span class="crece">${c[0]}<br><small>${de(i) ? limpia(de(i).getProfile().name) : 'Libre'}</small></span></button>`).join('')}</div>` +
+      (g ? '<p>La partida ya ha empezado: elige una casa libre.</p>' : P.isHost() ? fin('Empezar partida', 'empieza', quienes.length < 2 || jugadores.some(j => ![0, 1, 2, 3].includes(j.getState('casa')))) : '<p>El primero que entró empezará la partida.</p>');
+    return;
+  }
+  if (!plan || plan.r !== clave(g)) {
+    const o = P.myPlayer().getState('ord');
+    plan = o && o.r === clave(g) ? o : { r: clave(g), rec: {}, ord: [], esp: null };
+    ui.desde = ui.dest = null; ui.msg = '';
+  }
+  if (g.gana) {
+    $('nav').style.display = 'none';
+    pag.innerHTML = `<div class="t negra g">${escudo(g.gana.k)}<h1>${g.gana.k === k ? '¡Has ganado!' : 'Gana ' + nom(g.gana.k)}</h1><p>${g.sol[0]}, con ${g.sol[1]}, en ${g.sol[2]}.</p></div>` + (P.isHost() ? fin('Otra partida', 'empieza') : '');
+    return;
+  }
+  $('cab').innerHTML = `${escudo(k)}<div class="crece">${nom(k)}</div><span>${oro(g, k)} mon.</span><span>${tropas(g, k)} trop.</span><span id="hora">${reloj(g)}</span>`;
+  const n = ofertas(g, k).length;
+  $('nav').innerHTML = ['Mapa', 'Tratos', 'Investigar', 'Cuaderno'].map(t => bot(t + (t === 'Tratos' && n ? ` (${n})` : t === 'Cuaderno' && g.j[k].av.length ? ' •' : ''), 'tab', t, ui.tab === t)).join('');
+  if (ui.tab === 'Mapa') {
+    pintaMapa(document.querySelector('#mapa svg'), g, { sel: ui.desde !== null ? ui.desde : ui.sel, vale: ui.desde !== null ? VECINO[ui.desde] : null, rec: plan.rec });
+    if (!visto) { visto = true; const c = CENTRO[tierras(g, k)[0]]; $('mapa').scrollLeft = c[0] - 190; $('mapa').scrollTop = c[1] - 150; }
+  }
+  pag.innerHTML = { Mapa: pagMapa, Tratos: pagTratos, Investigar: pagInvestigar, Cuaderno: pagCuaderno }[ui.tab](g, k);
+}
+
+// ---------- 8. BOTONES DEL MÓVIL ----------
+function pon(g, o) {
+  if (plan.ord.length >= 3) { ui.msg = 'Ya tienes 3 órdenes. Toca una para quitarla.'; return false; }
+  if (o.v !== 'Mover' && plan.ord.some(x => x.v === o.v && (o.v !== 'Defender' || x.t === o.t))) { ui.msg = 'Esa orden ya está puesta.'; return false; }
+  plan.ord.push(o); return true;
+}
+const TOCA = {
+  casa: (g, k, x) => mio('casa', +x),
+  empieza: () => nueva(),
+  tab: (g, k, x) => { ui.tab = x; $('pag').scrollTop = 0; },
+  ter: (g, k, x) => {
+    x = +x;
+    if (ui.desde === null) { ui.sel = x; return; }
+    if (!VECINO[ui.desde].includes(x)) { ui.msg = 'No es vecino.'; return; }
+    ui.dest = x; ui.c = quedan(g, ui.desde);
+  },
+  cancelar: () => { ui.desde = ui.dest = null; },
+  desde: (g, k, x) => { if (quedan(g, +x) < 1) ui.msg = 'Necesitas al menos 2 tropas aquí.'; else { ui.desde = +x; ui.dest = null; } },
+  cant: (g, k, x) => { ui.c = Math.max(1, Math.min(quedan(g, ui.desde), ui.c + +x.split(',')[1])); },
+  mover: (g, k) => {
+    const d = g.due[ui.dest], paz = d !== k && g.pac[par(k, d)];
+    if (pon(g, { v: 'Mover', d: ui.desde, t: ui.dest, c: ui.c }) && paz) ui.msg = 'Ojo: romperás el pacto y pagarás 5 monedas.';
+    ui.desde = ui.dest = null;
+  },
+  def: (g, k, x) => pon(g, { v: 'Defender', t: +x }),
+  rec: (g, k, x) => {
+    const [t, d] = x.split(',').map(Number), n = plan.rec[t] || 0;
+    if (d > 0 && reclutas() >= g.j[k].res && oro(g, k) < 2) { ui.msg = 'No te quedan monedas.'; return; }
+    if (d < 0 && (n < 1 || quedan(g, t) < 1)) return;
+    plan.rec[t] = n + d;
+  },
+  esp: (g, k, x) => { if (plan.esp === +x) plan.esp = null; else if (plan.esp === null && oro(g, k) < 5) ui.msg = 'Un espía cuesta 5 monedas.'; else plan.esp = +x; },
+  quita: (g, k, x) => { plan.ord.splice(+x, 1); },
+  envia: () => mio('ord', plan),
+  cambia: () => mio('ord', null),
+  aInv: (g, k, x) => { ui.t = +x; ui.tab = 'Investigar'; },
+  aTrato: (g, k, x) => { ui.of.a = +x; ui.tab = 'Tratos'; },
+  invT: (g, k, x) => { ui.t = +x; },
+  inv: (g, k, x) => { const [c, v] = x.split(','); ui[c] = v; },
+  pregunta: (g, k, x) => { if (pon(g, { v: x, t: ui.t, q: ui.q, a: ui.a })) ui.tab = 'Mapa'; },
+  lista: (g, k, x) => { ui.lista = x; },
+  nota: (g, k, x) => { const n = P.myPlayer().getState('notas'), m = n && n.p === g.p ? n : { p: g.p, x: {} }; m.x[x] = !m.x[x]; mio('notas', m); },
+  ofA: (g, k, x) => { ui.of.a = +x; },
+  of: (g, k, x) => { const [c, i, d] = x.split(','); ui.of[c][i] = Math.max(0, Math.min(i === '2' ? 3 : 30, ui.of[c][i] + +d)); },
+  paz: (g, k, x) => { ui.of.paz = +x; },
+  ofEnvia: (g, k) => mio('ofe', Object.assign({}, ui.of, { id: k + '-' + Date.now(), r: clave(g) })),
+  resp: (g, k, x) => { const [id, si] = x.split(/,/), r = P.myPlayer().getState('resp') || {}; r[id] = si === '1'; mio('resp', r); }
+};
+const CAMBIAN = ['ter', 'desde', 'mover', 'def', 'rec', 'esp', 'quita', 'pregunta'];
+$('movil').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const a = b.getAttribute('data-a'), g = leer();
+  ui.msg = '';
+  if (g && plan && CAMBIAN.includes(a) && a !== 'ter' && enviado(g)) mio('ord', null);
+  TOCA[a](g, yo(), b.getAttribute('data-x'));
+  pintaMovil(leer());
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+});
+
+// ---------- 9. ARRANQUE ----------
+if ((/iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !/streaming/.test(location.hash)) {
+  location.hash = (location.hash ? location.hash + '&' : '') + 'streaming=true';
+}
+P.onPlayerJoin(j => { jugadores.push(j); j.onQuit(() => jugadores.splice(jugadores.indexOf(j), 1)); });
+P.insertCoin({ streamMode: true }).then(() => {
+  const mesa = P.isStreamScreen();
+  let antes = '';
+  $(mesa ? 'mesa' : 'movil').hidden = false;
+  setInterval(() => {
+    if (!mesa && P.isHost()) anfitrion();
+    const g = leer();
+    if (!mesa && g && plan && g.j[yo()] && plan.r === clave(g) && !g.gana && Date.now() > g.fin && !enviado(g)) mio('ord', plan);
+    const ahora = JSON.stringify([g, P.isHost(), jugadores.map(j => [j.id, j.getState('casa'), j.getState('ord'), j.getState('ofe'), j.getState('resp')])]);
+    if (ahora !== antes) { antes = ahora; mesa ? pintaMesa(g) : pintaMovil(g); }
+    const r = $(mesa ? 'reloj' : 'hora');
+    if (g && r && !g.gana) r.textContent = reloj(g);
+  }, 400);
 });
 </script>
 </body>

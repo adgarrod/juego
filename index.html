@@ -34,6 +34,10 @@
 #juego .mas { width: 46px; min-height: 46px; padding: 0; border-radius: 23px; background: #e4e4e4; font-size: 25px; }
 #juego .num { min-width: 40px; text-align: center; font-size: 24px; font-weight: 800; }
 #juego .tacha { text-decoration: line-through; opacity: .6; background: transparent; }
+#juego input { width: 100%; height: 56px; padding: 0 18px; border: 2px solid #111; border-radius: 28px; background: #fff; color: #111; font: 700 20px Urbanist, sans-serif; -webkit-user-select: text; user-select: text; }
+#juego #aviso { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 90px; padding: 12px; border-radius: 22px; background: #b23a30; color: #fff; text-align: center; font-weight: 700; }
+#juego #qr { background: #fff; border-radius: 24px; padding: 18px; margin-top: 16px; width: 100%; max-width: 360px; }
+#juego #qr svg { width: 100%; height: auto; }
 #juego .hueco { background: transparent; border: 2px dashed #777; color: #444; }
 
 /* Móvil */
@@ -57,6 +61,7 @@
 </head>
 <body>
 <div id="juego" style="display:none">
+<div id="aviso" hidden></div>
 <div id="movil" hidden>
   <div id="cab" class="f"></div>
   <div id="mapa"><svg viewBox="0 0 772 728"></svg></div>
@@ -66,11 +71,141 @@
 <div id="mesa" hidden><svg viewBox="0 0 772 728"></svg><div id="lado" class="g"></div></div>
 </div>
 
-<script src="https://unpkg.com/playroomkit@0.0.97/multiplayer.full.umd.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
+// ---------- 0. CONEXIÓN: los móviles hablan directamente con el iPad ----------
+const Red = (() => {
+  const lee = k => { try { return JSON.parse(localStorage.getItem('rey-' + k)); } catch (e) { return null; } };
+  const pon = (k, v) => { try { localStorage.setItem('rey-' + k, JSON.stringify(v)); } catch (e) {} };
+  const copia = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  const letras = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+  const PRE = 'el-rey-ha-muerto-', oyentes = [], gente = {}, con = {}, vistoEn = {};
+  let sala = (location.hash.match(/sala=([A-Z0-9]+)/) || [])[1] || '', G = {}, peer, tubo, ultimo = 0, antes = '', enviadoEn = 0;
+  const mesa = !sala && Math.min(screen.width, screen.height) > 520;
+  const miId = lee('id') || letras(12);
+  if (!mesa) pon('id', miId);
+
+  const crea = (id, n, s) => gente[id] = {
+    id, n, s: s || {}, dentro: false, adios: [],
+    getProfile() { return { name: this.n }; },
+    getState(k) { return copia(this.s[k]); },
+    setState(k, v) { this.s[k] = copia(v); if (!mesa) manda({ t: 'p', k, v }); },
+    onQuit(f) { this.adios = [f]; }
+  };
+  const entra = p => { if (!p.dentro) { p.dentro = true; oyentes.forEach(f => f(p)); } };
+  const sale = p => { if (p.dentro) { p.dentro = false; p.adios.forEach(f => f()); } };
+  const manda = m => { if (tubo && tubo.open) tubo.send(m); };
+
+  // --- iPad ---
+  const casaLibre = p => !Object.values(gente).some(x => x !== p && x.dentro && x.s.casa === p.s.casa);
+  function recibe(c, m) {
+    if (m.t === 'hola') {
+      const id = String(m.id), p = gente[id] || crea(id, '', {});
+      p.n = String(m.n).slice(0, 14); Object.assign(p.s, m.s);
+      if (p.s.casa !== undefined && !casaLibre(p)) delete p.s.casa;
+      if (con[id] && con[id] !== c) con[id].close();
+      con[id] = c; c.quien = id; vistoEn[id] = Date.now();
+      c.send({ t: 'mio', s: p.s });
+      entra(p); return;
+    }
+    const p = gente[c.quien];
+    if (!p) return;
+    vistoEn[p.id] = Date.now();
+    if (m.t !== 'p') return;
+    const vieja = p.s.casa;
+    p.s[m.k] = m.v;
+    if (m.k === 'casa' && !casaLibre(p)) { p.s.casa = vieja; c.send({ t: 'casa', v: vieja }); }
+  }
+  // Cada móvil recibe solo lo que puede saber: ni la solución ni las cartas ajenas
+  function vista(id) {
+    const g = copia(G.g), k = gente[id].s.casa;
+    if (g) {
+      if (!g.gana) delete g.sol;
+      g.j.forEach((j, i) => { if (j && i !== k) { j.c = []; j.s = {}; j.av = []; } });
+    }
+    return { t: 'todo', g, pl: Object.values(gente).filter(p => p.dentro).map(p => ({ id: p.id, n: p.n, s: { casa: p.s.casa, ofe: p.s.ofe } })) };
+  }
+  function reparte() {
+    const t = Date.now(), todos = Object.values(gente);
+    todos.forEach(p => { if (p.dentro && t - vistoEn[p.id] > 12000) sale(p); });
+    const ahora = JSON.stringify([G, todos.map(p => [p.id, p.n, p.s, p.dentro])]);
+    if (ahora === antes && t - enviadoEn < 2000) return;
+    if (ahora !== antes) pon('partida', { t, sala, G, gente: todos.map(p => [p.id, p.n, p.s]) });
+    antes = ahora; enviadoEn = t;
+    todos.forEach(p => { if (p.dentro && con[p.id] && con[p.id].open) con[p.id].send(vista(p.id)); });
+  }
+  function abreMesa() {
+    const v = lee('partida');
+    if (v && Date.now() - v.t < 6 * 3600000) { sala = v.sala; G = v.G; v.gente.forEach(x => crea(x[0], x[1], x[2])); } else sala = letras(5);
+    const abre = () => {
+      peer = new Peer(PRE + sala);
+      peer.on('open', () => { api.estado = ''; });
+      peer.on('connection', c => c.on('data', m => recibe(c, m)));
+      peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 2000));
+      peer.on('error', e => {
+        if (e.type !== 'unavailable-id' && e.type !== 'network' && e.type !== 'server-error') return;
+        api.estado = 'Conectando… (' + e.type + ')';
+        peer.destroy(); setTimeout(abre, 3000);
+      });
+    };
+    abre(); setInterval(reparte, 300);
+  }
+
+  // --- Móvil ---
+  function abreMovil(nombre) {
+    const yo = crea(miId, nombre, {});
+    pon('nombre', nombre);
+    let ocupado = 0;
+    const llama = () => {
+      ocupado = Date.now();
+      if (peer) peer.destroy();
+      peer = new Peer();
+      peer.on('error', e => { api.estado = e.type === 'peer-unavailable' ? 'No encuentro la sala ' + sala + '. ¿Está abierta en el iPad?' : 'Conectando… (' + e.type + ')'; });
+      peer.on('open', () => {
+        tubo = peer.connect(PRE + sala, { reliable: true });
+        tubo.on('open', () => manda({ t: 'hola', id: miId, n: nombre, s: yo.s }));
+        tubo.on('data', m => {
+          ultimo = Date.now(); api.estado = '';
+          if (m.t === 'mio') { yo.s = Object.assign({}, m.s, yo.s); if (m.s.casa === undefined) delete yo.s.casa; entra(yo); api.listo(); }
+          if (m.t === 'casa') { if (m.v === undefined || m.v === null) delete yo.s.casa; else yo.s.casa = m.v; }
+          if (m.t === 'todo') {
+            G.g = m.g || undefined;
+            m.pl.forEach(x => { if (x.id !== miId) { const p = gente[x.id] || crea(x.id, x.n, {}); p.n = x.n; p.s = x.s; entra(p); } });
+            Object.values(gente).forEach(p => { if (p !== yo && !m.pl.some(x => x.id === p.id)) sale(p); });
+          }
+        });
+      });
+    };
+    llama();
+    setInterval(() => {
+      manda({ t: 'vivo' });
+      const t = Date.now();
+      if (t - ultimo > 7000 && t - ocupado > 9000) { api.estado = api.estado || 'Reconectando…'; llama(); }
+    }, 2000);
+  }
+
+  const api = {
+    estado: 'Conectando…', listo: () => {},
+    onPlayerJoin: f => oyentes.push(f),
+    isStreamScreen: () => mesa, isHost: () => mesa,
+    myPlayer: () => gente[miId], getRoomCode: () => sala,
+    getState: k => copia(G[k]), setState: (k, v) => { G[k] = copia(v); },
+    enlace: () => location.href.split('#')[0] + '#sala=' + sala,
+    nuevaSala: () => { localStorage.removeItem('rey-partida'); location.reload(); },
+    nombre: () => lee('nombre') || '',
+    insertCoin: () => new Promise(ok => {
+      if (mesa) { abreMesa(); ok(); return; }
+      api.listo = ok;
+      api.entrar = (n, s) => { sala = s || sala; abreMovil(n); };
+    })
+  };
+  return api;
+})();
+
 // ---------- 1. AJUSTES ----------
 const SEGUNDOS = 180, TROPAS = 3, MONEDAS = 5;
-const P = Playroom, $ = id => document.getElementById(id);
+const P = Red, $ = id => document.getElementById(id);
 const CASA = [['Lobo', '#cf4a3f', '#fff'], ['León', '#f0b740', '#111'], ['Ciervo', '#6cc09c', '#111'], ['Cuervo', '#5d50b0', '#fff']];
 const QUIEN = ['Reina', 'Consejero', 'Bufón', 'Capitán', 'Obispo', 'Médica'];
 const ARMA = ['Daga', 'Veneno', 'Ballesta', 'Soga', 'Maza', 'Hacha'];
@@ -178,7 +313,7 @@ const escudo = k => `<div class="esc" style="background:${CASA[k][1]}"></div>`;
 const ic = n => `<svg class="ic" viewBox="0 0 24 24"><path d="${ICONO[n] || DIBUJO[LUGAR.indexOf(n)]}"/></svg>`;
 const reloj = g => { const s = Math.max(0, Math.ceil((g.fin - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
 
-// ---------- 4. REGLAS (las ejecuta el móvil anfitrión) ----------
+// ---------- 4. REGLAS (las ejecuta el iPad) ----------
 function nueva() {
   const gente = [0, 1, 2, 3].filter(de), ks = gente.length > 1 ? gente : [0, 1, 2, 3], sol = [azar(QUIEN), azar(ARMA), azar(LUGAR)];
   const mazo = baraja(QUIEN.concat(ARMA, LUGAR).filter(c => !sol.includes(c)));
@@ -360,12 +495,23 @@ function pintaMapa(svg, g, o) {
 }
 
 // ---------- 6. PANTALLA DEL IPAD ----------
+let seguro = false;
+$('mesa').addEventListener('click', e => {
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+  const b = e.target.closest('[data-m]');
+  if (!b) return;
+  if (b.getAttribute('data-m') === 'si') { P.nuevaSala(); return; }
+  seguro = b.getAttribute('data-m') === 'otra';
+  pintaMesa(leer());
+});
 function pintaMesa(g) {
   const svg = document.querySelector('#mesa svg');
   if (!g) {
     svg.style.display = 'none';
-    $('lado').innerHTML = `<div class="t negra"><h1>El rey ha muerto</h1><p>Elegid casa en el móvil. Sala ${limpia(P.getRoomCode() || '')}</p></div><div class="g c2">` +
-      CASA.map((c, k) => `<div class="t f">${escudo(k)}<div class="crece"><h2>${c[0]}</h2><small>${de(k) ? limpia(de(k).getProfile().name) : 'Libre'}</small></div></div>`).join('') + '</div>';
+    const q = qrcode(0, 'M');
+    q.addData(P.enlace()); q.make();
+    $('lado').innerHTML = `<div class="g c2"><div class="t negra"><h1>Escanea para jugar</h1><div id="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><p style="margin-top:14px">Sala <b>${P.getRoomCode()}</b></p></div><div class="g"><div class="t"><h1>El rey ha muerto</h1><small>Elegid casa en el móvil</small></div>` +
+      CASA.map((c, k) => `<div class="t f">${escudo(k)}<div class="crece"><h2>${c[0]}</h2><small>${de(k) ? limpia(de(k).getProfile().name) : 'Libre'}</small></div></div>`).join('') + '</div></div>';
     return;
   }
   svg.style.display = '';
@@ -379,7 +525,7 @@ function pintaMesa(g) {
   }).join('') + '</div>';
   if (!g.gana) g.acu.forEach(x => { h += `<div class="t negra"><h2>${nom(x.k)} acusa en ${LUGAR[x.t]}</h2><small>Quitádsela en esta ronda</small></div>`; });
   const pac = Object.keys(g.pac).map(x => `<p><b>Paz:</b> ${nom(x[0])} y ${nom(x[1])}, hasta la ronda ${g.pac[x]}</p>`).join('');
-  h += `<div class="t g">${pac}${g.log.map(x => `<p>${x}</p>`).join('')}${g.vista.length ? `<small>Descubiertas: ${g.vista.join(', ')}</small>` : ''}</div>`;
+  h += `<div class="t g">${pac}${g.log.map(x => `<p>${x}</p>`).join('')}${g.vista.length ? `<small>Descubiertas: ${g.vista.join(', ')}</small>` : ''}</div>${seguro ? '<button data-m="si" class="si">Sí, borrar esta partida</button><button data-m="no">No</button>' : '<button data-m="otra">Nueva sala</button>'}`;
   $('lado').innerHTML = h;
 }
 
@@ -546,25 +692,41 @@ $('movil').addEventListener('click', e => {
 });
 
 // ---------- 9. ARRANQUE ----------
-if ((/iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) > 700)) && !/streaming/.test(location.hash)) {
-  location.hash = (location.hash ? location.hash + '&' : '') + 'streaming=true';
-}
+const pideNombre = () => {
+  const hay = P.getRoomCode();
+  $('nav').style.display = $('cab').style.display = $('mapa').style.display = 'none';
+  $('pag').className = 'g llena';
+  $('pag').innerHTML = `<div class="t negra"><small>El rey ha muerto${hay ? ', sala ' + hay : ''}</small><h1>Únete a la partida</h1></div><form class="t g"><b>Tu nombre</b><input id="nombre" maxlength="14" autocomplete="off" value="${limpia(P.nombre())}">${hay ? '' : '<b>Código de la sala</b><input id="codigo" maxlength="5" autocapitalize="characters" autocomplete="off">'}<button class="fin si">Entrar</button><small id="espera"></small></form>`;
+  const f = document.querySelector('#pag form');
+  f.onsubmit = e => {
+    e.preventDefault();
+    const n = $('nombre').value.trim(), c = hay || $('codigo').value.trim().toUpperCase();
+    if (!n || !c) { $('espera').textContent = 'Falta el nombre o el código.'; return; }
+    f.querySelector('button').disabled = true;
+    P.entrar(n, c);
+    setInterval(() => { if ($('espera')) $('espera').textContent = P.estado; }, 500);
+  };
+};
 P.onPlayerJoin(j => { jugadores.push(j); j.onQuit(() => jugadores.splice(jugadores.indexOf(j), 1)); });
-P.insertCoin({ streamMode: true }).then(() => {
-  const mesa = P.isStreamScreen();
+const mesa = P.isStreamScreen();
+$('juego').style.display = 'block';
+$(mesa ? 'mesa' : 'movil').hidden = false;
+const entrada = P.insertCoin();
+if (!mesa) pideNombre();
+entrada.then(() => {
   let antes = '';
-  $('juego').style.display = 'block';
-  $(mesa ? 'mesa' : 'movil').hidden = false;
   setInterval(() => {
-    if (!mesa && P.isHost()) anfitrion();
+    if (mesa) anfitrion();
     const g = leer();
     if (!mesa && g && plan && g.j[yo()] && plan.r === clave(g) && !g.gana && Date.now() > g.fin && !enviado(g)) mio('ord', plan);
     const ahora = JSON.stringify([g, P.isHost(), jugadores.map(j => [j.id, j.getState('casa'), j.getProfile().name, j.getState('ord'), j.getState('ofe'), j.getState('resp')])]);
     if (ahora !== antes) { antes = ahora; mesa ? pintaMesa(g) : pintaMovil(g); }
     const r = $(mesa ? 'reloj' : 'hora');
     if (g && r && !g.gana) r.textContent = reloj(g);
+    $('aviso').hidden = !P.estado; $('aviso').textContent = P.estado;
   }, 400);
 });
 </script>
 </body>
 </html>
+

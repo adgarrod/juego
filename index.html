@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>El rey ha muerto</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;700;800&display=swap">
@@ -91,7 +91,7 @@
 #juego .mm { font-size: 16px; padding: 8px; }
 #juego #partida { height: 100%; width: 100%; display: flex; }
 #juego #tablero { position: relative; flex: 1; min-width: 0; border-radius: 28px; overflow: hidden; background: #5b9db3; touch-action: none; }
-#juego #tablero canvas, #juego #plano { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+#juego #tablero canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 #juego #partida #lado { flex: none; width: 27%; max-width: 320px; min-width: 232px; align-content: start; }
 #juego #lado .t { padding: 13px; border-radius: 22px; }
 #juego #lado { font-size: 16px; }
@@ -151,6 +151,43 @@
 #juego .muchos h2 { font-size: 15px; }
 #juego .muchos small, #juego .muchos b { font-size: 13px; line-height: 1.1; }
 #juego .casa { min-height: 104px; }
+#juego #marco { flex: 1; min-height: 0; position: relative; }
+#juego #marco #mapa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; background: #0f3a5c; touch-action: pan-x pan-y; }
+#juego .hoja { position: relative; flex: none; margin: 0 auto 64px; }
+#juego #mapa .lz { width: 772px; height: 728px; display: block; }
+#juego #marco #mapa svg { position: absolute; top: 0; left: 0; }
+#juego #plano { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+#juego #plano .lz, #juego #plano svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+#juego .qrmini { flex: none; width: 116px; min-height: 116px; height: 116px; padding: 9px; border-radius: 16px; background: #fff; }
+#juego .qrmini svg { width: 98px; height: 98px; }
+#juego #qrgrande { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; width: 100%; border-radius: 0; background: rgba(17,17,17,.95); color: #fff; text-align: center; }
+#juego #qrgrande div { width: 58vh; height: 58vh; max-width: 80vw; margin: 0 auto 18px; padding: 3vh; background: #fff; border-radius: 28px; }
+#juego #qrgrande svg { width: 100%; height: 100%; }
+#juego #mapa.lejos .nomb { display: none; }
+#juego #mapa.lejos .cir { transform: translate(0, 12px) scale(1.4); }
+#juego #zoom { position: absolute; right: 10px; bottom: 10px; display: flex; }
+#juego #zoom button { width: 46px; min-height: 46px; padding: 0; margin-left: 8px; border-radius: 23px; font-size: 25px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+#juego #zoom #todo { width: auto; padding: 0 14px; font-size: 15px; }
+#juego #juego { height: 100%; height: 100dvh; bottom: auto; overflow: hidden; }
+#juego #movil { padding-bottom: env(safe-area-inset-bottom); overflow: hidden; }
+#juego #marco { flex: 1 1 auto; min-height: 110px; }
+#juego #pag { flex: 0 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+#juego #pag.llena { flex: 1 1 0; }
+#juego #cab, #juego #nav { flex: none; }
+#juego .ficha.ajena { opacity: .6; border: 2px dashed #888; }
+@media (max-height: 640px) { #juego #cab { margin: 6px 10px; height: 44px; } #juego #nav { margin: 0 10px 6px; padding: 4px; } #juego #nav button { min-height: 42px; } #juego #pag .t { padding: 10px 14px; border-radius: 20px; } #juego #pag button { min-height: 44px; } #juego #pag h1 { font-size: 23px; } #juego #zoom button { min-height: 40px; width: 40px; }  }
+#juego #cab .crece { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#juego #marco.bajo #zoom { bottom: 6px; right: 6px; }
+#juego #marco.bajo #todo { display: none; }
+@media (max-width: 350px) { #juego #cab span { margin-left: 8px; } #juego #cab { padding: 0 10px; font-size: 17px; }  }
+#juego .pasos { text-align: left; }
+#juego .pasos .f { align-items: flex-start; margin-bottom: 10px; }
+#juego .pasos .f:last-child { margin-bottom: 0; }
+#juego .pasos .f > b { flex: none; width: 32px; height: 32px; margin-right: 11px; border-radius: 16px; background: #cf4a3f; color: #fff; text-align: center; line-height: 32px; font-size: 18px; }
+#juego .suceso .pasos { font-size: 19px; margin-top: 12px; }
+#juego .suceso { width: 430px; max-width: 92%; }
+#juego .t.negra p { margin-top: 4px; }
+#juego #lado .meta { font-size: 15px; line-height: 1.25; padding: 10px 13px; }
 </style>
 </head>
 <body>
@@ -158,15 +195,16 @@
 <div id="aviso" hidden></div>
 <div id="movil" hidden>
   <div id="cab" class="f"></div>
-  <div id="mapa"><svg viewBox="0 0 772 728"></svg></div>
+  <div id="marco"><div id="mapa"><div class="hoja"><canvas class="lz"></canvas><svg viewBox="0 0 772 728"></svg></div></div><div id="zoom"><button id="todo">Ver todo</button><button id="menos" aria-label="Alejar">−</button><button id="mas" aria-label="Acercar">+</button></div></div>
   <div id="pag"></div>
   <div id="nav" class="g c4 negra"></div>
 </div>
 <div id="mesa" hidden>
   <div id="menu"></div>
   <div id="partida" hidden>
-    <div id="tablero"><svg id="plano" viewBox="0 0 772 728"></svg><div id="parte"></div><div id="final" hidden></div></div>
+    <div id="tablero"><div id="plano"><canvas class="lz"></canvas><svg viewBox="0 0 772 728"></svg></div><div id="parte"></div><div id="final" hidden></div></div>
     <div id="lado" class="g"></div>
+    <button id="qrgrande" data-m="qr" data-x="0" hidden></button>
   </div>
 </div>
 </div>
@@ -204,7 +242,12 @@ const Red = (() => {
       const id = String(m.id), p = gente[id] || crea(id, '', {});
       p.n = String(m.n).slice(0, 14); Object.assign(p.s, m.s);
       if (p.s.casa !== undefined && !casaLibre(p)) delete p.s.casa;
-      if (con[id] && con[id] !== c) con[id].close();
+      if (con[id] && con[id] !== c) { // el mismo móvil en otra pestaña: la vieja se retira sin pelearse
+        const v = con[id];
+        if (v.ses !== m.ses && v.open) v.send({ t: 'fuera' });
+        setTimeout(() => v.close(), 600);
+      }
+      c.ses = m.ses;
       con[id] = c; c.quien = id; vistoEn[id] = Date.now();
       c.send({ t: 'mio', s: p.s });
       entra(p); return;
@@ -230,7 +273,7 @@ const Red = (() => {
   }
   function reparte() {
     const t = Date.now(), todos = Object.values(gente);
-    todos.forEach(p => { if (p.dentro && t - vistoEn[p.id] > 12000) sale(p); });
+    todos.forEach(p => { if (p.dentro && t - vistoEn[p.id] > 20000) sale(p); });
     const ahora = JSON.stringify([G, todos.map(p => [p.id, p.n, p.s, p.dentro])]);
     if (ahora === antes && t - enviadoEn < 2000) return;
     if (ahora !== antes) pon('partida2', { t, sala, G, gente: todos.map(p => [p.id, p.n, p.s]) });
@@ -243,12 +286,17 @@ const Red = (() => {
     const abre = () => {
       peer = new Peer(PRE + sala);
       peer.on('open', () => { api.estado = ''; });
-      peer.on('connection', c => c.on('data', m => recibe(c, m)));
-      peer.on('disconnected', () => setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 2000));
+      peer.on('connection', c => {
+        c.on('data', m => recibe(c, m));
+        c.on('close', () => { if (con[c.quien] === c) vistoEn[c.quien] = Math.min(vistoEn[c.quien], Date.now() - 15000); });
+      });
+      // Si se pierde el servicio de encuentro, los móviles ya conectados siguen: solo se vuelve a llamar
+      const otra = () => setTimeout(() => { if (peer.destroyed) abre(); else if (peer.disconnected) peer.reconnect(); }, 3000);
+      peer.on('disconnected', otra);
       peer.on('error', e => {
-        if (e.type !== 'unavailable-id' && e.type !== 'network' && e.type !== 'server-error') return;
-        api.estado = 'Conectando… (' + e.type + ')';
-        peer.destroy(); setTimeout(abre, 3000);
+        if (e.type === 'peer-unavailable' || e.type === 'webrtc') return;
+        if (!Object.values(gente).some(p => p.dentro)) api.estado = 'Conectando… (' + e.type + ')';
+        otra();
       });
     };
     abre(); setInterval(reparte, 300);
@@ -258,17 +306,25 @@ const Red = (() => {
   function abreMovil(nombre) {
     const yo = crea(miId, nombre, {});
     pon('nombre', nombre);
-    let ocupado = 0;
+    let ocupado = 0, fuera = false;
+    const ses = letras(8);
+    pon('sala', sala);
     const llama = () => {
       ocupado = Date.now();
       if (peer) peer.destroy();
       peer = new Peer();
-      peer.on('error', e => { api.estado = e.type === 'peer-unavailable' ? 'No encuentro la sala ' + sala + '. ¿Está abierta en el iPad?' : 'Conectando… (' + e.type + ')'; });
+      const este = peer;
+      peer.on('error', e => {
+        if (este !== peer || Date.now() - ultimo < 5000) return; // hay conexión con el iPad: no molestar
+        api.estado = e.type === 'peer-unavailable' ? 'No encuentro la sala ' + sala + '. ¿Está abierta en el iPad?' : 'Conectando… (' + e.type + ')';
+        ocupado = Math.min(ocupado, Date.now() - 7000); // reintenta pronto
+      });
       peer.on('open', () => {
         tubo = peer.connect(PRE + sala, { reliable: true });
-        tubo.on('open', () => manda({ t: 'hola', id: miId, n: nombre, s: yo.s }));
+        tubo.on('open', () => manda({ t: 'hola', id: miId, ses, n: nombre, s: yo.s }));
         tubo.on('data', m => {
           ultimo = Date.now(); api.estado = '';
+          if (m.t === 'fuera') { fuera = true; api.estado = 'Has abierto el juego en otra pestaña. Usa esa, o recarga esta.'; peer.destroy(); return; }
           if (m.t === 'mio') { yo.s = Object.assign({}, m.s, yo.s); if (m.s.casa === undefined) delete yo.s.casa; entra(yo); api.listo(); }
           if (m.t === 'casa') { if (m.v === undefined || m.v === null) delete yo.s.casa; else yo.s.casa = m.v; }
           if (m.t === 'todo') {
@@ -281,10 +337,14 @@ const Red = (() => {
     };
     llama();
     setInterval(() => {
+      if (fuera) return;
       manda({ t: 'vivo' });
       const t = Date.now();
-      if (t - ultimo > 7000 && t - ocupado > 9000) { api.estado = api.estado || 'Reconectando…'; llama(); }
+      if (t - ultimo > 8000 && t - ocupado > 10000) { api.estado = 'Reconectando…'; llama(); }
     }, 2000);
+    // Al desbloquear el móvil o volver a la página, se reconecta al momento
+    const vuelve = () => { const t = Date.now(); if (!document.hidden && !fuera && t - ultimo > 4000 && t - ocupado > 3000) { api.estado = 'Reconectando…'; llama(); } };
+    document.addEventListener('visibilitychange', vuelve); window.addEventListener('pageshow', vuelve); window.addEventListener('online', vuelve);
   }
 
   const api = {
@@ -296,6 +356,7 @@ const Red = (() => {
     enlace: () => location.href.split('#')[0] + '#sala=' + sala,
     nuevaSala: () => { localStorage.removeItem('rey-partida2'); location.reload(); },
     nombre: () => lee('nombre') || '',
+    conocido: () => !!sala && lee('sala') === sala && !!lee('nombre'),
     insertCoin: () => new Promise(ok => {
       if (mesa) { abreMesa(); ok(); return; }
       api.listo = ok;
@@ -306,22 +367,23 @@ const Red = (() => {
 })();
 
 // ---------- 1. AJUSTES ----------
+const VERSION = '2.4';
 const TROPAS = 3, MONEDAS = 5;
 const RITMO = [['Rápida', 75, 7], ['Normal', 100, 10]]; // nombre, segundos por ronda, rondas
 const P = Red, $ = id => document.getElementById(id);
 const CASA = [
-  ['Lobo', '#cf4a3f', '#fff', '+1 al atacar'], ['León', '#f0b740', '#111', '+2 monedas por ronda'], ['Ciervo', '#6cc09c', '#111', '+1 al defender'], ['Cuervo', '#5d50b0', '#fff', 'Roba 3 monedas al conquistar'],
-  ['Halcón', '#2f6fd0', '#fff', 'Espiar le cuesta 3 monedas'], ['Zorro', '#ef7d2d', '#111', 'Traiciona sin pagar multa'], ['Pulpo', '#ef8fbd', '#111', 'Empieza con 2 cartas'], ['Oso', '#8a5a3a', '#fff', '+1 tropa gratis por ronda'],
-  ['Cisne', '#f4f4f4', '#111', 'Sus misiones dan 4 monedas más'], ['Jabalí', '#2d3138', '#fff', 'Empieza con 4 tropas gratis más']
+  ['Lobo', '#cf4a3f', '#fff', '+1 al atacar'], ['León', '#f0b740', '#111', '+1 moneda por ronda'], ['Ciervo', '#6cc09c', '#111', '+1 al defender'], ['Cuervo', '#5d50b0', '#fff', 'Roba 2 monedas al conquistar'],
+  ['Halcón', '#2f6fd0', '#fff', 'Espiar le cuesta 2 monedas'], ['Zorro', '#ef7d2d', '#111', 'Traiciona sin pagar multa'], ['Pulpo', '#ef8fbd', '#111', 'Empieza con 2 cartas'], ['Oso', '#8a5a3a', '#fff', 'Las cartas le cuestan 3 monedas'],
+  ['Cisne', '#f4f4f4', '#111', 'Sus misiones dan 4 monedas más'], ['Jabalí', '#2d3138', '#fff', 'Empieza con 5 monedas más']
 ];
 const QUIEN = ['Reina', 'Consejero', 'Bufón', 'Capitán', 'Obispo', 'Médica'];
 const ARMA = ['Daga', 'Veneno', 'Ballesta', 'Soga', 'Maza', 'Hacha'];
 const MODO = {
-  asesino: ['Asesino', 'Descubre quién mató al rey, con qué arma y dónde. Acusa y aguanta una ronda. Si nadie acierta, hay juicio final.', 'crimen'],
-  equipos: ['Por equipos', 'El mismo crimen en dos equipos, de 2 contra 2 a 5 contra 5. Compartís las pistas y no podéis atacaros.', 'equipo'],
-  traidor: ['Traidor', 'Resolved el crimen entre todos. Uno es el traidor (dos si sois 7 o más): sabe la verdad, no enseña cartas y gana si en el juicio final falla más de la mitad.', 'mascara'],
-  todos: ['Todos contra todos', 'Sin crimen. Cada territorio vale 1 punto y cada misión, 2. Gana quien más tenga al final.', 'swords'],
-  superv: ['Supervivencia', 'El mapa se hunde. Gana el último en pie. Los eliminados vuelven como fantasmas.', 'calavera']
+  asesino: ['Asesino', 'Descubre quién mató al rey, conquista el lugar del crimen y acusa. El mejor para empezar.', 'crimen', ['Conquista territorios: te dan monedas para pagar tropas.', 'Pregunta desde tus territorios: ¿quién fue, con qué arma y dónde?', 'Conquista el lugar del crimen, acusa y aguanta una ronda. ¡Ganas!']],
+  equipos: ['Por equipos', 'Dos equipos compiten por resolver el crimen. Compartís las pistas y no podéis atacaros.', 'equipo', ['Conquistad territorios: os dan monedas para pagar tropas.', 'Preguntad desde vuestros territorios. Las pistas se comparten.', 'Conquistad el lugar del crimen, acusad y aguantad una ronda. ¡Ganáis!']],
+  traidor: ['Traidor', 'Resolved el crimen entre todos. Pero hay un traidor (dos si sois 7 o más) que sabe la verdad.', 'mascara', ['Juntad pistas entre todos para resolver el crimen.', 'El traidor sabe la verdad y no enseña sus cartas. ¡Descubridlo!', 'Si lo resolvéis, ganan los leales. Si no, gana el traidor.']],
+  todos: ['Todos contra todos', 'Sin crimen, solo conquista. Gana quien tenga más puntos en la última ronda.', 'swords', ['Conquista territorios: cada uno vale 1 punto y te da monedas.', 'Cumple tu misión secreta: vale 2 puntos.', 'Gana quien tenga más puntos en la última ronda.']],
+  superv: ['Supervivencia', 'El mapa se hunde poco a poco. Gana el último que conserve tierra.', 'calavera', ['Cada ronda se hunde parte del mapa. El iPad avisa antes.', 'Mueve tus tropas y conquista tierra firme.', 'Gana el último que conserve territorios.']]
 };
 const REGIONES = [0, 1, 2, 3];
 const CARTA = {
@@ -335,7 +397,7 @@ const EVENTO = {
   cosecha: ['Buena cosecha', 'Todos ganan 3 monedas.', 'coin'],
   robin: ['Robin Hood', 'El más rico paga 4 monedas al más pobre.', 'trade'],
   peste: ['Peste', 'El mayor ejército de cada jugador pierde la mitad.', 'calavera'],
-  leva: ['Voluntarios', 'Todos reciben 2 tropas gratis.', 'troop'],
+  leva: ['Impuestos', 'Todos cobran 1 moneda más por territorio.', 'coin'],
   soplon: ['Un soplón', 'Se descubre una carta para todos.', 'eye'],
   feria: ['Feria de mercenarios', 'Esta ronda, reclutar cuesta 1 moneda.', 'coin'],
   luna: ['Luna llena', 'Esta ronda, todos atacan con +2.', 'luna'],
@@ -347,7 +409,7 @@ const MISION = {
   resiste: ['Resiste un ataque', (g, k, h) => h.resis[k] > 0],
   trato: ['Cierra un trato con alguien', (g, k) => g.j[k].tr],
   ejercito: ['Junta 9 tropas en un territorio', (g, k) => tierras(g, k).some(t => g.tro[t] >= 9)],
-  rico: ['Acaba una ronda con 15 monedas', (g, k) => g.j[k].m >= 15],
+  rico: ['Acaba una ronda con 12 monedas', (g, k) => g.j[k].m >= 12],
   quita: ['Quita un territorio a ', (g, k, h) => (h.quita[k] || []).includes(g.j[k].mis.x)],
   carta: ['Usa una carta especial', (g, k, h) => h.carta[k]],
   crece: ['Controla más territorios: ', (g, k) => tierras(g, k).length >= g.j[k].mis.x]
@@ -438,7 +500,8 @@ const vivos = g => CASAS.filter(k => g.j[k]);
 const crimen = g => !!g.sol || g.crimen;
 const amigos = (g, a, b) => a === b || (!!g.eq && g.eq[a] === g.eq[b]);
 const puntos = (g, k) => tierras(g, k).length + 2 * g.j[k].mh;
-const espia = k => k === 4 ? 3 : 5;
+const espia = k => k === 4 ? 2 : 4;
+const costeCarta = k => k === 7 ? 3 : 5;
 const uno = (n, a) => n + ' ' + (n === 1 ? a : a + (/n$/.test(a) ? 'es' : 's')).replace(/ónes$/, 'ones');
 const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l.join('');
 const precio = g => g.ev && g.ev.id === 'feria' ? 1 : 2;
@@ -540,9 +603,22 @@ function pintaTierra(x, i) {
 }
 function lienzo(an, al) { const c = document.createElement('canvas'); c.width = an; c.height = al; return c; }
 const paisajes = {};
-function paisaje(i) { // imagen de fondo del mapa plano, se pinta una sola vez
-  if (!paisajes[i]) { const c = lienzo(1158, 1092), x = c.getContext('2d'); x.scale(1.5, 1.5); pintaMar(x, i); pintaTierra(x, i); paisajes[i] = `url(${c.toDataURL('image/jpeg', .85)})`; }
-  return paisajes[i];
+function pintaDuenos(c, g) { // mapa plano: paisaje (una sola vez) y encima el color de cada dueño
+  const i = g.mapa, M = MAPA[i], E = 1.4;
+  if (!paisajes[i]) { Object.keys(paisajes).forEach(k => delete paisajes[k]); const b = lienzo(772 * E, 728 * E), x = b.getContext('2d'); x.scale(E, E); pintaMar(x, i); pintaTierra(x, i); paisajes[i] = b; }
+  if (c.width !== paisajes[i].width) { c.width = paisajes[i].width; c.height = paisajes[i].height; }
+  const x = c.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(paisajes[i], 0, 0); x.scale(E, E); x.lineJoin = x.lineCap = 'round';
+  const raya = (p, col, w, dash) => { x.beginPath(); p.split(' ').forEach((q, n) => { const [a, b] = q.split(','); n ? x.lineTo(+a, +b) : x.moveTo(+a, +b); }); x.setLineDash(dash || []); x.strokeStyle = col; x.lineWidth = w; x.stroke(); x.setLineDash([]); };
+  M.X.forEach(p => raya(p, '#f3e7c9', M.G ? 26 : 7, M.G ? null : [3, 12]));
+  M.F.forEach((p, n) => {
+    const d = g.due[n];
+    camino(x, p);
+    if (d < 0) { x.fillStyle = x.strokeStyle = MAR[i][0]; x.lineWidth = 6; x.fill(); x.stroke(); return; }
+    x.save(); x.clip(); x.fillStyle = x.strokeStyle = CASA[d][1]; x.globalAlpha = .24; x.fill(); x.globalAlpha = 1; x.lineWidth = 17; x.stroke(); x.restore();
+    x.strokeStyle = '#111'; x.lineWidth = 2; x.stroke();
+  });
+  if (g.due.every(d => d >= 0)) M.B.forEach(p => raya(p, '#111', 5));
 }
 
 // ---------- 4. REGLAS (las ejecuta el iPad) ----------
@@ -550,7 +626,7 @@ function nueva() {
   const c = ajustes(), ks = plantel(c), hay = c.modo !== 'todos' && c.modo !== 'superv';
   usaMapa(c.mapa);
   const g = { p: Date.now(), r: 0, modo: c.modo, mapa: c.mapa, ritmo: c.ritmo, max: RITMO[c.ritmo][2] + (c.modo === 'superv' ? 1 : 0), crimen: hay, eq: c.modo === 'equipos' ? equipos(c, ks).e : null, j: CASAS.map(() => null), due: [], tro: [], pac: {}, acu: [], sit: [], log: [], hechos: {}, marca: [], vista: [], hunde: [], ev: null, fase: '', gana: null };
-  ks.forEach(k => { g.j[k] = { n: de(k) ? limpia(de(k).getProfile().name).slice(0, 14) : 'Máquina', bot: !de(k), m: MONEDAS, res: k === 9 ? 4 : 0, c: [], s: {}, av: [], ban: 0, man: [azar(Object.keys(CARTA))].concat(k === 6 ? azar(Object.keys(CARTA)) : []), mh: 0, st: { conq: 0, trai: 0, res: 0, tra: 0 } }; });
+  ks.forEach(k => { g.j[k] = { n: de(k) ? limpia(de(k).getProfile().name).slice(0, 14) : 'Máquina', bot: !de(k), m: MONEDAS + (k === 9 ? 5 : 0), cq: 0, c: [], s: {}, av: [], ban: 0, man: [azar(Object.keys(CARTA))].concat(k === 6 ? azar(Object.keys(CARTA)) : []), mh: 0, st: { conq: 0, trai: 0, res: 0, tra: 0 } }; });
   if (hay) {
     // Se elige cuántos sitios sospechosos hay para que el reparto salga justo
     let sitios = 9;
@@ -568,7 +644,9 @@ function nueva() {
     const a = mezcla.filter(k => !g.eq[k]), b = mezcla.filter(k => g.eq[k]);
     if (a.length !== b.length) { g.corto = a.length < b.length ? 0 : 1; mezcla = LUGAR.map((_, i) => i % 2 ? b[(i >> 1) % b.length] : a[(i >> 1) % a.length]); }
   }
-  baraja(LUGAR.map((_, i) => i)).forEach((t, i) => { g.due[t] = mezcla[i % mezcla.length]; g.tro[t] = TROPAS; });
+  // Primero se reparten los lugares sospechosos, para que todos puedan preguntar desde el principio
+  const reparto = baraja(LUGAR.map((_, i) => i)), sos = i => g.sit.includes(LUGAR[i]);
+  reparto.filter(sos).concat(reparto.filter(i => !sos(i))).forEach((t, i) => { g.due[t] = mezcla[i % mezcla.length]; g.tro[t] = TROPAS; });
   ks.forEach(k => mision(g, k));
   g.log = [{ x: hay ? 'Alguien ha matado al rey.' : 'El trono está vacío. ¡A por él!' }];
   ronda(g);
@@ -582,17 +660,32 @@ function mision(g, k) {
 }
 const daCarta = (g, k) => { if (g.j[k].man.length < 3) g.j[k].man.push(azar(Object.keys(CARTA))); };
 
+// Economía: todo se paga con monedas, y cada fase de la partida da más
+const fase = g => Math.min(3, 1 + Math.floor((g.r - 1) * 3 / g.max));
+const FASE = ['', 'Comienzo', 'Mitad', 'Final'];
+function ingreso(g, k) {
+  const f = fase(g), t = tierras(g, k), n = g.j[k].cq || 0, M = MAPA[g.mapa];
+  const regiones = REGIONES.filter(z => M.R.every((x, i) => x !== z || g.due[i] === k)).length;
+  const p = [[`${uno(t.length, 'territorio')} a ${f}`, t.length * f]];
+  if (n) p.push([`${uno(n, 'conquista')} a ${f}`, n * f]);
+  if (regiones) p.push(['Región completa', regiones * 3]);
+  const lugar = g.mapa === 0 && g.due[4] === k ? 2 : g.mapa === 2 ? t.filter(i => i < 4).length : g.mapa === 4 && g.due[14] === k ? 3 : 0;
+  if (lugar) p.push([['Las Minas', '', 'Laderas del volcán', '', 'El Palacio'][g.mapa], lugar]);
+  if (k === 1) p.push(['Poder del León', 1]);
+  if (g.eq && g.eq[k] === g.corto) p.push(['Equipo con menos gente', 3]);
+  let total = p.reduce((s, x) => s + x[1], 0);
+  if (total < 4) { p.push(['Ayuda mínima', 4 - total]); total = 4; }
+  return { p, total };
+}
+
 function ronda(g) {
   g.r++; g.hechos = {}; g.ev = null;
   g.fin = Date.now() + (RITMO[g.ritmo][1] + Math.min(18, 4 + g.log.length * 2)) * 1000;
   const M = MAPA[g.mapa], ks = vivos(g).filter(k => !g.j[k].fan);
   ks.forEach(k => {
-    const t = tierras(g, k), j = g.j[k];
-    const regiones = REGIONES.filter(z => M.R.every((x, i) => x !== z || g.due[i] === k)).length;
+    const j = g.j[k];
     j.tr = false;
-    j.m += t.length + (k === 1 ? 2 : 0) + (g.mapa === 0 && g.due[4] === k ? 2 : 0) + (g.mapa === 2 ? t.filter(i => i < 4).length : 0) + (g.mapa === 4 && g.due[14] === k ? 3 : 0);
-    j.res += Math.max(2, Math.floor(t.length / 2)) + 2 * regiones + (k === 7 ? 1 : 0) + (g.eq && g.eq[k] === g.corto ? 2 : 0);
-    if (g.r > 1 && g.r % 2) daCarta(g, k);
+    j.m += ingreso(g, k).total;
   });
   Object.keys(g.pac).forEach(x => { if (g.pac[x] < g.r) delete g.pac[x]; });
   if (g.r > 1) evento(g, ks);
@@ -608,7 +701,7 @@ function evento(g, ks) {
   const id = azar(Object.keys(EVENTO).filter(x => x !== g.uev && (x !== 'soplon' || g.crimen))), e = { id, d: '' };
   const orden = f => ks.slice().sort((a, b) => f(a) - f(b));
   if (id === 'cosecha') ks.forEach(k => { g.j[k].m += 3; });
-  if (id === 'leva') ks.forEach(k => { g.j[k].res += 2; });
+  if (id === 'leva') ks.forEach(k => { g.j[k].m += tierras(g, k).length; });
   if (id === 'robin') { const o = orden(k => g.j[k].m), a = o[o.length - 1], n = Math.min(4, g.j[a].m); g.j[a].m -= n; g.j[o[0]].m += n; e.d = `${nom(a)} paga ${n} a ${nom(o[0])}.`; }
   if (id === 'peste') ks.forEach(k => { const t = tierras(g, k).sort((a, b) => g.tro[b] - g.tro[a])[0]; if (t !== undefined) g.tro[t] = Math.ceil(g.tro[t] / 2); });
   if (id === 'soplon') { const c = [].concat(...ks.map(k => g.j[k].c)).filter(x => !g.vista.includes(x)); if (c.length) { const x = azar(c); g.vista.push(x); e.d = `${x} no tuvo nada que ver.`; } }
@@ -617,6 +710,34 @@ function evento(g, ks) {
     if (tierras(g, a).length - tierras(g, b).length > 1 && !amigos(g, a, b)) { const t = azar(tierras(g, a).filter(i => !g.acu.some(x => x.t === i))); g.due[t] = b; e.d = `${LUGAR[t]} pasa de ${nom(a)} a ${nom(b)}.`; } else e.d = 'Pero hoy nadie se atreve.';
   }
   g.ev = e; g.uev = id;
+}
+
+function dudas(g, j) { // lo que este jugador aún no ha descartado
+  const f = l => l.filter(c => !j.c.includes(c) && !g.vista.includes(c) && j.s[c] === undefined);
+  return [f(QUIEN), f(ARMA), f(g.sit)];
+}
+function objetivo(g, k) { // [qué hacer ahora, explicación]
+  const j = g.j[k];
+  if (j.fan) return ['Eres un fantasma', 'Toca un territorio para maldecirlo: pierde 2 tropas.'];
+  if (g.fase) return ['Da tu veredicto', 'Elige sospechoso, arma y lugar. Gana quien más acierte.'];
+  if (g.modo === 'todos') {
+    const o = vivos(g).filter(x => puntos(g, x) > puntos(g, k)).length + 1;
+    return [`Vas ${o}.º con ${uno(puntos(g, k), 'punto')}`, `Conquista territorios y cumple tu misión. Gana quien más puntos tenga tras la ronda ${g.max}.`];
+  }
+  if (g.modo === 'superv') {
+    const p = g.hunde.filter(t => g.due[t] === k).map(t => LUGAR[t]);
+    return p.length ? [`¡Sal de ${lista(p)}!`, 'Se hunde al acabar la ronda. Mueve tus tropas a un vecino.'] : ['Sobrevive', 'Gana el último que conserve territorios. Mira en el iPad qué se va a hundir.'];
+  }
+  if (j.rol) return ['Que no descubran la verdad', 'Eres el traidor. Ganas si los demás no resuelven el crimen.'];
+  const mia = g.acu.find(x => amigos(g, x.k, k)), otra = g.acu.find(x => !amigos(g, x.k, k));
+  if (mia) return [`Defiende ${LUGAR[mia.t]}`, 'Si lo conservas esta ronda y la acusación es correcta, ganas.'];
+  if (otra && g.modo !== 'traidor') return [`Quítale ${LUGAR[otra.t]} a ${nom(otra.k)}`, 'Acusa desde ahí. Si lo conserva esta ronda, puede ganar.'];
+  const d = dudas(g, j);
+  if (d.every(x => x.length === 1)) {
+    const t = LUGAR.indexOf(d[2][0]), todo = d.map(x => x[0]).join(', ');
+    return g.due[t] === k ? ['¡Lo has resuelto! Acusa ya', `Fue: ${todo}. Ve a Pistas y pulsa Acusar.`] : [`¡Lo has resuelto! Conquista ${LUGAR[t]}`, `Fue: ${todo}. Cuando el lugar sea tuyo, acusa.`];
+  }
+  return ['Descubre al asesino', `Te quedan ${uno(d[0].length, 'sospechoso')}, ${uno(d[1].length, 'arma')} y ${d[2].length === 1 ? '1 lugar' : d[2].length + ' lugares'}. Pregunta una vez por ronda.`];
 }
 
 function ensena(g, dueno, a, solo) {
@@ -640,10 +761,11 @@ function resolver(g) {
     O[k] = o && o.r === clave(g) ? o : g.j[k].bot ? botPlan(g, k) : { rec: {}, ord: [], esp: null, carta: null };
     g.j[k].av = [];
   });
-  // Reclutar: primero las tropas gratis, luego pagando
+  // Reclutar: cada tropa se paga
   ks.forEach(k => Object.keys(O[k].rec).forEach(t => {
     for (let i = 0; i < O[k].rec[t] && g.due[t] === k; i++) {
-      if (g.j[k].res > 0) g.j[k].res--; else if (g.j[k].m >= precio(g)) g.j[k].m -= precio(g); else break;
+      if (g.j[k].m < precio(g)) break;
+      g.j[k].m -= precio(g);
       g.tro[t]++;
     }
   }));
@@ -691,7 +813,7 @@ function resolver(g) {
       g.tro[t] = Math.max(1, c - Math.floor(g.tro[t] / 2));
       g.due[t] = k; def[t] = 0;
       if (g.crimen) ensena(g, d, k);
-      if (k === 3) { const n = Math.min(3, g.j[d].m); g.j[d].m -= n; g.j[k].m += n; }
+      if (k === 3) { const n = Math.min(2, g.j[d].m); g.j[d].m -= n; g.j[k].m += n; }
       h.conq[k] = (h.conq[k] || 0) + 1; h.quita[k] = (h.quita[k] || []).concat(d); g.j[k].st.conq++;
       di(`${nom(k)} conquista ${LUGAR[t]} a ${nom(d)}.`, t, sale, k);
     } else {
@@ -703,6 +825,7 @@ function resolver(g) {
   // Investigar y espiar
   ks.forEach(k => {
     if (g.crimen) O[k].ord.filter(o => o.v === 'Investigar').slice(0, 1).forEach(o => {
+      if (g.due[o.t] !== k) { di(`${nom(k)} pierde ${LUGAR[o.t]} y no puede preguntar.`, o.t); return; }
       const orden = ks.filter(x => !amigos(g, x, k));
       const quien = orden.filter(x => ensena(g, x, k, [o.q, o.a, LUGAR[o.t]]));
       if (!quien.length) g.j[k].av.push('Nadie enseña esas cartas.');
@@ -714,6 +837,9 @@ function resolver(g) {
       if (g.crimen) ensena(g, e, k); else j.av.push(`${nom(e)} busca: ${textoMision(g.j[e].mis)}. Cartas: ${g.j[e].man.map(x => CARTA[x][0]).join(', ') || 'ninguna'}.`);
     }
   });
+  // Comprar una carta especial
+  ks.forEach(k => { const j = g.j[k]; if (O[k].compra && !j.fan && j.man.length < 3 && j.m >= costeCarta(k)) { j.m -= costeCarta(k); daCarta(g, k); j.av.push('Has comprado: ' + CARTA[j.man[j.man.length - 1]][0]); } });
+  ks.forEach(k => { g.j[k].cq = h.conq[k] || 0; });
   // Acusaciones de la ronda anterior
   const previas = g.acu; g.acu = [];
   previas.forEach(x => {
@@ -800,13 +926,13 @@ function tratos(g) {
     if (!resp || resp[o.id] === undefined) return;
     cambio = true;
     if (!resp[o.id]) { g.hechos[o.id] = 'Rechazada'; return; }
-    const puede = (x, q) => g.j[x].m >= q[0] && g.j[x].res + tropas(g, x) - tierras(g, x).length >= q[1];
+    const puede = (x, q) => g.j[x].m >= q[0] && tropas(g, x) - tierras(g, x).length >= q[1];
     if (!puede(k, o.das) || !puede(o.a, o.pides)) { g.hechos[o.id] = 'No se puede pagar'; return; }
     const da = (x, y, q) => {
       g.j[x].m -= q[0]; g.j[y].m += q[0];
       for (let i = 0; i < q[1]; i++) {
-        if (g.j[x].res > 0) g.j[x].res--; else g.tro[tierras(g, x).sort((a, b) => g.tro[b] - g.tro[a])[0]]--;
-        g.j[y].res++;
+        const fuerte = z => tierras(g, z).sort((a, b) => g.tro[b] - g.tro[a])[0];
+        g.tro[fuerte(x)]--; g.tro[fuerte(y)]++;
       }
       for (let i = 0; i < q[2] && g.crimen; i++) ensena(g, x, y);
     };
@@ -829,16 +955,20 @@ function botPlan(g, k) {
   if (g.fase === 'juicio') { p.jui = { q: azar(q), a: azar(a), t: LUGAR.indexOf(azar(l)) }; return p; }
   const sitio = l.map(x => LUGAR.indexOf(x)).find(t => g.due[t] === k), dudas = q.length * a.length * l.length;
   if (g.crimen && !j.rol && sitio !== undefined && dudas <= (g.modo === 'traidor' && g.r > g.max - 4 ? 6 : 1) && j.ban < g.r) p.ord.push({ v: 'Acusar', t: sitio, q: azar(q), a: azar(a) });
-  else if (g.crimen && T.length) p.ord.push({ v: 'Investigar', t: LUGAR.indexOf(azar(l)), q: azar(q), a: azar(a) });
+  else if (g.crimen) { // solo se pregunta por un lugar propio
+    const mios = T.filter(i => g.sit.includes(LUGAR[i])), nuevos = mios.filter(i => l.includes(LUGAR[i]));
+    if (mios.length) p.ord.push({ v: 'Investigar', t: azar(nuevos.length ? nuevos : mios), q: azar(q), a: azar(a) });
+  }
   const tira = [];
   T.forEach(d => VECINO[d].forEach(t => {
     if (g.due[t] < 0 || amigos(g, g.due[t], k) || g.pac[par(k, g.due[t])]) return;
-    const quiere = g.crimen && l.includes(LUGAR[t]) ? (l.length < 3 ? 6 : 2) : 0, peligro = g.acu.some(x => x.t === t) ? 6 : 0;
+    const quiere = g.crimen && l.includes(LUGAR[t]) ? (l.length < 3 ? 6 : 4) : 0, peligro = g.acu.some(x => x.t === t) ? 6 : 0;
     if (g.modo === 'traidor' && !j.rol && !quiere) return;
     tira.push({ d, t, v: g.tro[d] - g.tro[t] + quiere + peligro - (g.hunde.includes(t) ? 9 : 0) + Math.random() * 2 });
   }));
   tira.sort((x, y) => y.v - x.v);
-  const n = j.res + Math.floor(j.m / precio(g) * .6);
+  p.compra = j.man.length < 2 && j.m >= costeCarta(k) + 4 && Math.random() < .35;
+  const n = Math.floor((j.m - (p.compra ? costeCarta(k) : 0)) / precio(g) * .9);
   if (tira.length) {
     const b = tira[0]; p.rec[b.d] = n;
     if (g.tro[b.d] + n - 1 > g.tro[b.t]) p.ord.push({ v: 'Mover', d: b.d, t: b.t, c: 99 });
@@ -856,11 +986,8 @@ function botPlan(g, k) {
 }
 
 function anfitrion() {
-  const g = leer(), c = ajustes();
-  if (!g || g.gana) {
-    if (jugadores.some(j => j.getState('pide') === (g ? clave(g) : 'inicio' + c.n)) && !pega(c)) nueva();
-    return;
-  }
+  const g = leer();
+  if (!g || g.gana) return; // la partida solo se empieza con los botones del iPad
   const gente = vivos(g).filter(k => de(k)), falta = gente.filter(k => { const o = de(k).getState('ord'); return !(o && o.r === clave(g)); });
   if (gente.length && (!falta.length || Date.now() > g.fin + 1500)) { resolver(g); guarda(g); return; }
   let toca = tratos(g);
@@ -925,11 +1052,12 @@ const M3 = (() => {
   function etiqueta(f, n, dueno) {
     const c = f.lienzo, x = c.getContext('2d'), txt = LUGAR[f.i];
     x.clearRect(0, 0, 400, 80); x.font = '800 36px Urbanist, sans-serif';
-    const w = Math.min(390, x.measureText(txt).width + 100), x0 = 200 - w / 2, caja2 = (a, b, l, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + l, b, a + l, b + h, r); x.arcTo(a + l, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + l, b, r); x.fill(); };
+    const w = Math.min(390, x.measureText(txt).width + 100 + (f.sos ? 50 : 0)), x0 = 200 - w / 2, caja2 = (a, b, l, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + l, b, a + l, b + h, r); x.arcTo(a + l, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + l, b, r); x.fill(); };
     x.fillStyle = 'rgba(17,17,17,.88)'; caja2(x0, 8, w, 64, 32);
     x.fillStyle = dueno < 0 ? '#777' : CASA[dueno][1]; caja2(x0 + 6, 14, 66, 52, 26);
     x.fillStyle = dueno < 0 ? '#fff' : CASA[dueno][2]; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(n, x0 + 39, 42);
-    x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(txt, x0 + 82, 42, w - 92);
+    x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(txt, x0 + 82, 42, w - 92 - (f.sos ? 50 : 0));
+    if (f.sos) { x.fillStyle = '#ffd34d'; x.beginPath(); x.arc(x0 + w - 32, 40, 22, 0, 7); x.fill(); x.fillStyle = '#111'; x.textAlign = 'center'; x.fillText('?', x0 + w - 32, 42); }
     f.tex.needsUpdate = true;
   }
 
@@ -1032,6 +1160,7 @@ const M3 = (() => {
       m.position.set(f.x, 1.7, f.z); faros[t] = m; grupo.add(m);
     });
     if (bordes) bordes.visible = g.due.every(d => d >= 0);
+    F.forEach(f => { const q = sospechosos(g).includes(f.i); if (!!f.sos !== q) { f.sos = q; if (f.n !== null) etiqueta(f, f.n, f.due); } });
     F.forEach(f => { f.tiembla = !g.gana && g.hunde.includes(f.i); });
   }
   function pon(g, rapido) { construye(g.mapa); if (!g.gana) fiesta = 0; visto = g; F.forEach((f, i) => ficha(f, g.due[i], g.tro[i], rapido || f.due === null)); marcas(g); }
@@ -1095,17 +1224,17 @@ const escudo = k => `<div class="esc" style="background:${CASA[k][1]}"></div>`;
 const naipe = (c, extra) => `<div class="naipe" style="background:${CARTA[c][3]}">${ic(CARTA[c][4])}<b>${CARTA[c][0]}</b><span>${CARTA[c][1]}</span>${extra || ''}</div>`;
 const mini = i => { esculpe(i); return `<svg viewBox="0 0 772 728" style="background:${MAR[i][1]};border-radius:12px">${MAPA[i].F.map((f, n) => `<polygon points="${f}" fill="${TONO[BIOMAS[i][n]][0]}" stroke="#fff" stroke-opacity=".6" stroke-width="5"/>`).join('')}${MAPA[i].K ? `<polygon points="${MAPA[i].K}" fill="#e8602c"/>` : ''}</svg>`; };
 
+// Lugares donde aún pudo ser el crimen, según lo que sabe quien mira
+const sospechosos = (g, j) => g.gana ? [] : g.sit.filter(c => !g.vista.includes(c) && !(j && (j.c.includes(c) || j.s[c] !== undefined))).map(c => LUGAR.indexOf(c));
+
 function pintaMapa(svg, g, o) {
   const M = MAPA[g.mapa], firma = JSON.stringify([g.due, g.tro, g.acu, g.hunde, g.mapa, g.sit, o]);
   if (svg.firma === firma) return;
   svg.firma = firma;
-  if (svg.fondo !== g.mapa) { svg.fondo = g.mapa; svg.style.backgroundImage = paisaje(g.mapa); svg.style.background = `${MAR[g.mapa][0]} ${paisaje(g.mapa)} center / contain no-repeat`; }
+  const lz = svg.parentNode.querySelector('.lz'), duenos = g.mapa + ':' + g.due.join();
+  if (lz.duenos !== duenos) { lz.duenos = duenos; pintaDuenos(lz, g); }
   const hay = FORMA.map((_, i) => i).filter(i => g.due[i] >= 0);
-  let s = '<defs>' + hay.map(i => `<clipPath id="r${i}"><polygon points="${FORMA[i]}"/></clipPath>`).join('') + '</defs>';
-  s += FORMA.map((f, i) => g.due[i] < 0 ? `<polygon points="${f}" fill="${MAR[g.mapa][0]}" stroke="${MAR[g.mapa][0]}" stroke-width="6"/>` : '').join('');
-  s += M.X.map(p => `<polyline points="${p}" fill="none" stroke="#f3e7c9" stroke-width="${M.G ? 26 : 7}" ${M.G ? '' : 'stroke-dasharray="3 12" stroke-linecap="round"'}/>`).join('');
-  s += hay.map(i => `<polygon points="${FORMA[i]}" clip-path="url(#r${i})" fill="${CASA[g.due[i]][1]}" fill-opacity=".24" stroke="${CASA[g.due[i]][1]}" stroke-width="17"/><polygon points="${FORMA[i]}" fill="none" stroke="#111" stroke-width="2"/>`).join('');
-  s += '<g fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + (hay.length === FORMA.length ? M.B.map(f => `<polyline points="${f}"/>`).join('') : '') + '</g>';
+  let s = '';
   if (o.vale) hay.forEach(i => { if (!o.vale.includes(i) && i !== o.sel) s += `<polygon points="${FORMA[i]}" fill="#fff" opacity=".6"/>`; });
   const borde = (i, c, cl) => `<g fill="none" stroke-linejoin="round" class="${cl || ''}"><polygon points="${FORMA[i]}" stroke="#111" stroke-width="13"/><polygon points="${FORMA[i]}" stroke="${c}" stroke-width="6"/></g>`;
   (o.marca || []).forEach(i => { if (g.due[i] >= 0) s += borde(i, '#bbb'); });
@@ -1115,8 +1244,8 @@ function pintaMapa(svg, g, o) {
   hay.forEach(i => {
     const c = CASA[g.due[i]], n = g.tro[i] + ((o.rec || {})[i] || 0), w = LUGAR[i].length * 8.6 + 22;
     s += `<g data-a="ter" data-x="${i}"><polygon points="${FORMA[i]}" fill="transparent"/><g transform="translate(${CENTRO[i]})">
-      <circle cy="-15" r="23" fill="${c[1]}" stroke="#111" stroke-width="4"/><rect x="${-w / 2}" y="9" width="${w}" height="25" rx="12" fill="#111" fill-opacity=".86"/>
-      <g text-anchor="middle" font-family="Urbanist, sans-serif" font-weight="800"><text y="-7" font-size="25" fill="${c[2]}">${n}</text><text y="27" font-size="16" fill="#fff">${LUGAR[i]}</text></g></g></g>`;
+      <rect class="nomb" x="${-w / 2}" y="9" width="${w}" height="25" rx="12" fill="#111" fill-opacity=".86"/>
+      <g text-anchor="middle" font-family="Urbanist, sans-serif" font-weight="800"><g class="cir"><circle cy="-15" r="23" fill="${c[1]}" stroke="#111" stroke-width="4"/><text y="-7" font-size="25" fill="${c[2]}">${n}</text>${o.sos && o.sos.includes(i) ? '<circle cx="22" cy="-33" r="13" fill="#ffd34d" stroke="#111" stroke-width="3"/><text x="22" y="-27" font-size="18" fill="#111">?</text>' : ''}</g><text class="nomb" y="27" font-size="16" fill="#fff">${LUGAR[i]}</text></g></g></g>`;
   });
   svg.innerHTML = s;
 }
@@ -1129,8 +1258,9 @@ const PULSA = {
   modo: x => cambiaCfg({ modo: x }), mapa: x => cambiaCfg({ mapa: +x }), ritmo: x => cambiaCfg({ ritmo: +x }),
   bots: x => { const l = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10]; cambiaCfg({ hasta: l[Math.max(0, Math.min(9, l.indexOf(ajustes().hasta) + +x))] }); },
   eq: x => { const e = ajustes().eq.slice(); e[x] = 1 - e[x]; cambiaCfg({ eq: e }); },
-  empieza: () => { if (!pega(ajustes())) nueva(); }, otra: () => { if (!pega(ajustes())) nueva(); },
+  empieza: () => { if (!pega(ajustes())) nueva(); }, otra: () => { seguro = false; if (!pega(ajustes())) nueva(); },
   menu: () => { seguro = false; cambiaCfg({ n: ajustes().n + 1 }); P.setState('g', null); },
+  qr: x => { $('qrgrande').hidden = x !== '1'; $('qrgrande').innerHTML = x === '1' ? `<div>${qr()}</div><h1>Sala ${P.getRoomCode()}</h1><p>Escanea para entrar o volver a la partida. Toca para cerrar.</p>` : ''; },
   sala: () => P.nuevaSala(), seguro: x => { seguro = x === '1'; },
   salta: () => { cola = []; clearTimeout(espera); espera = null; sigue(); }
 };
@@ -1142,10 +1272,14 @@ $('mesa').addEventListener('click', e => {
   pintaMesa(leer());
 });
 
+let qrListo = '';
+function qr() {
+  if (!qrListo) { const q = qrcode(0, 'L'); q.addData(P.enlace()); q.make(); qrListo = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
+  return qrListo;
+}
 function pintaMenu() {
-  const c = ajustes(), q = qrcode(0, 'M'), falta = pega(c), ks = plantel(c), eq = equipos(c, ks).e, deEq = c.modo === 'equipos';
-  q.addData(P.enlace()); q.make();
-  $('menu').innerHTML = `<div class="t negra portada"><svg class="corona" viewBox="0 0 24 24"><path d="M4 19h16M4 15.500L3 6l5 4 4-6 4 6 5-4-1 9.500z"/></svg><h1>El rey<br>ha muerto</h1><p>Conquista, engaña y descubre al asesino.</p><div id="qr">${q.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}</div><p>Escanea para jugar. Sala <b>${P.getRoomCode()}</b></p></div>
+  const c = ajustes(), falta = pega(c), ks = plantel(c), eq = equipos(c, ks).e, deEq = c.modo === 'equipos';
+  $('menu').innerHTML = `<div class="t negra portada"><svg class="corona" viewBox="0 0 24 24"><path d="M4 19h16M4 15.500L3 6l5 4 4-6 4 6 5-4-1 9.500z"/></svg><h1>El rey<br>ha muerto</h1><p>Conquista, engaña y descubre al asesino.</p><div id="qr">${qr()}</div><p>Escanea para jugar. Sala <b>${P.getRoomCode()}</b></p><small>Versión ${VERSION}</small></div>
   <div class="g"><div class="g c5">${CASA.map((h, k) => { const p = de(k), juega = ks.includes(k); return `<button class="jug f ${juega ? '' : 'libre'}" style="border-color:${p ? h[1] : 'transparent'}" ${deEq && p ? `data-m="eq" data-x="${k}"` : 'disabled'}>${escudo(k)}<span class="crece"><b>${p ? limpia(p.getProfile().name) : juega ? 'Máquina' : 'Libre'}</b><small>${deEq && juega ? 'Equipo ' + (eq[k] + 1) : h[0]}</small></span></button>`; }).join('')}</div>${deEq ? '<p class="nota">Toca a un jugador para cambiarlo de equipo.</p>' : ''}
   <h2>Modo de juego</h2><div class="g c5">${Object.keys(MODO).map(x => m(ic(MODO[x][2]) + MODO[x][0], 'modo', x, 'alto' + (c.modo === x ? ' si' : ''))).join('')}</div><p class="nota">${MODO[c.modo][1]}</p>
   <h2>Mapa</h2><div class="g c5">${MAPA.map((x, i) => m(mini(i) + x.n, 'mapa', i, 'mm' + (c.mapa === i ? ' si' : ''))).join('')}</div><p class="nota">${MAPA[c.mapa].regla}</p>
@@ -1166,7 +1300,7 @@ function resultado(g) {
   <div class="g c2"><div class="g">${o.map((k, i) => `<div class="f"><b class="pos">${i + 1}</b>${escudo(k)}<div class="crece"><b>${nom(k)}</b><br><small>${uno(tierras(g, k).length, 'territorio')}, ${uno(g.j[k].mh, 'misión')}</small></div></div>`).join('')}</div><div class="g">${premios(g)}</div></div>`;
 }
 
-function mapaMesa(g, rapido) { if (en3d) M3.pon(g, rapido); else pintaMapa(document.querySelector('#plano'), g, { marca: g.marca }); }
+function mapaMesa(g, rapido) { if (en3d) M3.pon(g, rapido); else pintaMapa(document.querySelector('#plano svg'), g, { marca: g.marca, sos: sospechosos(g) }); }
 // El parte de guerra se cuenta línea a línea, a la vez que se mueve el tablero
 function sigue() {
   const g = leer(), p = $('parte');
@@ -1178,10 +1312,10 @@ function sigue() {
     if (g.gana) { $('final').innerHTML = resultado(g) + `<div class="g c2">${m('Cambiar modo o mapa', 'menu')}${m('Otra partida', 'otra', '', 'si')}</div>`; $('final').hidden = false; if (en3d) M3.gana(g.gana.ks); }
     return;
   }
-  p.innerHTML = l.ev ? `<div class="suceso">${ic(l.ic)}<h1>${l.ev}</h1><p>${l.x}</p></div>` : `<div class="linea">${l.x}</div>`;
+  p.innerHTML = l.ev ? `<div class="suceso">${ic(l.ic)}<h1>${l.ev}</h1><div>${l.x}</div></div>` : `<div class="linea">${l.x}</div>`;
   if (en3d && !l.ev) M3.accion(l, g);
   const prisa = Math.max(.42, Math.min(1, 10 / g.log.length)); // con mucha gente, el parte va más rápido
-  espera = setTimeout(sigue, l.ev ? 3000 : (l.de ? 1700 : 1300) * prisa);
+  espera = setTimeout(sigue, l.ev ? (l.largo ? 9000 : 3000) : (l.de ? 1700 : 1300) * prisa);
 }
 function pintaMesa(g) {
   $('menu').hidden = !!g; $('partida').hidden = !g;
@@ -1191,7 +1325,7 @@ function pintaMesa(g) {
     const nueva1 = g.r === 1 && !g.gana;
     if (nueva1 || !g.gana) $('final').hidden = true;
     cola = g.log.slice(); nLog = g.log.length;
-    if (nueva1) { cola = [{ ev: MODO[g.modo][0], x: MODO[g.modo][1], ic: MODO[g.modo][2] }, { ev: MAPA[g.mapa].n, x: MAPA[g.mapa].regla, ic: 'mapa' }]; mapaMesa(g, true); }
+    if (nueva1) { cola = [{ ev: MODO[g.modo][0], x: pasos(g.modo), ic: MODO[g.modo][2], largo: true }, { ev: MAPA[g.mapa].n, x: MAPA[g.mapa].regla, ic: 'mapa' }]; mapaMesa(g, true); }
     else if (vista === null) { mapaMesa(g, true); cola = []; }
     if (g.ev && !g.gana) cola.push({ ev: EVENTO[g.ev.id][0], x: EVENTO[g.ev.id][1] + ' ' + g.ev.d, ic: EVENTO[g.ev.id][2] });
     if (g.fase === 'juicio' && !g.gana) cola.push({ ev: 'Juicio final', x: 'Un minuto. Cada uno da su veredicto en el móvil.', ic: 'crimen' });
@@ -1201,11 +1335,12 @@ function pintaMesa(g) {
     if (!espera) sigue();
   }
   if (!cola.length && !espera && !g.gana) mapaMesa(g);
-  let h = `<div class="t negra g"><div class="f"><span>${MODO[g.modo][0]}</span><span>Sala ${P.getRoomCode()}</span></div><div class="f"><div id="reloj">${g.gana ? 'Fin' : reloj(g)}</div><b>${g.fase ? 'Juicio' : `Ronda ${g.r} de ${g.max}`}</b></div><div class="barra"><i style="width:${Math.min(100, g.r / g.max * 100)}%"></i></div></div>`;
+  let h = `<div class="t negra g"><div class="f"><div class="crece"><span>${MODO[g.modo][0]}</span><div id="reloj">${g.gana ? 'Fin' : reloj(g)}</div><b>${g.fase ? 'Juicio' : `Ronda ${g.r} de ${g.max}`}</b></div><button data-m="qr" data-x="1" class="qrmini" aria-label="Ampliar el QR">${qr()}</button></div><div class="barra"><i style="width:${Math.min(100, g.r / g.max * 100)}%"></i></div><small>¿Te has caído? Escanea el QR. Sala ${P.getRoomCode()}</small></div>`;
+  if (!g.gana) h += `<div class="t meta"><b>Cómo se gana:</b> ${MODO[g.modo][3][2]}</div>`;
   h += `<div class="t g ${vivos(g).length > 5 ? 'muchos' : ''}">` + vivos(g).map(k => {
     const j = g.j[k], o = de(k) && de(k).getState('ord'), listo = o && o.r === clave(g);
     const dato = g.modo === 'todos' ? uno(puntos(g, k), 'punto') : uno(tierras(g, k).length, 'territorio');
-    return `<div class="f ${j.fan ? 'fan' : ''}">${escudo(k)}<div class="crece"><h2>${j.n}</h2><small>${j.fan ? 'Fantasma' : `${dato}, ${tropas(g, k)} tropas`}${g.eq ? `, equipo ${g.eq[k] + 1}` : ''}</small></div><div style="text-align:right"><b>${j.m} mon.</b><br><small>${j.bot ? 'Máquina' : de(k) ? (listo ? 'Listo' : 'Pensando') : 'Ausente'}</small></div></div>`;
+    return `<div class="f ${j.fan ? 'fan' : ''}">${escudo(k)}<div class="crece"><h2>${j.n}</h2><small>${j.fan ? 'Fantasma' : `${dato}, ${tropas(g, k)} tropas`}${g.eq ? `, equipo ${g.eq[k] + 1}` : ''}</small></div><div style="text-align:right"><b>${j.m} mon.</b>${j.fan || g.gana ? '' : `<small> +${ingreso(g, k).total}</small>`}<br><small>${j.bot ? 'Máquina' : de(k) ? (listo ? 'Listo' : 'Pensando') : 'Ausente'}</small></div></div>`;
   }).join('') + '</div>';
   if (!g.gana) {
     g.acu.forEach(x => { h += `<div class="t rojo"><h2>${nom(x.k)} acusa en ${LUGAR[x.t]}</h2><small>¡Quitádsela en esta ronda!</small></div>`; });
@@ -1213,8 +1348,8 @@ function pintaMesa(g) {
     if (g.hunde.length) h += `<div class="t azul"><b>Se hundirá al acabar la ronda:</b> ${g.hunde.map(i => LUGAR[i]).join(', ')}</div>`;
   }
   const pac = Object.keys(g.pac).map(x => `<p><b>Paz:</b> ${nom(x[0])} y ${nom(x[1])}, hasta la ronda ${g.pac[x]}</p>`).join('');
+  h += seguro ? `<b>Se perderá la partida actual</b>${m('Seguir jugando', 'seguro', 0, 'si')}${m('Reiniciar con los mismos', 'otra')}${m('Cambiar modo o mapa', 'menu')}${m('Crear otra sala', 'sala')}` : m('Reiniciar o salir', 'seguro', 1);
   h += `<div class="t g">${pac}${g.log.slice(-7).map(x => `<p>${x.x}</p>`).join('')}${g.vista.length ? `<small>Descartadas para todos: ${g.vista.join(', ')}</small>` : ''}</div>`;
-  h += seguro ? `<b>¿Terminar esta partida?</b><div class="g c2">${m('Seguir', 'seguro', 0)}${m('Ir al menú', 'menu', '', 'si')}</div>${m('Cerrar la sala y crear otra', 'sala')}` : m('Salir', 'seguro', 1);
   $('lado').innerHTML = h;
 }
 
@@ -1225,7 +1360,7 @@ const yo = () => P.myPlayer().getState('casa');
 const mio = (k, v) => P.myPlayer().setState(k, v);
 const enviado = g => { const o = P.myPlayer().getState('ord'); return !!o && o.r === clave(g); };
 const reclutas = () => Object.values(plan.rec).reduce((a, b) => a + b, 0);
-const oro = (g, k) => g.j[k].m - precio(g) * Math.max(0, reclutas() - g.j[k].res) - (plan.esp !== null ? espia(k) : 0);
+const oro = (g, k) => g.j[k].m - precio(g) * reclutas() - (plan.esp !== null ? espia(k) : 0) - (plan.compra ? costeCarta(k) : 0);
 const quedan = (g, t) => g.tro[t] + (plan.rec[t] || 0) - 1 - plan.ord.filter(o => o.v === 'Mover' && o.d === t).reduce((s, o) => s + o.c, 0);
 const bot = (txt, a, x, si, no) => `<button data-a="${a}" data-x="${x === undefined ? '' : x}" class="${si ? 'si' : ''}" ${no ? 'disabled' : ''}>${txt}</button>`;
 const fin = (txt, a, no) => `<button class="fin si" data-a="${a}" ${no ? 'disabled' : ''}>${txt}</button>`;
@@ -1248,11 +1383,14 @@ function pagMapa(g, k) {
   if (ui.carta !== null) h = `<div class="t f"><b class="crece">${CARTA[j.man[ui.carta]][0]}: toca un territorio rival</b>${bot('Cancelar', 'cancelar')}</div>`;
   else if (ui.desde !== null && ui.dest === null) h = `<div class="t f"><b class="crece">Desde ${LUGAR[ui.desde]}: toca un territorio vecino</b>${bot('Cancelar', 'cancelar')}</div>`;
   else if (ui.desde !== null) h = `<div class="t g"><h2>${amigos(g, g.due[ui.dest], k) ? 'Mover a' : 'Atacar'} ${LUGAR[ui.dest]}</h2>${paso('Tropas', ui.c, 'cant', 0)}<div class="g c2">${bot('Cancelar', 'cancelar')}${bot('Añadir orden', 'mover', '', 1)}</div></div>`;
-  else if (s === null || g.due[s] < 0) h = '<div class="t"><b>Toca un territorio</b><br><small>Los de tu color son tuyos.</small></div>';
+  else if (s === null || g.due[s] < 0) {
+    const o = objetivo(g, k), e = ingreso(g, k);
+    h = `<div class="t negra"><small>Tu objetivo ahora</small><h2>${o[0]}</h2><p>${o[1]}</p></div><small><b>Cobras ${uno(e.total, 'moneda')} por ronda.</b> ${e.p.map(x => `${x[0]}: ${x[1]}`).join('. ')}. Toca un territorio tuyo para reclutar o atacar.</small>`;
+  }
   else {
     const d = g.due[s], paz = d !== k && g.pac[par(k, d)], sitio = g.sit.includes(LUGAR[s]);
     h = `<div class="f">${escudo(d)}<div class="crece"><h1>${LUGAR[s]}</h1><small>${d === k ? 'Tuyo' : 'De ' + nom(d) + (amigos(g, d, k) ? ', tu equipo' : paz ? ', en paz contigo' : '')}, ${g.tro[s]} tropas${sitio ? '. Posible lugar del crimen' : ''}</small></div></div>`;
-    if (d === k) h += `<div class="t" style="padding:8px 14px">${paso(`Reclutar <small>(${Math.max(0, j.res - reclutas())} gratis, luego ${precio(g)} mon.)</small>`, plan.rec[s] || 0, 'rec', s)}</div><div class="g c2">${bot('Mover o atacar', 'desde', s)}${bot('Defender', 'def', s)}</div>`;
+    if (d === k) h += `<div class="t" style="padding:8px 14px">${paso(`Reclutar <small>(${uno(precio(g), 'moneda')} cada una)</small>`, plan.rec[s] || 0, 'rec', s)}</div><div class="g ${sitio ? 'c3' : 'c2'}">${bot('Mover o atacar', 'desde', s)}${bot('Defender', 'def', s)}${sitio ? bot('Preguntar aquí', 'aqui', s) : ''}</div>`;
     else if (!amigos(g, d, k)) h += `<div class="g c2">${bot('Negociar', 'aTrato', d)}${bot(plan.esp === d ? 'Quitar espía' : `Espiar (${espia(k)} mon.)`, 'esp', d, plan.esp === d)}</div>`;
   }
   h += `<b class="aviso2">${ui.msg || `Órdenes secretas: ${plan.ord.length} de 3`}</b><div class="g c3">` + [0, 1, 2].map(i => plan.ord[i] ? bot(textoOrden(g, k, plan.ord[i]), 'quita', i, 1) : '<button class="hueco" disabled>Libre</button>').join('') + '</div>';
@@ -1264,7 +1402,8 @@ function pagCartas(g, k) {
   let h = '';
   if (j.rol) h += `<div class="t rojo"><h2>Eres el traidor</h2><p>Fueron: ${j.sabe.join(', ')}.</p>${j.socio !== undefined ? `<p>Tu cómplice: ${nom(j.socio)}.</p>` : ''}<small>Que no lo descubran. Cuando te pregunten, tus cartas no se enseñan solas.</small></div>`;
   h += `<div class="t f mision">${ic('mapa')}<div class="crece"><small>Misión secreta</small><h2>${textoMision(j.mis)}</h2><small>Premio: ${k === 8 ? 8 : 4} monedas y una carta</small></div></div>`;
-  h += `<h1>Tus cartas</h1><small>Puedes usar una por ronda. No gasta orden.</small><div class="mano">${j.man.map((x, i) => naipe(x, bot(c && c.i === i ? 'Quitar' : 'Usar', 'usa', i, 0, j.fan))).join('') || '<p>No tienes. Llegan cada dos rondas y al cumplir misiones.</p>'}</div>`;
+  h += `<h1>Tus cartas</h1><small>Puedes usar una por ronda. No gasta orden.</small><div class="mano">${j.man.map((x, i) => naipe(x, bot(c && c.i === i ? 'Quitar' : 'Usar', 'usa', i, 0, j.fan))).join('') || '<p>No tienes ninguna. Compra una o cumple tu misión.</p>'}</div>`;
+  if (!j.fan) h += bot(plan.compra ? 'Cancelar la compra' : `Comprar una carta al azar (${costeCarta(k)} mon.)`, 'compra', '', plan.compra, !plan.compra && (j.man.length > 2 || oro(g, k) < costeCarta(k))) + (plan.compra ? '<small>La recibirás al acabar la ronda.</small>' : '');
   if (ui.carta !== null && CARTA[j.man[ui.carta]] && CARTA[j.man[ui.carta]][2] === 'casa') h += `<h2>¿A quién?</h2><div class="g c3">${vivos(g).filter(x => !amigos(g, x, k) && !g.j[x].fan).map(x => bot(nom(x), 'victima', x)).join('')}</div>`;
   if (c && j.man[c.i]) h += `<div class="t negra"><b>Usarás ${CARTA[j.man[c.i]][0]}${c.t === undefined ? '' : CARTA[j.man[c.i]][2] === 'casa' ? ' contra ' + nom(c.t) : ' en ' + LUGAR[c.t]}.</b><br><small>Se juega al enviar tus órdenes.</small></div>`;
   return h + (ui.msg ? `<b>${ui.msg}</b>` : '') + `<div class="t"><b>Tu poder: ${CASA[k][3]}</b></div>`;
@@ -1288,29 +1427,33 @@ function pagTratos(g, k) {
 
 function pagPistas(g, k) {
   const j = g.j[k], final = g.fase === 'juicio', notas = P.myPlayer().getState('notas') || {}, mias = notas.p === g.p ? notas.x : {};
-  const sabe = c => j.c.includes(c) ? 'Tuya' : g.vista.includes(c) ? 'Descubierta' : j.s[c] !== undefined ? 'De ' + nom(j.s[c]) : '';
-  const fichas = (l, c) => `<div class="g c3">${l.map(x => { const e = sabe(x), i = LUGAR.indexOf(x), si = c === 't' ? ui.t === i : ui[c] === x; return `<button data-a="ficha" data-x="${c},${c === 't' ? i : x}" class="ficha ${si ? 'si' : ''} ${e || mias[x] ? 'tacha' : ''}">${ic(x)}${x}<small>${e || (mias[x] ? 'Descartada' : c === 't' && g.due[i] === k ? 'Tierra tuya' : 'Posible')}</small></button>`; }).join('')}</div>`;
+  const sabe = c => j.c.includes(c) ? 'Tu carta' : g.vista.includes(c) ? 'Descubierta' : j.s[c] !== undefined ? 'Carta de ' + nom(j.s[c]) : '';
+  const fichas = (l, c) => `<div class="g c3">${l.map(x => { const e = sabe(x), i = LUGAR.indexOf(x), si = c === 't' ? ui.t === i : ui[c] === x; return `<button data-a="ficha" data-x="${c},${c === 't' ? i : x}" class="ficha ${si ? 'si' : ''} ${e || mias[x] ? 'tacha' : ''} ${c === 't' && !final && g.due[i] !== k ? 'ajena' : ''}">${ic(x)}${x}<small>${e || (mias[x] ? 'Descartada' : c !== 't' || final ? 'Posible' : g.due[i] === k ? 'Territorio tuyo' : g.due[i] < 0 ? 'Hundido' : 'Lo tiene ' + nom(g.due[i]))}</small></button>`; }).join('')}</div>`;
+  const mios = g.sit.filter(c => g.due[LUGAR.indexOf(c)] === k);
+  if (!final && ui.t !== null && g.due[ui.t] !== k) ui.t = null;
   const falta = ui.t === null || !ui.q || !ui.a, tuyo = ui.t !== null && g.due[ui.t] === k;
   let h = j.av.length ? `<div class="t negra entra"><h2>Novedades</h2>${j.av.map(x => `<p>${x}</p>`).join('')}</div>` : '';
-  h += `<h1>${final ? 'Tu veredicto' : '¿Quién mató al rey?'}</h1><small>Las tachadas son inocentes. Elige una de cada.</small><h2>Sospechoso</h2>${fichas(QUIEN, 'q')}<h2>Arma</h2>${fichas(ARMA, 'a')}<h2>Lugar</h2>${fichas(g.sit, 't')}${ui.msg ? `<b>${ui.msg}</b>` : ''}`;
+  const meta = objetivo(g, k);
+  h += `${final ? '' : `<div class="t negra"><h2>${meta[0]}</h2><p>${meta[1]}</p></div>`}<h1>${final ? 'Tu veredicto' : '¿Quién mató al rey?'}</h1><small>Las tachadas son inocentes. Elige una de cada.</small><h2>Sospechoso</h2>${fichas(QUIEN, 'q')}<h2>Arma</h2>${fichas(ARMA, 'a')}<h2>Lugar</h2>${final ? '' : `<small>${mios.length ? 'Solo puedes elegir territorios tuyos. Conquista más para poder preguntar por ellos.' : 'No tienes ningún lugar sospechoso. Conquista uno de los marcados con «?» en el mapa.'}</small>`}${fichas(g.sit, 't')}${ui.msg ? `<b>${ui.msg}</b>` : ''}`;
   if (final) return h + (enviado(g) ? fin('Enviado. Tocar para cambiar', 'cambia') : fin('Dar mi veredicto', 'jui', falta));
-  return h + `<div class="g c2 abajo">${bot('Preguntar', 'pregunta', 'Investigar', 1, falta)}${bot('Acusar', 'pregunta', 'Acusar', 1, falta || !tuyo || g.j[k].ban >= g.r)}</div><small>${j.ban >= g.r ? 'No puedes acusar hasta la ronda ' + (j.ban + 1) + '.' : 'Preguntar: cada rival que tenga una te enseña una carta. Acusar: el lugar debe ser tuyo y tienes que conservarlo una ronda más.'}</small>${bot(ui.mano ? 'Terminar de tachar' : 'Tachar a mano', 'mano', '', ui.mano)}`;
+  return h + `<div class="g c2 abajo">${bot('Preguntar', 'pregunta', 'Investigar', 1, falta)}${bot('Acusar', 'pregunta', 'Acusar', 1, falta || !tuyo || g.j[k].ban >= g.r)}</div><small>${j.ban >= g.r ? 'No puedes acusar hasta la ronda ' + (j.ban + 1) + '.' : 'Preguntar: cada rival que tenga una te enseña una carta. Acusar: tienes que conservar el lugar una ronda más.'}</small>${bot(ui.mano ? 'Terminar de tachar' : 'Tachar a mano', 'mano', '', ui.mano)}`;
 }
 
-const pagAyuda = g => `<h1>Cómo se juega</h1><div class="t negra"><h2>${MODO[g.modo][0]}</h2><p>${MODO[g.modo][1]}</p></div><div class="t g"><p><b>1.</b> Toca un territorio tuyo y recluta tropas.</p><p><b>2.</b> Elige hasta 3 órdenes: atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>3.</b> Si quieres, usa una carta especial o haz un trato.</p><p><b>4.</b> Pulsa Enviar en secreto y mira el iPad.</p></div><div class="t"><p><b>Combate:</b> tropas más un dado. En empate gana quien defiende.</p></div><div class="t"><p><b>${MAPA[g.mapa].n}:</b> ${MAPA[g.mapa].regla}</p></div>${fin('Entendido', 'ayuda')}`;
+const pasos = x => `<div class="pasos">${MODO[x][3].map((p, i) => `<div class="f"><b>${i + 1}</b><span class="crece">${p}</span></div>`).join('')}</div>`;
+const pagAyuda = (g, k) => `<div class="t negra"><small>${MODO[g.modo][0]}</small><h1>Cómo se gana</h1></div>${g.j[k].rol ? '<div class="t rojo"><h2>Tú eres el traidor</h2><p>Para ti es al revés: ganas si no lo resuelven. Que no se note.</p></div>' : ''}<div class="t">${pasos(g.modo)}</div>${fin('¡A jugar!', 'ayuda')}<h2>En cada ronda</h2><div class="t g"><p><b>Recluta:</b> cada tropa cuesta 2 monedas.</p><p><b>Elige hasta 3 órdenes:</b> atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>Pulsa Enviar en secreto</b> y mira el iPad.</p></div><h2>Tus monedas</h2><div class="t g"><p>Cada ronda cobras por territorio, y lo mismo por cada conquista de la ronda anterior.</p><p><b>Comienzo:</b> 1 moneda. <b>Mitad:</b> 2. <b>Final:</b> 3.</p></div><h2>Combate</h2><div class="t"><p>Tropas más un dado. En empate gana quien defiende.</p></div>${g.crimen ? '<h2>Pistas</h2><div class="t"><p>Si alguien tiene una carta, esa carta es inocente. Solo puedes preguntar por territorios tuyos: los sospechosos llevan un «?» en el mapa.</p></div>' : ''}<h2>${MAPA[g.mapa].n}</h2><div class="t"><p>${MAPA[g.mapa].regla}</p></div>`;
 
 function pintaMovil(g) {
   const k = yo(), c = ajustes(), dentro = g ? g.j[k] : null, pag = $('pag'), conMapa = dentro && ui.tab === 'Mapa' && !g.gana && !g.fase && !ayuda;
   $('nav').style.display = $('cab').style.display = dentro && !g.gana ? '' : 'none';
-  $('mapa').style.display = conMapa ? '' : 'none';
+  $('marco').style.display = conMapa ? '' : 'none';
   const pant = [!!g, dentro ? ui.tab : k, ayuda, !!(g && g.gana), g && g.r].join();
   pag.className = 'g' + (conMapa ? '' : ' llena') + (ui.pant !== pant ? ' anim' : '');
   ui.pant = pant;
   if (!dentro) {
-    ui.tab = 'Mapa'; ui.q = ui.a = ui.t = null; ayuda = false;
-    const puedo = g ? vivos(g).filter(x => !de(x)) : CASAS, falta = pega(c), elegida = CASAS.includes(k);
+    ui.tab = 'Mapa'; ui.q = ui.a = ui.t = null; ayuda = false; visto = '';
+    const puedo = g ? vivos(g).filter(x => !de(x)) : CASAS, elegida = CASAS.includes(k);
     pag.innerHTML = `<div class="t negra"><small>${g ? 'Partida en marcha' : `${MODO[c.modo][0]}, mapa ${MAPA[c.mapa].n}`}</small><h1>Elige tu casa</h1></div><div class="g c2">${CASA.map((h, i) => `<button data-a="casa" data-x="${i}" class="casa ${k === i ? 'si' : ''}" style="border-color:${h[1]}" ${(de(i) && k !== i) || (g && !puedo.includes(i)) ? 'disabled' : ''}>${escudo(i)}<b>${h[0]}</b><small>${de(i) ? limpia(de(i).getProfile().name) : g && g.j[i] && g.j[i].bot ? 'La lleva la máquina' : h[3]}</small></button>`).join('')}</div>` +
-      (g ? '<p>Puedes entrar cogiendo una casa libre.</p>' : `<div class="t"><p>${MODO[c.modo][1]}</p>${c.modo === 'equipos' && elegida ? `<b>Tu equipo: ${lista(plantel(c).filter(x => equipos(c, plantel(c)).e[x] === c.eq[k]).map(nom))}</b>` : ''}</div>${fin('Empezar partida', 'empieza', !elegida || !!falta)}<p>${!elegida ? 'Primero toca una casa.' : falta || 'El modo, el mapa y los equipos se eligen en el iPad.'}</p>`);
+      (g ? '<p>Puedes entrar cogiendo una casa libre.</p>' : `<div class="t"><p>${MODO[c.modo][1]}</p>${c.modo === 'equipos' && elegida ? `<b>Tu equipo: ${lista(plantel(c).filter(x => equipos(c, plantel(c)).e[x] === c.eq[k]).map(nom))}</b>` : ''}</div><div class="t negra"><b>${elegida ? 'Listo. Mira el iPad' : 'Toca una casa'}</b><br><small>El modo, el mapa y el inicio se eligen en el iPad.</small></div>`);
     return;
   }
   if (!plan || plan.r !== clave(g)) {
@@ -1318,26 +1461,61 @@ function pintaMovil(g) {
     plan = o && o.r === clave(g) ? o : { r: clave(g), rec: {}, ord: [], esp: null, carta: null };
     ui.desde = ui.dest = ui.carta = null; ui.msg = '';
     ui.q = ui.a = ui.t = null;
-    if (visto !== g.p) { visto = g.p; ui.tab = g.j[k].rol ? 'Cartas' : 'Mapa'; ui.q = ui.a = ui.t = ui.sel = null; ui.mano = false; ui.centra = true; }
+    if (visto !== g.p) { visto = g.p; ui.tab = 'Mapa'; ui.q = ui.a = ui.t = ui.sel = null; ui.mano = false; ui.centra = true; if (g.r === 1 && !g.gana) { ayuda = true; pintaMovil(g); return; } }
     if (g.crimen && g.j[k].av.length) ui.nuevo = true;
   }
-  if (g.gana) { pag.innerHTML = `<div class="fincab ${g.gana.ks.includes(k) ? 'gano' : ''}">${g.gana.ks.includes(k) ? '¡Has ganado!' : 'Otra vez será'}</div>${resultado(g)}${fin('Otra partida', 'empieza')}`; return; }
+  if (g.gana) { pag.innerHTML = `<div class="fincab ${g.gana.ks.includes(k) ? 'gano' : ''}">${g.gana.ks.includes(k) ? '¡Has ganado!' : 'Otra vez será'}</div>${resultado(g)}<div class="t negra"><b>¿Otra?</b><br><small>La siguiente partida se empieza desde el iPad.</small></div>`; return; }
   $('cab').innerHTML = `${escudo(k)}<div class="crece">${nom(k)}</div><span class="d">${ic('coin')}${oro(g, k)}</span><span class="d">${ic('troop')}${tropas(g, k)}</span><span id="hora">${reloj(g)}</span><button data-a="ayuda" aria-label="Cómo se juega">?</button>`;
-  if (ayuda) { pag.innerHTML = pagAyuda(g); return; }
   const tabs = g.fase ? ['Pistas'] : ['Mapa', 'Cartas', 'Tratos'].concat(g.crimen ? 'Pistas' : []), n = ofertas(g, k).length;
   if (!tabs.includes(ui.tab)) ui.tab = tabs[0];
   if (ui.tab === 'Pistas') ui.nuevo = false;
   $('nav').style.gridTemplateColumns = `repeat(${tabs.length}, 1fr)`;
-  $('nav').innerHTML = tabs.map(t => `<button data-a="tab" data-x="${t}" class="${ui.tab === t ? 'si' : ''}">${ic({ Mapa: 'mapa', Cartas: 'naipe', Tratos: 'trade', Pistas: 'search' }[t])}${t}${(t === 'Tratos' && n) || (t === 'Pistas' && ui.nuevo) ? '<i></i>' : ''}</button>`).join('');
+  $('nav').innerHTML = tabs.map(t => `<button data-a="tab" data-x="${t}" class="${ui.tab === t && !ayuda ? 'si' : ''}">${ic({ Mapa: 'mapa', Cartas: 'naipe', Tratos: 'trade', Pistas: 'search' }[t])}${t}${(t === 'Tratos' && n) || (t === 'Pistas' && ui.nuevo) ? '<i></i>' : ''}</button>`).join('');
+  if (ayuda) { pag.innerHTML = pagAyuda(g, k); return; }
   if (ui.tab === 'Mapa') {
     const cm = ui.carta !== null, vale = cm ? LUGAR.map((_, i) => i).filter(i => g.due[i] >= 0 && !amigos(g, g.due[i], k) && (g.j[k].man[ui.carta] !== 'soborno' || g.tro[i] <= 2)) : ui.desde !== null ? VECINO[ui.desde] : null;
-    pintaMapa(document.querySelector('#mapa svg'), g, { sel: ui.desde !== null ? ui.desde : cm ? null : ui.sel, vale, rec: plan.rec });
-    if (ui.centra) { ui.centra = false; const t = tierras(g, k)[0]; if (t !== undefined) { $('mapa').scrollLeft = CENTRO[t][0] - 190; $('mapa').scrollTop = CENTRO[t][1] - 130; } }
+    pintaMapa(document.querySelector('#mapa svg'), g, { sel: ui.desde !== null ? ui.desde : cm ? null : ui.sel, vale, rec: plan.rec, sos: sospechosos(g, g.j[k]) });
+    if (ui.centra) { ui.centra = false; const t = tierras(g, k)[0]; if (t !== undefined) { acerca(1); $('mapa').scrollLeft = CENTRO[t][0] - 190; $('mapa').scrollTop = CENTRO[t][1] - 130; } }
   }
   pag.innerHTML = { Mapa: pagMapa, Cartas: pagCartas, Tratos: pagTratos, Pistas: pagPistas }[ui.tab](g, k);
+  $('marco').classList.toggle('bajo', $('marco').clientHeight < 200);
+  if (ui.tab === 'Mapa' && ui.enfoca !== undefined) { // el territorio tocado queda a la vista aunque el panel crezca
+    const c = $('mapa'), q = CENTRO[ui.enfoca], x = q[0] * zoom - c.scrollLeft, y = q[1] * zoom - c.scrollTop;
+    if (x < 60 || x > c.clientWidth - 60) c.scrollLeft = q[0] * zoom - c.clientWidth / 2;
+    if (y < 45 || y > c.clientHeight - 50) c.scrollTop = q[1] * zoom - c.clientHeight * .42;
+    ui.enfoca = undefined;
+  }
 }
 
 // ---------- 9. BOTONES DEL MÓVIL ----------
+// Zoom del mapa: botones y gesto de pellizcar. Se mantiene fijo el punto (px, py) de la pantalla
+let zoom = 1;
+function acerca(z, px, py) {
+  const c = $('mapa'), s = c.querySelector('svg'), an = c.clientWidth, al = c.clientHeight;
+  if (!an) return;
+  if (px === undefined) { px = an / 2; py = al / 2; }
+  z = Math.max(Math.min(an / 772, al / 728), Math.min(1.8, z));
+  const x = (c.scrollLeft + px - s.offsetL()) / zoom, y = (c.scrollTop + py - s.offsetT()) / zoom;
+  zoom = z;
+  [s, c.querySelector('.lz')].forEach(e => { e.style.width = 772 * z + 'px'; e.style.height = 728 * z + 'px'; });
+  c.classList.toggle('lejos', z < .72);
+  c.scrollLeft = x * z - px + s.offsetL(); c.scrollTop = y * z - py + s.offsetT();
+}
+{
+  const c = $('mapa'), s = c.querySelector('svg');
+  s.offsetL = () => Math.max(0, (c.clientWidth - 772 * zoom) / 2); s.offsetT = () => 0;
+  $('zoom').addEventListener('click', e => { const b = e.target.closest('button'); if (b) acerca(b.id === 'todo' ? 0 : zoom * (b.id === 'mas' ? 1.35 : 1 / 1.35)); });
+  let d0 = 0, z0 = 1;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  c.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoom; } }, { passive: true });
+  c.addEventListener('touchmove', e => {
+    if (e.touches.length !== 2 || !d0) return;
+    e.preventDefault();
+    const r = c.getBoundingClientRect(), t = e.touches;
+    acerca(z0 * dist(t) / d0, (t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top);
+  }, { passive: false });
+  c.addEventListener('gesturestart', e => e.preventDefault());
+}
 function pon(g, o) {
   if (plan.ord.length >= 3) { ui.msg = 'Ya tienes 3 órdenes. Toca una para quitarla.'; return false; }
   if (o.v !== 'Mover' && plan.ord.some(x => x.v === o.v && (o.v !== 'Defender' || x.t === o.t))) { ui.msg = 'Esa orden ya está puesta.'; return false; }
@@ -1345,9 +1523,8 @@ function pon(g, o) {
 }
 const TOCA = {
   casa: (g, k, x) => mio('casa', +x),
-  empieza: g => mio('pide', g ? clave(g) : 'inicio' + ajustes().n),
   ayuda: () => { ayuda = !ayuda; $('pag').scrollTop = 0; },
-  tab: (g, k, x) => { ui.tab = x; ui.carta = null; $('pag').scrollTop = 0; },
+  tab: (g, k, x) => { ayuda = false; ui.tab = x; ui.carta = null; $('pag').scrollTop = 0; },
   ter: (g, k, x) => {
     x = +x;
     if (g.j[k].fan) { plan.mal = x; return; }
@@ -1356,7 +1533,7 @@ const TOCA = {
       if (g.j[k].man[ui.carta] === 'soborno' && g.tro[x] > 2) { ui.msg = 'Tiene demasiadas tropas para sobornarlo.'; return; }
       plan.carta = { i: ui.carta, t: x }; ui.carta = null; ui.tab = 'Cartas'; return;
     }
-    if (ui.desde === null) { ui.sel = x; return; }
+    if (ui.desde === null) { ui.sel = ui.enfoca = x; return; }
     if (!VECINO[ui.desde].includes(x)) { ui.msg = 'No es vecino.'; return; }
     ui.dest = x; ui.c = quedan(g, ui.desde);
   },
@@ -1371,11 +1548,12 @@ const TOCA = {
   def: (g, k, x) => pon(g, { v: 'Defender', t: +x }),
   rec: (g, k, x) => {
     const [t, d] = x.split(',').map(Number), n = plan.rec[t] || 0;
-    if (d > 0 && reclutas() >= g.j[k].res && oro(g, k) < precio(g)) { ui.msg = 'No te quedan monedas.'; return; }
+    if (d > 0 && oro(g, k) < precio(g)) { ui.msg = 'No te quedan monedas.'; return; }
     if (d < 0 && (n < 1 || quedan(g, t) < 1)) return;
     plan.rec[t] = n + d;
   },
   esp: (g, k, x) => { if (plan.esp === +x) plan.esp = null; else if (plan.esp === null && oro(g, k) < espia(k)) ui.msg = 'No te llega para un espía.'; else plan.esp = +x; },
+  compra: () => { plan.compra = !plan.compra; },
   quita: (g, k, x) => { plan.ord.splice(+x, 1); },
   envia: () => mio('ord', plan),
   cambia: () => mio('ord', null),
@@ -1388,9 +1566,11 @@ const TOCA = {
   },
   victima: (g, k, x) => { plan.carta = { i: ui.carta, t: +x }; ui.carta = null; },
   aTrato: (g, k, x) => { ui.of.a = +x; ui.tab = 'Tratos'; },
+  aqui: (g, k, x) => { ui.t = +x; ui.tab = 'Pistas'; $('pag').scrollTop = 0; },
   mano: () => { ui.mano = !ui.mano; },
   ficha: (g, k, x) => {
     const [c, v] = x.split(','), n = c === 't' ? LUGAR[+v] : v;
+    if (!ui.mano && c === 't' && !g.fase && g.due[+v] !== k) { ui.msg = g.due[+v] < 0 ? 'Ese lugar se ha hundido.' : `Primero conquista ${n}. Ahora lo tiene ${nom(g.due[+v])}.`; return; }
     if (!ui.mano) { ui[c] = c === 't' ? +v : v; return; }
     const a = P.myPlayer().getState('notas'), q = a && a.p === g.p ? a : { p: g.p, x: {} };
     q.x[n] = !q.x[n]; mio('notas', q);
@@ -1404,7 +1584,7 @@ const TOCA = {
   resp: (g, k, x) => { const [id, si] = x.split(','), r = P.myPlayer().getState('resp') || {}; r[id] = si === '1'; mio('resp', r); }
 };
 // Si cambias algo después de enviar, vuelve a quedar pendiente
-const CAMBIAN = ['desde', 'mover', 'def', 'rec', 'esp', 'quita', 'pregunta', 'usa', 'victima'];
+const CAMBIAN = ['desde', 'mover', 'def', 'rec', 'esp', 'quita', 'pregunta', 'usa', 'victima', 'compra'];
 $('movil').addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled) return;
@@ -1419,7 +1599,7 @@ $('movil').addEventListener('click', e => {
 // ---------- 10. ARRANQUE ----------
 const pideNombre = () => {
   const hay = P.getRoomCode();
-  $('nav').style.display = $('cab').style.display = $('mapa').style.display = 'none';
+  $('nav').style.display = $('cab').style.display = $('marco').style.display = 'none';
   $('pag').className = 'g llena';
   $('pag').innerHTML = `<div class="t negra"><small>El rey ha muerto${hay ? ', sala ' + hay : ''}</small><h1>Únete a la partida</h1></div><form class="t g"><b>Tu nombre</b><input id="nombre" maxlength="14" autocomplete="off" value="${limpia(P.nombre())}">${hay ? '' : '<b>Código de la sala</b><input id="codigo" maxlength="5" autocapitalize="characters" autocomplete="off">'}<button class="fin si">Entrar</button><small id="espera"></small></form>`;
   const f = document.querySelector('#pag form');
@@ -1429,10 +1609,22 @@ const pideNombre = () => {
     if (!n || !c) { $('espera').textContent = 'Falta el nombre o el código.'; return; }
     f.querySelector('button').disabled = true;
     P.entrar(n, c);
+    f.querySelector('button').textContent = 'Entrando…';
     setInterval(() => { if ($('espera')) $('espera').textContent = P.estado; }, 500);
   };
+  if (P.conocido()) f.onsubmit(new Event('submit')); // ya estaba en esta sala: vuelve sin preguntar
 };
 P.onPlayerJoin(j => { jugadores.push(j); j.onQuit(() => jugadores.splice(jugadores.indexOf(j), 1)); });
+// La altura se toma de lo que se ve de verdad: la barra del navegador y el teclado no tapan el menú
+const encaja = () => {
+  const v = window.visualViewport;
+  $('juego').style.height = (v && v.scale < 1.05 ? v.height : window.innerHeight) + 'px';
+  if (window.scrollY) window.scrollTo(0, 0);
+};
+encaja();
+window.addEventListener('resize', encaja); window.addEventListener('orientationchange', () => setTimeout(encaja, 300));
+document.addEventListener('focusout', () => setTimeout(encaja, 100));
+if (window.visualViewport) { visualViewport.addEventListener('resize', encaja); visualViewport.addEventListener('scroll', encaja); }
 const mesa = P.isStreamScreen();
 $('juego').style.display = 'block';
 $(mesa ? 'mesa' : 'movil').hidden = false;

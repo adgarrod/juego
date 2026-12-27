@@ -193,6 +193,51 @@
 #juego #pausa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; width: 100%; border-radius: 28px; background: rgba(17,17,17,.72); color: #fff; font-size: 24px; }
 #juego #pausa h1 { font-size: 52px; }
 #juego #reloj.quieto { font-size: 34px; }
+#juego .son { width: 44px; min-height: 44px; padding: 0; flex: none; background: #2c2c2c; color: #fff; }
+#juego .son .ic { width: 22px; height: 22px; margin: 0 auto; }
+#juego .noche { background: #ececec; text-align: left; padding: 10px 14px; }
+#juego .noche button { min-height: 44px; font-size: 15px; flex: none; }
+#juego .pie { position: sticky; bottom: -22px; background: #fff; padding: 8px 0 22px; margin-bottom: -22px; }
+#juego #pag .guia { background: #ffd34d; padding: 6px 8px 6px 16px; }
+#juego #pag .guia button { min-height: 44px; padding: 0 10px; background: transparent; text-decoration: underline; font-size: 15px; }
+#juego .grupo { display: flex; align-items: baseline; justify-content: space-between; }
+#juego .grupo b { flex: none; margin-right: 12px; font-size: 18px; }
+#juego .grupo small { text-align: right; }
+#juego .lugar { border: 4px solid transparent; }
+#juego .lugar .esc { margin: 0 auto 4px; }
+#juego .lugar.ajena { border: 2px dashed #999; opacity: .7; }
+#juego .bromas { grid-template-columns: 1fr 1fr; }
+#juego .bromas button { text-align: left; padding: 10px 12px; }
+#juego .bromas .ic { width: 28px; height: 28px; margin: 0 8px 0 0; flex: none; }
+#juego .bromas small { display: block; font-weight: 500; font-size: 14px; margin-top: 4px; }
+#juego .bromas .precio { flex: none; display: flex; align-items: center; }
+#juego .bromas .precio .ic { width: 17px; height: 17px; margin: 0 3px 0 0; }
+#juego .burro { background: #ffd34d; color: #111; border-radius: 8px; padding: 0 7px; font-size: 13px; }
+#juego .broma { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; overflow: hidden; }
+#juego .broma.solo { pointer-events: none; }
+#juego .broma .mancha { position: absolute; padding: 0; border-radius: 0; background: none; transform: translate(-50%, -50%); animation: plas .25s; }
+#juego .broma .mancha svg { width: 100%; height: 100%; }
+#juego .cartel { position: absolute; left: 16px; right: 16px; top: 45%; padding: 14px; border-radius: 22px; background: #111; color: #fff; text-align: center; font-size: 21px; pointer-events: none; }
+#juego #movil { transition: transform .5s; }
+#juego #movil.reves { transform: rotate(180deg); }
+#juego #movil.terremoto { animation: tiembla .28s infinite; }
+#juego #movil.niebla { filter: blur(5px); }
+#juego #movil.mareo { animation: marea 3s ease-in-out infinite; }
+#juego #movil.encoge { transform: scale(.36); }
+#juego #movil.huye [data-a="envia"], #juego #movil.huye [data-a="cambia"] { animation: escapa 1.5s ease-in-out infinite; }
+#juego .telefono { display: flex; flex-direction: column; justify-content: space-around; padding: 24px; background: #14202c; color: #fff; text-align: center; }
+#juego .telefono .ic { width: 84px; height: 84px; }
+#juego .telefono .cuelga { background: #c8372c; color: #fff; min-height: 60px; }
+#juego .telefono .coge { background: #2f9e58; color: #fff; min-height: 60px; }
+#juego .broma.bichos { pointer-events: none; }
+#juego .broma .bicho { pointer-events: auto; width: 62px; height: 48px; min-height: 0; animation: anda 4s linear infinite; transform: none; }
+@keyframes marea { 0%, 100% { transform: rotate(-7deg) scale(.93); filter: hue-rotate(0deg); } 50% { transform: rotate(7deg) scale(.93); filter: hue-rotate(160deg); } }
+@keyframes escapa { 0%, 100% { transform: translate(-32%, 0) scale(.55); } 25% { transform: translate(30%, -90px) scale(.55); } 50% { transform: translate(-20%, -160px) scale(.55); } 75% { transform: translate(32%, -30px) scale(.55); } }
+@keyframes anda { from { left: -70px; } to { left: 105%; } }
+@keyframes plas { from { transform: translate(-50%, -50%) scale(.2); } to { transform: translate(-50%, -50%); } }
+@keyframes tiembla { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-7px, 4px) rotate(-1.2deg); } 50% { transform: translate(6px, -5px) rotate(1deg); } 75% { transform: translate(-4px, -3px) rotate(.8deg); } }
+@media (orientation: landscape) and (max-height: 520px) { #juego #movil { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 84px; grid-template-rows: auto minmax(0, 1fr); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); } #juego #cab { grid-column: 1 / 3; grid-row: 1; height: 40px; margin: 6px 8px; font-size: 17px; } #juego #cab button { min-height: 32px; } #juego #nav { grid-column: 3; grid-row: 1 / 3; margin: 6px 8px 6px 0; padding: 4px; border-radius: 24px; grid-template-columns: 1fr !important; grid-gap: 2px; align-content: stretch; } #juego #nav button { min-height: 0; font-size: 13px; border-radius: 18px; } #juego #marco { grid-column: 1; grid-row: 2; min-height: 0; margin: 0 0 6px 8px; border-radius: 18px; overflow: hidden; } #juego #pag { grid-column: 2; grid-row: 2; padding: 0 8px 8px; } #juego #pag.llena { grid-column: 1 / 3; } #juego #pag.llena .fi { grid-template-columns: repeat(6, minmax(0, 1fr)); } #juego #pag.llena .bromas { grid-template-columns: repeat(3, minmax(0, 1fr)); } #juego #pag.llena .c2 { grid-template-columns: repeat(4, minmax(0, 1fr)); } #juego #pag.llena .rojo .c2, #juego #pag.llena .abajo, #juego .telefono .c2 { grid-template-columns: 1fr 1fr; } #juego #pag .fin { min-height: 46px; } #juego .broma .mancha { max-width: 44vw; max-height: 60vh; } #juego #movil.solomapa #cab { grid-column: 1 / 4; } #juego #movil.solomapa #marco { grid-column: 1 / 4; margin-right: 8px; } #juego #movil.solomapa #pag, #juego #movil.sinnav #pag { grid-column: 1 / 4; }  }
+#juego .mano { min-height: 206px; }
 </style>
 </head>
 <body>
@@ -242,6 +287,19 @@ const Red = (() => {
 
   // --- iPad ---
   const casaLibre = p => !Object.values(gente).some(x => x !== p && x.dentro && x.s.casa === p.s.casa);
+  // Dos móviles para una casa: el dueño tiene s.casa y s.par; el que hace de mapa, s.mapa = { k, id }
+  const dueno = k => Object.values(gente).find(x => x.dentro && x.s.casa === k);
+  const esMapa = x => x.dentro && !Number.isInteger(x.s.casa) && !!x.s.mapa;
+  const compa = d => Object.values(gente).find(x => esMapa(x) && x.s.mapa.k === d.s.casa && d.s.par === x.s.mapa.id);
+  function doble(p) { // lo que cada móvil sabe de su pareja
+    if (esMapa(p)) {
+      const m = p.s.mapa, d = dueno(m.k), ok = !!d && d.s.par === m.id;
+      return { k: m.k, ok, no: !!d && ((d.s.no || []).includes(m.id) || (!ok && !!compa(d))), falta: !d, n: d ? d.n : '', o: ok ? d.ds : undefined };
+    }
+    if (!Number.isInteger(p.s.casa)) return undefined;
+    const c = compa(p);
+    return { con: c ? c.n : '', pide: c ? [] : Object.values(gente).filter(x => esMapa(x) && x.s.mapa.k === p.s.casa && !(p.s.no || []).includes(x.s.mapa.id)).map(x => ({ id: x.s.mapa.id, n: x.n })) };
+  }
   function recibe(c, m) {
     if (m.t === 'hola') {
       const id = String(m.id), p = gente[id] || crea(id, '', {});
@@ -260,21 +318,29 @@ const Red = (() => {
     const p = gente[c.quien];
     if (!p) return;
     vistoEn[p.id] = Date.now();
+    if (m.t === 'd') { // toques del mapa hacia los mandos, y lo elegido en los mandos hacia el mapa: directo, sin esperar
+      const x = esMapa(p) ? dueno(p.s.mapa.k) : compa(p);
+      if (!esMapa(p)) p.ds = m.v; else if (!x || x.s.par !== p.s.mapa.id) return;
+      if (x && con[x.id] && con[x.id].open) con[x.id].send({ t: esMapa(p) ? 'toque' : 'ds', v: m.v });
+      return;
+    }
     if (m.t !== 'p') return;
+    if (m.k === 'casa' && !Number.isInteger(m.v)) { delete p.s.casa; return; }
     const vieja = p.s.casa;
     p.s[m.k] = m.v;
     if (m.k === 'casa' && !casaLibre(p)) { p.s.casa = vieja; c.send({ t: 'casa', v: vieja }); }
   }
   // Cada móvil recibe solo lo que puede saber: ni la solución ni las cartas ajenas
   function vista(id) {
-    const g = copia(G.g), k = gente[id].s.casa;
+    const g = copia(G.g), ds = doble(gente[id]), k = ds && ds.ok ? ds.k : gente[id].s.casa;
+    if (g && g.bro) { const n = g.bro.de[k] || 0; g.bro.de = { [k]: n }; }
     if (g) {
       if (!g.gana) {
         delete g.sol;
         g.j.forEach((j, i) => { if (j && i !== k) { j.c = []; j.s = {}; j.av = []; j.man = []; delete j.mis; delete j.rol; delete j.sabe; } });
       }
     }
-    return { t: 'todo', g, cfg: G.cfg, pl: Object.values(gente).filter(p => p.dentro).map(p => ({ id: p.id, n: p.n, s: { casa: p.s.casa, ofe: p.s.ofe } })) };
+    return { t: 'todo', g, ds, cfg: G.cfg, pl: Object.values(gente).filter(p => p.dentro).map(p => ({ id: p.id, n: p.n, s: { casa: p.s.casa, ofe: p.s.ofe } })) };
   }
   function reparte() {
     const t = Date.now(), todos = Object.values(gente);
@@ -349,9 +415,11 @@ const Red = (() => {
           ultimo = Date.now(); api.estado = '';
           if (m.t === 'fuera') { fuera = true; api.estado = 'Has abierto el juego en otra pestaña. Usa esa, o recarga esta.'; peer.destroy(); return; }
           if (m.t === 'mio') { yo.s = Object.assign({}, m.s, yo.s); if (m.s.casa === undefined) delete yo.s.casa; entra(yo); api.listo(); }
+          if (m.t === 'toque') api.alToque(m.v);
+          if (m.t === 'ds' && G.ds) { G.ds.o = m.v; api.alMapa(); }
           if (m.t === 'casa') { if (m.v === undefined || m.v === null) delete yo.s.casa; else yo.s.casa = m.v; }
           if (m.t === 'todo') {
-            G.g = m.g || undefined; G.cfg = m.cfg;
+            G.g = m.g || undefined; G.cfg = m.cfg; G.ds = m.ds || undefined;
             m.pl.forEach(x => { if (x.id !== miId) { const p = gente[x.id] || crea(x.id, x.n, {}); p.n = x.n; p.s = x.s; entra(p); } });
             Object.values(gente).forEach(p => { if (p !== yo && !m.pl.some(x => x.id === p.id)) sale(p); });
           }
@@ -372,6 +440,8 @@ const Red = (() => {
 
   const api = {
     estado: 'Conectando…', listo: () => {},
+    alToque: () => {}, alMapa: () => {}, directo: v => manda({ t: 'd', v }), doble: () => G.ds,
+    mapaDe: k => { const d = dueno(k), c = d && compa(d); return c ? c.n : ''; },
     onPlayerJoin: f => oyentes.push(f),
     isStreamScreen: () => mesa, isHost: () => mesa,
     myPlayer: () => gente[miId], getRoomCode: () => sala,
@@ -390,7 +460,7 @@ const Red = (() => {
 })();
 
 // ---------- 1. AJUSTES ----------
-const VERSION = '2.6';
+const VERSION = '2.8';
 const TROPAS = 3, MONEDAS = 5;
 const RITMO = [['Rápida', 75, 7], ['Normal', 100, 10]]; // nombre, segundos por ronda, rondas
 const P = Red, $ = id => document.getElementById(id);
@@ -469,6 +539,19 @@ const DIBUJO = [
 'M3 21V7h3v2h3V7h6v2h3V7h3v14zM10 21v-5a2 2 0 0 1 4 0v5'
 ];
 const ICONO = {
+'niebla': 'M4 8h13M7 12h14M3 16h12M9 20h10',
+'hormigas': 'M12 5a2.5 2.5 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0M12 14a3 3.5 0 1 0 .01 0M10 12L5 9M14 12l5-3M10 13H4M14 13h6M10 15l-5 4M14 15l5 4',
+'llamada': 'M6 3l4 1 1 5-3 2c1 3 3 5 6 6l2-3 5 1 1 4c-2 3-6 3-9 1C8 17 5 13 4 8c0-2 0-4 2-5z',
+'burro': 'M8 11L5 2c3 1 5 4 5 7M16 11l3-9c-3 1-5 4-5 7M8 10c0 6 1 11 4 11s4-5 4-11c-2-2-6-2-8 0zM10.5 13h.1M13.5 13h.1',
+'mareo': 'M12 12c1-2 4 0 3 2-1 3-6 3-7 0-2-5 4-8 8-6 5 3 4 10-1 12-7 3-13-4-11-10C5 5 11 2 16 3',
+'encoge': 'M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5',
+'huye': 'M8 8h12v8H8zM2 9h3M1 12h4M2 15h3',
+'tomate': 'M12 8c5-3 9 0 9 5s-4 8-9 8-9-3-9-8 4-8 9-5zM12 8V3M12 7L8 4.5M12 7l4-2.5',
+'terremoto': 'M2 12h4l2-6 4 13 3-10 2 3h5',
+'gallina': 'M4 9l3-1c0-4 5-5 6-1 1 3 7 1 8-2 1 8-2 13-8 13-5 0-7-4-6-9zM11 18v3M14 18v3M8.5 7h.1',
+'reves': 'M7 4v13M3.5 13.5L7 17l3.5-3.5M17 20V7M13.5 10.5L17 7l3.5 3.5',
+'sonido': 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9c1.5 1.8 1.5 4.2 0 6M18 6.5c3 3.2 3 7.8 0 11',
+'mudo': 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5',
 'crimen': 'M12 2l2.5 4v9h-5V6zM7 15h10M12 15v6',
 'equipo': 'M8 11a3.5 3.5 0 1 0-.01 0M16 11a3.5 3.5 0 1 0-.01 0M2 20c0-7 12-7 12 0M15 14.5c4-.5 7 1.5 7 5.5',
 'mascara': 'M3 6c6-3 12-3 18 0 0 8-3 14-9 14S3 14 3 6zM7 10c1.5-1 3-1 4 .5M17 10c-1.5-1-3-1-4 .5M9 15.5c2 1.5 4 1.5 6 0',
@@ -969,6 +1052,38 @@ function juicio(g) {
   g.gana = { ks: q, por: `Gana el juicio con ${Math.max(...q.map(k => ac[k]))} de 3 aciertos.` };
 }
 
+// Bromas: se pagan con monedas y solo molestan en la pantalla; nunca tocan tropas ni territorios
+const BROMA = { // nombre, qué hace, precio, lo que cuenta el iPad, sonido
+  tomate: ['Tomatazo', 'Le mancha la pantalla. Tiene que limpiarla a toques.', 1, x => `¡Tomatazo a ${x}!`, 'plof'],
+  terremoto: ['Terremoto', 'Le tiembla la pantalla 6 segundos.', 1, x => `¡Terremoto en el móvil de ${x}!`, 'ataque'],
+  gallina: ['Gallina', 'El iPad le llama gallina delante de todos.', 1, x => `¡${x} es un gallina!`, 'gallina'],
+  niebla: ['Niebla', 'Lo ve todo borroso 8 segundos.', 1, x => `Hay niebla en el móvil de ${x}.`, 'viento'],
+  hormigas: ['Hormigas', 'Se le llena la pantalla de bichos.', 1, x => `¡Una plaga de hormigas ataca a ${x}!`, 'bichos'],
+  llamada: ['Llamada', 'Le llama el rey muerto. Tiene que colgar.', 1, x => `El rey muerto está llamando a ${x}.`, 'llamada'],
+  burro: ['Burro', 'Sale como «burro» en el iPad toda la ronda.', 1, x => `${x} es el burro de la ronda.`, 'burro'],
+  reves: ['Del revés', 'Le da la vuelta a la pantalla 8 segundos.', 2, x => `${x} tiene el móvil del revés.`, 'boing'],
+  mareo: ['Mareo', 'La pantalla se balancea y cambia de color.', 2, x => `${x} se está mareando.`, 'boing'],
+  encoge: ['Encogido', 'Su pantalla se queda enana 8 segundos.', 2, x => `¡${x} ha encogido!`, 'encoge'],
+  huye: ['Botón loco', '«Enviar órdenes» no para quieto 8 segundos.', 2, x => `A ${x} se le escapa el botón.`, 'boing']
+};
+const MAXBROMAS = 3; // por ronda: las que puede gastar cada uno y las que puede recibir
+function bromas(g) {
+  let cambio = false;
+  if (g.fase) return cambio;
+  jugadores.forEach(p => {
+    const o = p.getState('bro'), k = p.getState('casa');
+    if (!o || o.r !== clave(g) || g.hechos[o.id] || !g.j[k] || !BROMA[o.t]) return;
+    const b = BROMA[o.t], l = g.bro && g.bro.r === g.r ? g.bro : { r: g.r, de: {}, a: {}, l: [] };
+    cambio = true;
+    const no = o.a === k || !g.j[o.a] || !de(o.a) ? 'No está conectado.' : g.j[k].m < b[2] ? 'No te quedan monedas.' : (l.de[k] || 0) >= MAXBROMAS ? 'Ya has gastado tus bromas de esta ronda.' : (l.a[o.a] || 0) >= MAXBROMAS ? 'Ya ha recibido bastante esta ronda.' : g.fin - Date.now() < 12000 ? 'Queda muy poco tiempo. Déjale jugar.' : '';
+    if (no) { g.hechos[o.id] = no; return; }
+    g.hechos[o.id] = '¡Hecho! Mira su cara.';
+    g.j[k].m -= b[2]; l.de[k] = (l.de[k] || 0) + 1; l.a[o.a] = (l.a[o.a] || 0) + 1;
+    l.l.push({ id: o.id, a: o.a, t: o.t }); g.bro = l;
+    g.log = g.log.concat({ x: b[3](g.j[o.a].n), son: b[4] });
+  });
+  return cambio;
+}
 function tratos(g) {
   let cambio = false;
   jugadores.forEach(p => {
@@ -1041,12 +1156,27 @@ function botPlan(g, k) {
   return p;
 }
 
+// Marcador de la noche: partidas ganadas por cada persona, guardado en el iPad. Se borra solo tras 12 horas sin jugar
+const marcador = () => { try { const v = JSON.parse(localStorage.getItem('rey-noche')); if (v && Date.now() - v.t < 12 * 3600000) return v; } catch (e) {} return { t: 0, p: 0, n: 0, x: {} }; };
+const guardaMarcador = v => { try { localStorage.setItem('rey-noche', JSON.stringify(v)); } catch (e) {} };
+function apunta(g) {
+  const v = marcador();
+  if (v.p === g.p) return; // esta partida ya está contada
+  v.p = g.p; v.t = Date.now(); v.n++;
+  vivos(g).filter(k => !g.j[k].bot).forEach(k => {
+    const n = g.j[k].n, id = de(k) ? de(k).id : Object.keys(v.x).find(i => v.x[i].n === n) || n, q = v.x[id] || { v: 0, j: 0 };
+    q.n = n; q.j++; if (g.gana.ks.includes(k)) q.v++;
+    v.x[id] = q;
+  });
+  guardaMarcador(v);
+}
 function anfitrion() {
   const g = leer();
   if (!g || g.gana || g.pausa) return; // la partida solo se empieza con los botones del iPad
   const gente = vivos(g).filter(k => de(k)), falta = gente.filter(k => { const o = de(k).getState('ord'); return !(o && o.r === clave(g)); });
-  if (gente.length && (!falta.length || Date.now() > g.fin + 1500)) { resolver(g); guarda(g); return; }
+  if (gente.length && (!falta.length || Date.now() > g.fin + 1500)) { resolver(g); if (g.gana) apunta(g); guarda(g); return; }
   let toca = tratos(g);
+  if (bromas(g)) toca = true;
   // Sin tiempos muertos: si solo falta uno, le quedan 20 segundos
   if (gente.length > 1 && falta.length === 1 && g.fin - Date.now() > 20000 && !g.prisa) { g.fin = Date.now() + 20000; toca = true; }
   if (toca) guarda(g);
@@ -1306,6 +1436,50 @@ function pintaMapa(svg, g, o) {
   svg.innerHTML = s;
 }
 
+// ---------- 6b. SONIDO (solo en el iPad, hecho al momento: no descarga nada) ----------
+const Son = (() => {
+  let c = null, sal = null, mudo = false, seg = -1;
+  try { mudo = localStorage.getItem('rey-mudo') === '1'; } catch (e) {}
+  const despierta = () => { // el navegador solo deja sonar después de tocar la pantalla
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!c && A) { c = new A(); sal = c.createGain(); sal.gain.value = mudo ? 0 : .5; sal.connect(c.destination); }
+    if (c && c.state !== 'running') c.resume().catch(() => {});
+  };
+  const listo = () => c && c.state === 'running' && !mudo;
+  const nota = (f, t, d, v, tipo, f2) => {
+    const o = c.createOscillator(), g = c.createGain(), i = c.currentTime + t;
+    o.type = tipo || 'triangle'; o.frequency.setValueAtTime(f, i); if (f2) o.frequency.exponentialRampToValueAtTime(f2, i + d);
+    g.gain.setValueAtTime(.0001, i); g.gain.exponentialRampToValueAtTime(v, i + .012); g.gain.exponentialRampToValueAtTime(.0001, i + d);
+    o.connect(g); g.connect(sal); o.start(i); o.stop(i + d + .05);
+  };
+  const S = {
+    ataque: () => [0, .16, .32, .72].forEach((t, i) => nota(i === 3 ? 95 : 130, t, i === 3 ? .5 : .22, i === 3 ? .9 : .6, 'sine', 45)),
+    conquista: () => { S.ataque(); [392, 523].forEach((f, i) => nota(f, .95 + i * .14, .3, .25)); },
+    campana: () => [0, .9].forEach(t => [[1, .5], [2.4, .22], [3.9, .1]].forEach(([m, v]) => nota(330 * m, t, 1.8, v, 'sine'))),
+    aviso: () => [523, 784].forEach((f, i) => nota(f, i * .12, .35, .22)),
+    ronda: () => nota(440, 0, .25, .18),
+    plof: () => { nota(300, 0, .16, .7, 'sine', 60); [0, .07, .13].forEach((t, i) => nota(190 - i * 40, .12 + t, .12, .4, 'triangle', 50)); },
+    boing: () => [0, .18, .34].forEach((t, i) => nota(180 + i * 40, t, .22, .4, 'sine', 520 + i * 80)),
+    viento: () => { nota(220, 0, 1.1, .3, 'sine', 420); nota(330, .5, 1.1, .2, 'sine', 180); },
+    bichos: () => { for (let i = 0; i < 12; i++) nota(1400 + (i % 3) * 300, i * .06, .03, .12, 'square'); },
+    llamada: () => [0, .7].forEach(t => { for (let i = 0; i < 8; i++) nota(i % 2 ? 640 : 520, t + i * .05, .05, .22, 'square'); }),
+    burro: () => [[760, 0], [380, .3], [760, .65], [360, .95]].forEach(([f, t]) => nota(f, t, .28, .3, 'sawtooth', f * .8)),
+    encoge: () => nota(900, 0, .7, .4, 'sine', 120),
+    gallina: () => [0, .16, .32, .5].forEach((t, i) => nota(i === 3 ? 620 : 480, t, i === 3 ? .4 : .09, .3, 'sawtooth', i === 3 ? 900 : 400)),
+    tic: () => nota(1100, 0, .05, .2, 'square'),
+    victoria: () => [[392, 0], [392, .16], [392, .32], [523, .48], [466, .84], [523, 1.02], [659, 1.2], [784, 1.5]].forEach(([f, t], i, l) => { const d = i === l.length - 1 ? 1.4 : .32; nota(f, t, d, .3, 'sawtooth'); nota(f / 2, t, d, .3); })
+  };
+  return {
+    despierta, toca: n => { if (listo()) S[n](); }, mudo: () => mudo, estado: () => c ? c.state : 'nada',
+    cambia: () => { mudo = !mudo; try { localStorage.setItem('rey-mudo', mudo ? '1' : '0'); } catch (e) {} if (sal) sal.gain.value = mudo ? 0 : .5; if (!mudo) S.aviso && listo() && S.aviso(); },
+    cuenta: g => { // últimos 10 segundos de la ronda
+      const s = g && !g.gana && !g.pausa ? Math.ceil((g.fin - Date.now()) / 1000) : -1;
+      if (s !== seg) { seg = s; if (s > 0 && s <= 10 && listo()) S.tic(); }
+    }
+  };
+})();
+const botSon = () => `<button data-m="son" class="son" aria-label="${Son.mudo() ? 'Activar el sonido' : 'Silenciar'}">${ic(Son.mudo() ? 'mudo' : 'sonido')}</button>`;
+
 // ---------- 7. PANTALLA DEL IPAD ----------
 let seguro = false, en3d = false, vista = null, nLog = 0, cola = [], espera = null;
 const m = (txt, a, x, cl, no) => `<button data-m="${a}" data-x="${x === undefined ? '' : x}" class="${cl || ''}" ${no ? 'disabled' : ''}>${txt}</button>`;
@@ -1318,10 +1492,12 @@ const PULSA = {
   menu: () => { seguro = false; cambiaCfg({ n: ajustes().n + 1 }); P.setState('g', null); },
   qr: x => { $('qrgrande').hidden = x !== '1'; $('qrgrande').innerHTML = x === '1' ? `<div>${qr()}</div><h1>Sala ${P.getRoomCode()}</h1><p>Escanea para entrar o volver a la partida. Toca para cerrar.</p>` : ''; },
   pausa: () => { const g = leer(); if (!g || g.gana) return; if (g.pausa) { g.fin = Date.now() + g.pausa; delete g.pausa; } else g.pausa = Math.max(1000, g.fin - Date.now()); guarda(g); },
+  son: () => Son.cambia(), cero: () => { const v = marcador(); guardaMarcador({ t: Date.now(), p: v.p, n: 0, x: {} }); pintaFinal(leer()); },
   sala: () => P.nuevaSala(), seguro: x => { seguro = x === '1'; },
   salta: () => { cola = []; clearTimeout(espera); espera = null; sigue(); }
 };
 $('mesa').addEventListener('click', e => {
+  Son.despierta();
   if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
   const b = e.target.closest('[data-m]');
   if (!b || b.disabled) return;
@@ -1336,8 +1512,8 @@ function qr() {
 }
 function pintaMenu() {
   const c = ajustes(), falta = pega(c), ks = plantel(c), eq = equipos(c, ks).e, deEq = c.modo === 'equipos';
-  $('menu').innerHTML = `<div class="t negra portada"><svg class="corona" viewBox="0 0 24 24"><path d="M4 19h16M4 15.500L3 6l5 4 4-6 4 6 5-4-1 9.500z"/></svg><h1>El rey<br>ha muerto</h1><p>Conquista, engaña y descubre al asesino.</p><div id="qr">${qr()}</div><p>Escanea para jugar. Sala <b>${P.getRoomCode()}</b></p><small>Versión ${VERSION}</small></div>
-  <div class="g"><div class="g c5">${CASA.map((h, k) => { const p = de(k), juega = ks.includes(k); return `<button class="jug f ${juega ? '' : 'libre'}" style="border-color:${p ? h[1] : 'transparent'}" ${deEq && p ? `data-m="eq" data-x="${k}"` : 'disabled'}>${escudo(k)}<span class="crece"><b>${p ? limpia(p.getProfile().name) : juega ? 'Máquina' : 'Libre'}</b><small>${deEq && juega ? 'Equipo ' + (eq[k] + 1) : h[0]}</small></span></button>`; }).join('')}</div>${deEq ? '<p class="nota">Toca a un jugador para cambiarlo de equipo.</p>' : ''}
+  $('menu').innerHTML = `<div class="t negra portada"><svg class="corona" viewBox="0 0 24 24"><path d="M4 19h16M4 15.500L3 6l5 4 4-6 4 6 5-4-1 9.500z"/></svg><h1>El rey<br>ha muerto</h1><p>Conquista, engaña y descubre al asesino.</p><div id="qr">${qr()}</div><p>Escanea para jugar. Sala <b>${P.getRoomCode()}</b></p><div class="f"><small>Versión ${VERSION}</small>${botSon()}</div></div>
+  <div class="g"><div class="g c5">${CASA.map((h, k) => { const p = de(k), juega = ks.includes(k); return `<button class="jug f ${juega ? '' : 'libre'}" style="border-color:${p ? h[1] : 'transparent'}" ${deEq && p ? `data-m="eq" data-x="${k}"` : 'disabled'}>${escudo(k)}<span class="crece"><b>${p ? limpia(p.getProfile().name) : juega ? 'Máquina' : 'Libre'}</b><small>${deEq && juega ? 'Equipo ' + (eq[k] + 1) : h[0]}${P.mapaDe(k) ? ' + ' + limpia(P.mapaDe(k)) : ''}</small></span></button>`; }).join('')}</div>${deEq ? '<p class="nota">Toca a un jugador para cambiarlo de equipo.</p>' : ''}
   <h2>Modo de juego</h2><div class="g c5">${Object.keys(MODO).map(x => m(ic(MODO[x][2]) + MODO[x][0], 'modo', x, 'alto' + (c.modo === x ? ' si' : ''))).join('')}</div><p class="nota">${MODO[c.modo][1]}</p>
   <h2>Mapa</h2><div class="g c5">${MAPA.map((x, i) => m(mini(i) + x.n, 'mapa', i, 'mm' + (c.mapa === i ? ' si' : ''))).join('')}</div><p class="nota">${MAPA[c.mapa].regla}</p>
   <div class="g c4 ajus">${RITMO.map((r, i) => m(`${r[0]}<br><small>${r[2]} rondas</small>`, 'ritmo', i, c.ritmo === i ? 'si' : '')).join('')}<div class="t f maq"><button class="mas" data-m="bots" data-x="-1" aria-label="Menos">−</button><span class="crece">${c.hasta ? `<b>Hasta ${c.hasta} jugadores</b>` : '<b>Sin máquinas</b>'}<br><small>las máquinas rellenan</small></span><button class="mas" data-m="bots" data-x="1" aria-label="Más">+</button></div></div>
@@ -1354,9 +1530,20 @@ function resultado(g) {
   <h1>${g.gana.ks.length > 1 ? '¡Ganan ' : '¡Gana '}${lista(g.gana.ks.map(nom))}!</h1><p>${g.gana.por}</p>
   ${g.sol ? `<div class="g c3 sol">${g.sol.map(x => `<div class="naipe" style="background:#111">${ic(x)}<b>${x}</b></div>`).join('')}</div>` : ''}
   ${vivos(g).some(k => g.j[k].rol) ? `<p><b>Traición: ${lista(vivos(g).filter(k => g.j[k].rol).map(nom))}.</b></p>` : ''}
+  ${noche()}
   <div class="g c2"><div class="g">${o.map((k, i) => `<div class="f"><b class="pos">${i + 1}</b>${escudo(k)}<div class="crece"><b>${nom(k)}</b><br><small>${uno(tierras(g, k).length, 'territorio')}, ${uno(g.j[k].mh, 'misión')}</small></div></div>`).join('')}</div><div class="g">${premios(g)}</div></div>`;
 }
 
+// Botón para volver a jugar: avisa si alguien de la partida anterior no está conectado
+function botOtra(g, txt, cl) {
+  const no = pega(ajustes()), faltan = vivos(g).filter(k => !g.j[k].bot && !de(k)).map(k => g.j[k].n);
+  return m(no ? 'Esperando a los móviles…' : txt + (faltan.length ? `<br><small>sin ${lista(faltan)}</small>` : ''), 'otra', '', cl, no);
+}
+function noche() {
+  const v = marcador(), l = Object.values(v.x).sort((a, b) => b.v - a.v || a.j - b.j);
+  return l.length ? `<div class="t noche f"><span class="crece"><b>Marcador de la noche</b><br>${l.map(q => `${q.n} <b>${q.v}</b>`).join(', ')}</span>${m('Poner a cero', 'cero')}</div>` : '';
+}
+function pintaFinal(g) { if (g && g.gana) $('final').innerHTML = resultado(g) + `<div class="g c2 pie">${m('Cambiar modo o mapa', 'menu')}${botOtra(g, 'Otra partida', 'si')}</div>`; }
 function mapaMesa(g, rapido) { if (en3d) M3.pon(g, rapido); else pintaMapa(document.querySelector('#plano svg'), g, { marca: g.marca, sos: sospechosos(g) }); }
 // El parte de guerra se cuenta línea a línea, a la vez que se mueve el tablero
 function sigue() {
@@ -1366,11 +1553,12 @@ function sigue() {
   const l = cola.shift();
   if (!l) {
     p.innerHTML = ''; mapaMesa(g);
-    if (g.gana) { $('final').innerHTML = resultado(g) + `<div class="g c2">${m('Cambiar modo o mapa', 'menu')}${m('Otra partida', 'otra', '', 'si')}</div>`; $('final').hidden = false; if (en3d) M3.gana(g.gana.ks); }
+    if (g.gana) { pintaFinal(g); $('final').hidden = false; Son.toca('victoria'); if (en3d) M3.gana(g.gana.ks); }
     return;
   }
   p.innerHTML = l.ev ? `<div class="suceso">${ic(l.ic)}<h1>${l.ev}</h1><div>${l.x}</div></div>` : `<div class="linea">${l.x}</div>`;
   if (en3d && !l.ev) M3.accion(l, g);
+  if (l.son) Son.toca(l.son); else if (l.ev) Son.toca(l.ev === 'Juicio final' ? 'campana' : 'aviso'); else if (/ acusa /.test(l.x)) Son.toca('campana'); else if (l.de) Son.toca(/conquista/.test(l.x) ? 'conquista' : 'ataque');
   const prisa = Math.max(.42, Math.min(1, 10 / g.log.length)); // con mucha gente, el parte va más rápido
   espera = setTimeout(sigue, l.ev ? (l.largo ? 9000 : 3000) : (l.de ? 1700 : 1300) * prisa);
 }
@@ -1393,13 +1581,13 @@ function pintaMesa(g) {
     if (!espera) sigue();
   }
   if (!cola.length && !espera && !g.gana) mapaMesa(g);
-  let h = `<div class="t negra g"><div class="f"><div class="crece"><span>${MODO[g.modo][0]}</span><div id="reloj" class="${g.pausa ? 'quieto' : ''}">${g.gana ? 'Fin' : reloj(g)}</div><b>${g.fase ? 'Juicio' : `Ronda ${g.r} de ${g.max}`}</b></div><button data-m="qr" data-x="1" class="qrmini" aria-label="Ampliar el QR">${qr()}</button></div><div class="barra"><i style="width:${Math.min(100, g.r / g.max * 100)}%"></i></div><small>¿Te has caído? Escanea el QR. Sala ${P.getRoomCode()}</small></div>`;
-  h += seguro ? `<b>Se perderá la partida actual</b>${m('Seguir jugando', 'seguro', 0, 'si')}${m('Reiniciar con los mismos', 'otra')}${m('Cambiar modo o mapa', 'menu')}${m('Crear otra sala', 'sala')}` : g.gana ? m('Reiniciar o salir', 'seguro', 1) : `<div class="g c2">${m(g.pausa ? 'Seguir' : 'Pausa', 'pausa', '', g.pausa ? 'si' : '')}${m('Reiniciar o salir', 'seguro', 1)}</div>`;
+  let h = `<div class="t negra g"><div class="f"><div class="crece"><span>${MODO[g.modo][0]}</span><div id="reloj" class="${g.pausa ? 'quieto' : ''}">${g.gana ? 'Fin' : reloj(g)}</div><b>${g.fase ? 'Juicio' : `Ronda ${g.r} de ${g.max}`}</b></div><button data-m="qr" data-x="1" class="qrmini" aria-label="Ampliar el QR">${qr()}</button></div><div class="barra"><i style="width:${Math.min(100, g.r / g.max * 100)}%"></i></div><div class="f"><small class="crece">¿Te has caído? Escanea el QR. Sala ${P.getRoomCode()}</small>${botSon()}</div></div>`;
+  h += seguro ? `<b>Se perderá la partida actual</b>${m('Seguir jugando', 'seguro', 0, 'si')}${botOtra(g, 'Reiniciar con los mismos', '')}${m('Cambiar modo o mapa', 'menu')}${m('Crear otra sala', 'sala')}` : g.gana ? m('Reiniciar o salir', 'seguro', 1) : `<div class="g c2">${m(g.pausa ? 'Seguir' : 'Pausa', 'pausa', '', g.pausa ? 'si' : '')}${m('Reiniciar o salir', 'seguro', 1)}</div>`;
   if (!g.gana) h += `<div class="t meta"><b>Cómo se gana:</b> ${MODO[g.modo][3][2]}</div>`;
   h += `<div class="t g ${vivos(g).length > 5 ? 'muchos' : ''}">` + vivos(g).map(k => {
     const j = g.j[k], o = de(k) && de(k).getState('ord'), listo = o && o.r === clave(g);
     const dato = g.modo === 'todos' ? uno(puntos(g, k), 'punto') : uno(tierras(g, k).length, 'territorio');
-    return `<div class="f ${j.fan ? 'fan' : ''}">${escudo(k)}<div class="crece"><h2>${j.n}</h2><small>${j.fan ? 'Fantasma' : `${dato}, ${tropas(g, k)} tropas`}${g.eq ? `, equipo ${g.eq[k] + 1}` : ''}</small></div><div style="text-align:right"><b>${j.m} mon.</b>${j.fan || g.gana ? '' : `<small> +${ingreso(g, k).total}</small>`}<br><small>${j.bot ? 'Máquina' : de(k) ? (listo ? 'Listo' : 'Pensando') : 'Ausente'}</small></div></div>`;
+    return `<div class="f ${j.fan ? 'fan' : ''}">${escudo(k)}<div class="crece"><h2>${j.n}${g.bro && g.bro.r === g.r && !g.gana && g.bro.l.some(x => x.a === k && x.t === 'burro') ? ' <span class="burro">burro</span>' : ''}</h2><small>${j.fan ? 'Fantasma' : `${dato}, ${tropas(g, k)} tropas`}${g.eq ? `, equipo ${g.eq[k] + 1}` : ''}</small></div><div style="text-align:right"><b>${j.m} mon.</b>${j.fan || g.gana ? '' : `<small> +${ingreso(g, k).total}</small>`}<br><small>${j.bot ? 'Máquina' : de(k) ? (listo ? 'Listo' : 'Pensando') : 'Ausente'}</small></div></div>`;
   }).join('') + '</div>';
   if (!g.gana) {
     g.acu.forEach(x => { h += `<div class="t rojo"><h2>${nom(x.k)} acusa en ${LUGAR[x.t]}</h2><small>¡Quitádsela en esta ronda!</small></div>`; });
@@ -1410,12 +1598,13 @@ function pintaMesa(g) {
   const pac = Object.keys(g.pac).map(x => `<p><b>Paz:</b> ${nom(x[0])} y ${nom(x[1])}, hasta la ronda ${g.pac[x]}</p>`).join('');
   h += `<div class="t g">${pac}${g.log.slice(-7).map(x => `<p>${x.x}</p>`).join('')}${g.vista.length ? `<small>Descartadas para todos: ${g.vista.join(', ')}</small>` : ''}</div>`;
   $('lado').innerHTML = h;
+  if (g.gana && !$('final').hidden) pintaFinal(g);
   $('pausa').hidden = !g.pausa || !!g.gana;
 }
 
 // ---------- 8. PANTALLA DEL MÓVIL ----------
 let plan = null, visto = '', ayuda = false;
-const ui = { tab: 'Mapa', sel: null, desde: null, dest: null, c: 1, msg: '', q: null, a: null, t: null, mano: false, carta: null, of: { a: null, das: [0, 0, 0], pides: [0, 0, 0], paz: 0 } };
+const ui = { tab: 'Mapa', sel: null, desde: null, dest: null, c: 1, msg: '', q: null, a: null, t: null, mano: false, carta: null, bro: null, of: { a: null, das: [0, 0, 0], pides: [0, 0, 0], paz: 0 } };
 const yo = () => P.myPlayer().getState('casa');
 const mio = (k, v) => P.myPlayer().setState(k, v);
 const enviado = g => { const o = P.myPlayer().getState('ord'); return !!o && o.r === clave(g); };
@@ -1434,26 +1623,36 @@ function ofertas(g, k) {
   const resp = P.myPlayer().getState('resp') || {};
   return jugadores.map(p => ({ o: p.getState('ofe'), k: p.getState('casa') })).filter(x => x.o && x.o.a === k && x.o.r === clave(g) && !g.hechos[x.o.id] && resp[x.o.id] === undefined);
 }
-const envio = (g, falta) => enviado(g) ? fin('Enviado. Tocar para cambiar', 'cambia') : fin('Enviar en secreto', 'envia', falta);
+const envio = (g, falta) => enviado(g) ? fin('Enviado. Tocar para cambiar', 'cambia') : fin('Enviar órdenes', 'envia', falta);
 
+// Primera partida: tres avisos cortos hasta que se envían órdenes por primera vez
+let guiado = true;
+try { guiado = localStorage.getItem('rey-guia') === '1'; } catch (e) {}
+const acabaGuia = () => { guiado = true; try { localStorage.setItem('rey-guia', '1'); } catch (e) {} };
+function pasoGuia(g, k) {
+  if (guiado || g.j[k].fan || g.fase || enviado(g) || ui.carta !== null || ui.desde !== null) return 0;
+  return reclutas() || plan.ord.length ? 3 : ui.sel !== null && g.due[ui.sel] === k ? 2 : 1;
+}
+const guia = n => `<div class="t guia f"><span class="crece"><b>${n} de 3.</b> ${['', 'Toca un territorio de tu color', 'Compra tropas con el botón +', 'Pulsa Enviar órdenes. Antes puedes atacar'][n]}</span><button data-a="saltaGuia">Saltar</button></div>`;
 function pagMapa(g, k) {
-  const s = ui.sel, j = g.j[k];
+  const s = ui.sel, j = g.j[k], n = pasoGuia(g, k);
   let h = '';
+  if (n) h = guia(n);
   if (j.fan) return `<div class="t negra"><h2>Eres un fantasma</h2><small>Toca un territorio y maldícelo: pierde 2 tropas.</small></div><b>${plan.mal === undefined ? 'Elige a quién fastidiar' : 'Maldición sobre ' + LUGAR[plan.mal]}</b>` + envio(g, plan.mal === undefined);
   if (ui.carta !== null) h = `<div class="t f"><b class="crece">${CARTA[j.man[ui.carta]][0]}: toca un territorio rival</b>${bot('Cancelar', 'cancelar')}</div>`;
   else if (ui.desde !== null && ui.dest === null) h = `<div class="t f"><b class="crece">Desde ${LUGAR[ui.desde]}: toca un territorio vecino</b>${bot('Cancelar', 'cancelar')}</div>`;
   else if (ui.desde !== null) h = `<div class="t g"><h2>${amigos(g, g.due[ui.dest], k) ? 'Mover a' : 'Atacar'} ${LUGAR[ui.dest]}</h2>${paso('Tropas', ui.c, 'cant', 0)}<div class="g c2">${bot('Cancelar', 'cancelar')}${bot('Añadir orden', 'mover', '', 1)}</div></div>`;
   else if (s === null || g.due[s] < 0) {
     const o = objetivo(g, k), e = ingreso(g, k);
-    h = `<div class="t negra"><small>Tu objetivo ahora</small><h2>${o[0]}</h2><p>${o[1]}</p></div><small><b>Cobras ${uno(e.total, 'moneda')} por ronda.</b> ${e.p.map(x => `${x[0]}: ${x[1]}`).join('. ')}. Toca un territorio tuyo para reclutar o atacar.</small>`;
+    if (n !== 1) h += `<div class="t negra"><small>Tu objetivo ahora</small><h2>${o[0]}</h2><p>${o[1]}</p></div><small><b>Cobras ${uno(e.total, 'moneda')} por ronda.</b> ${e.p.map(x => `${x[0]}: ${x[1]}`).join('. ')}. Toca un territorio tuyo para reclutar o atacar.</small>`;
   }
   else {
     const d = g.due[s], paz = d !== k && g.pac[par(k, d)], sitio = g.sit.includes(LUGAR[s]);
-    h = `<div class="f">${escudo(d)}<div class="crece"><h1>${LUGAR[s]}</h1><small>${d === k ? 'Tuyo' : d === NADIE ? 'Sin dueño. Conquístalo' : 'De ' + nom(d) + (amigos(g, d, k) ? ', tu equipo' : paz ? ', en paz contigo' : '')}, ${g.tro[s]} tropas${sitio ? '. Posible lugar del crimen' : ''}</small></div></div>`;
+    h += `<div class="f">${escudo(d)}<div class="crece"><h1>${LUGAR[s]}</h1><small>${d === k ? 'Tuyo' : d === NADIE ? 'Sin dueño. Conquístalo' : 'De ' + nom(d) + (amigos(g, d, k) ? ', tu equipo' : paz ? ', en paz contigo' : '')}, ${g.tro[s]} tropas${sitio ? '. Posible lugar del crimen' : ''}</small></div></div>`;
     if (d === k) h += `<div class="t" style="padding:8px 14px">${paso(`Reclutar <small>(${uno(precio(g), 'moneda')} cada una)</small>`, plan.rec[s] || 0, 'rec', s)}</div><div class="g ${sitio ? 'c3' : 'c2'}">${bot('Mover o atacar', 'desde', s)}${bot('Defender', 'def', s)}${sitio ? bot('Preguntar aquí', 'aqui', s) : ''}</div>`;
     else if (d !== NADIE && !amigos(g, d, k)) h += `<div class="g c2">${bot('Negociar', 'aTrato', d)}${bot(plan.esp === d ? 'Quitar espía' : `Espiar (${espia(k)} mon.)`, 'esp', d, plan.esp === d)}</div>`;
   }
-  h += `<b class="aviso2">${ui.msg || `Órdenes secretas: ${plan.ord.length} de 3`}</b><div class="g c3">` + [0, 1, 2].map(i => plan.ord[i] ? bot(textoOrden(g, k, plan.ord[i]), 'quita', i, 1) : '<button class="hueco" disabled>Libre</button>').join('') + '</div>';
+  h += `<b class="aviso2">${ui.msg || `Órdenes: ${plan.ord.length} de 3`}</b><div class="g c3">` + [0, 1, 2].map(i => plan.ord[i] ? bot(textoOrden(g, k, plan.ord[i]), 'quita', i, 1) : '<button class="hueco" disabled>Libre</button>').join('') + '</div>';
   return h + envio(g);
 }
 
@@ -1488,23 +1687,132 @@ function pagTratos(g, k) {
 function pagPistas(g, k) {
   const j = g.j[k], final = g.fase === 'juicio', notas = P.myPlayer().getState('notas') || {}, mias = notas.p === g.p ? notas.x : {};
   const sabe = c => j.c.includes(c) ? 'Tu carta' : g.vista.includes(c) ? 'Descubierta' : j.s[c] !== undefined ? 'Carta de ' + nom(j.s[c]) : '';
-  const fichas = (l, c) => `<div class="g c3">${l.map(x => { const e = sabe(x), i = LUGAR.indexOf(x), si = c === 't' ? ui.t === i : ui[c] === x; return `<button data-a="ficha" data-x="${c},${c === 't' ? i : x}" class="ficha ${si ? 'si' : ''} ${e || mias[x] ? 'tacha' : ''} ${c === 't' && !final && g.due[i] !== k ? 'ajena' : ''}">${ic(x)}${x}<small>${e || (mias[x] ? 'Descartada' : c !== 't' || final ? 'Posible' : g.due[i] === k ? 'Territorio tuyo' : g.due[i] < 0 ? 'Hundido' : g.due[i] === NADIE ? 'Sin dueño' : 'Lo tiene ' + nom(g.due[i]))}</small></button>`; }).join('')}</div>`;
-  const mios = g.sit.filter(c => g.due[LUGAR.indexOf(c)] === k);
+  const fichas = (l, c) => `<div class="g c3 fi">${l.map(x => { const e = sabe(x), i = LUGAR.indexOf(x), si = c === 't' ? ui.t === i : ui[c] === x; return `<button data-a="ficha" data-x="${c},${c === 't' ? i : x}" class="ficha ${si ? 'si' : ''} ${e || mias[x] ? 'tacha' : ''} ">${ic(x)}${x}<small>${e || (mias[x] ? 'Descartada' : 'Posible')}</small></button>`; }).join('')}</div>`;
+  const mios = g.sit.filter(c => g.due[LUGAR.indexOf(c)] === k), otros = g.sit.filter(c => !mios.includes(c));
+  // Los lugares van en dos grupos, y cada uno lleva el escudo de quien lo tiene
+  const sitios = l => `<div class="g c3 fi">${l.map(x => {
+    const i = LUGAR.indexOf(x), d = g.due[i], no = sabe(x) || mias[x];
+    return `<button data-a="ficha" data-x="t,${i}" class="ficha lugar ${ui.t === i ? 'si' : ''} ${no ? 'tacha' : ''} ${d === k ? 'mia' : 'ajena'}" style="border-color:${d === k ? CASA[k][1] : ''}">${d < 0 ? '' : escudo(d)}${x}<small>${no ? 'Inocente' : 'Posible'}${d === k ? '' : d < 0 ? ', hundido' : d === NADIE ? ', sin dueño' : ', de ' + nom(d)}</small></button>`;
+  }).join('')}</div>`;
   if (!final && ui.t !== null && g.due[ui.t] !== k) ui.t = null;
   const falta = ui.t === null || !ui.q || !ui.a, tuyo = ui.t !== null && g.due[ui.t] === k;
   let h = j.av.length ? `<div class="t negra entra"><h2>Novedades</h2>${j.av.map(x => `<p>${x}</p>`).join('')}</div>` : '';
   const meta = objetivo(g, k);
-  h += `${final ? '' : `<div class="t negra"><h2>${meta[0]}</h2><p>${meta[1]}</p></div>`}<h1>${final ? 'Tu veredicto' : '¿Quién mató al rey?'}</h1><small>Las tachadas son inocentes. Elige una de cada.</small><h2>Sospechoso</h2>${fichas(QUIEN, 'q')}<h2>Arma</h2>${fichas(ARMA, 'a')}<h2>Lugar</h2>${final ? '' : `<small>${mios.length ? 'Solo puedes elegir territorios tuyos. Conquista más para poder preguntar por ellos.' : 'No tienes ningún lugar sospechoso. Conquista uno de los marcados con «?» en el mapa.'}</small>`}${fichas(g.sit, 't')}${ui.msg ? `<b>${ui.msg}</b>` : ''}`;
+  h += `${final ? '' : `<div class="t negra"><h2>${meta[0]}</h2><p>${meta[1]}</p></div>`}<h1>${final ? 'Tu veredicto' : '¿Quién mató al rey?'}</h1><small>Las tachadas son inocentes. Elige una de cada.</small><h2>Sospechoso</h2>${fichas(QUIEN, 'q')}<h2>Arma</h2>${fichas(ARMA, 'a')}<h2>Lugar</h2>${final ? fichas(g.sit, 't') : `<div class="grupo"><b>Tuyos</b><small>${mios.length ? 'Puedes preguntar por estos' : 'Ninguno. Conquista uno con «?» en el mapa'}</small></div>${sitios(mios)}${otros.length ? `<div class="grupo"><b>De otros</b><small>Conquístalos para poder preguntar</small></div>${sitios(otros)}` : ''}`}${ui.msg ? `<b>${ui.msg}</b>` : ''}`;
   if (final) return h + (enviado(g) ? fin('Enviado. Tocar para cambiar', 'cambia') : fin('Dar mi veredicto', 'jui', falta));
-  return h + `<div class="g c2 abajo">${bot('Preguntar', 'pregunta', 'Investigar', 1, falta)}${bot('Acusar', 'pregunta', 'Acusar', 1, falta || !tuyo || g.j[k].ban >= g.r)}</div><small>${j.ban >= g.r ? 'No puedes acusar hasta la ronda ' + (j.ban + 1) + '.' : 'Preguntar: cada rival que tenga una te enseña una carta. Acusar: tienes que conservar el lugar una ronda más.'}</small>${bot(ui.mano ? 'Terminar de tachar' : 'Tachar a mano', 'mano', '', ui.mano)}`;
+  const sin = [!ui.q && 'sospechoso', !ui.a && 'arma', ui.t === null && 'lugar'].filter(Boolean);
+  h += `<div class="t"><b>${sin.length ? 'Te falta elegir: ' + lista(sin) : `${ui.q}, ${ui.a}, ${LUGAR[ui.t]}`}</b></div>`;
+  return h + `<div class="g c2 abajo">${bot('Preguntar', 'pregunta', 'Investigar', 1, falta)}${bot('Acusar', 'pregunta', 'Acusar', 1, falta || !tuyo || g.j[k].ban >= g.r)}</div><small>${j.ban >= g.r ? 'No puedes acusar hasta la ronda ' + (j.ban + 1) + '.' : 'Preguntar: cada rival que tenga una te enseña una carta. Acusar: tienes que conservar el lugar una ronda más. Si fallas, pierdes la mitad de tus tropas y no puedes acusar en 2 rondas.'}</small>${bot(ui.mano ? 'Terminar de tachar' : 'Tachar a mano', 'mano', '', ui.mano)}`;
+}
+
+function pagBromas(g, k) {
+  const gente = vivos(g).filter(x => x !== k && de(x)), hechas = P.myPlayer().getState('bro'), mia = hechas && hechas.r === clave(g), b = g.bro && g.bro.r === g.r ? g.bro : { de: {}, a: {} }, quedo = MAXBROMAS - (b.de[k] || 0);
+  let h = '<h1>Fastidia a alguien</h1><small>No dice quién ha sido. Solo molesta en la pantalla: no quita tropas ni territorios.</small>';
+  if (!gente.length) return h + '<div class="t"><b>No hay nadie más conectado</b><p>A las máquinas no les hace gracia.</p></div>';
+  if (!gente.includes(ui.bro)) ui.bro = gente.length === 1 ? gente[0] : null;
+  h += `<h2>¿A quién?</h2><div class="g c3">${gente.map(x => bot(`<span class="f">${escudo(x)}<span class="crece">${g.j[x].n}</span></span>`, 'broA', x, ui.bro === x)).join('')}</div>`;
+  if (mia || ui.msg) h += `<div class="t negra"><b>${ui.msg || g.hechos[hechas.id] || 'Enviando…'}</b></div>`;
+  h += `<h2>¿Qué le haces?</h2><div class="g bromas">${Object.keys(BROMA).map(x => bot(`<span class="f">${ic(x)}<b class="crece">${BROMA[x][0]}</b><b class="precio">${ic('coin')}${BROMA[x][2]}</b></span><small>${BROMA[x][1]}</small>`, 'broma', x, 0, ui.bro === null || quedo < 1 || oro(g, k) < BROMA[x][2])).join('')}</div>`;
+  return h + `<small>${quedo < 1 ? 'Ya has gastado tus bromas. Más en la próxima ronda.' : ui.bro === null ? 'Primero elige a quién.' : `Te quedan ${uno(quedo, 'broma')} esta ronda.`}</small>`;
+}
+// Lo que ve la víctima
+let bromasVistas = null, finBroma = null;
+function sufre(g, k) {
+  const l = g.bro ? g.bro.l.filter(x => x.a === k) : [];
+  if (bromasVistas === null) { bromasVistas = l.map(x => x.id); return; } // al reconectar no se repiten
+  l.filter(x => !bromasVistas.includes(x.id)).forEach(x => { bromasVistas.push(x.id); gasta(x.t); });
+}
+const MOVIDAS = { terremoto: 6000, reves: 8000, niebla: 8000, mareo: 8000, encoge: 8000, huye: 8000 };
+const CARTEL = { tomate: '¡Tomatazo! Toca las manchas', hormigas: '¡Hormigas! Aplástalas', gallina: 'Te han llamado gallina en el iPad', burro: 'Eres el burro de la ronda. Mira el iPad' };
+function gasta(t) {
+  const c = $('juego'), v = $('movil'), todas = Object.keys(MOVIDAS);
+  if (MOVIDAS[t]) {
+    v.classList.remove(...todas); void v.offsetWidth; v.classList.add(t);
+    clearTimeout(finBroma); finBroma = setTimeout(() => v.classList.remove(...todas), MOVIDAS[t]);
+  }
+  const d = document.createElement('div'), quien = `<b class="cartel">${CARTEL[t] || '¡' + BROMA[t][0] + '!'}</b>`;
+  const quita = ms => setTimeout(() => d.remove(), ms);
+  if (t === 'llamada') {
+    d.className = 'broma telefono';
+    d.innerHTML = `<div>${ic('Reina')}<h1>El rey</h1><p>Llamada desde el más allá</p></div><div class="g c2"><button class="cuelga">Colgar</button><button class="coge">Contestar</button></div>`;
+    d.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.coge')) { d.innerHTML = '<div><h1>«Has sido tú…»</h1></div>'; quita(1800); } else if (e.target.closest('.cuelga')) d.remove(); });
+    c.appendChild(d); quita(12000); return;
+  }
+  if (t === 'hormigas') {
+    d.className = 'broma bichos';
+    d.innerHTML = Array.from({ length: 12 }, (_, i) => `<button class="mancha bicho" style="top:${6 + Math.random() * 86}%;animation-duration:${(2.6 + Math.random() * 2.6).toFixed(1)}s;animation-delay:-${(Math.random() * 4).toFixed(1)}s;animation-direction:${i % 2 ? 'reverse' : 'normal'}" aria-label="Aplastar"><svg viewBox="0 0 60 40" style="${i % 2 ? 'transform:scaleX(-1)' : ''}"><path d="M18 20L10 6M28 20V4M38 20L46 6M18 20L10 34M28 20V36M38 20L46 34M52 16L58 8M52 24L58 32" stroke="#1c1210" stroke-width="3" fill="none"/><ellipse cx="13" cy="20" rx="12" ry="9" fill="#1c1210"/><circle cx="30" cy="20" r="7" fill="#1c1210"/><circle cx="47" cy="20" r="8" fill="#1c1210"/></svg></button>`).join('') + quien;
+    d.addEventListener('click', e => { const q = e.target.closest('.mancha'); if (!q) return; e.stopPropagation(); q.remove(); if (!d.querySelector('.mancha')) d.remove(); });
+    c.appendChild(d); quita(12000); setTimeout(() => { const q = d.querySelector('.cartel'); if (q) q.remove(); }, 2200); return;
+  }
+  if (t !== 'tomate') { d.className = 'broma solo'; d.innerHTML = quien; c.appendChild(d); quita(2600); return; }
+  d.className = 'broma';
+  const mancha = (x, y, w) => { const n = 11, p = Array.from({ length: n * 2 }, (_, i) => { const a = i * Math.PI / n, q = i % 2 ? 30 : 38 + Math.random() * 12; return `${(50 + Math.cos(a) * q).toFixed(1)},${(50 + Math.sin(a) * q).toFixed(1)}`; }).join(' '); return `<button class="mancha" style="left:${x}%;top:${y}%;width:${w}vw;height:${w}vw" aria-label="Limpiar"><svg viewBox="0 0 100 100"><polygon points="${p}" fill="#d3301f" stroke="#d3301f" stroke-width="9" stroke-linejoin="round"/><circle cx="42" cy="42" r="13" fill="#ee6a4e"/><circle cx="58" cy="60" r="4" fill="#f7d27a"/><circle cx="62" cy="45" r="4" fill="#f7d27a"/><circle cx="45" cy="64" r="4" fill="#f7d27a"/></svg></button>`; };
+  d.innerHTML = [[30, 24, 62], [74, 36, 54], [34, 56, 66], [72, 72, 60], [28, 86, 50]].map(q => mancha(...q)).join('') + quien;
+  d.addEventListener('click', e => { const q = e.target.closest('.mancha'); e.stopPropagation(); if (q) q.remove(); if (!d.querySelector('.mancha')) d.remove(); });
+  c.appendChild(d); setTimeout(() => d.remove(), 12000);
 }
 
 const pasos = x => `<div class="pasos">${MODO[x][3].map((p, i) => `<div class="f"><b>${i + 1}</b><span class="crece">${p}</span></div>`).join('')}</div>`;
-const pagAyuda = (g, k) => `<div class="t negra"><small>${MODO[g.modo][0]}</small><h1>Cómo se gana</h1></div>${g.j[k].rol ? '<div class="t rojo"><h2>Tú eres el traidor</h2><p>Para ti es al revés: ganas si no lo resuelven. Que no se note.</p></div>' : ''}<div class="t">${pasos(g.modo)}</div>${fin('¡A jugar!', 'ayuda')}<h2>En cada ronda</h2><div class="t g"><p><b>Recluta:</b> cada tropa cuesta 2 monedas.</p><p><b>Elige hasta 3 órdenes:</b> atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>Pulsa Enviar en secreto</b> y mira el iPad.</p></div><h2>Tus monedas</h2><div class="t g"><p>Cada ronda cobras por territorio, y lo mismo por cada conquista de la ronda anterior.</p><p><b>Comienzo:</b> 1 moneda. <b>Mitad:</b> 2. <b>Final:</b> 3.</p></div><h2>Combate</h2><div class="t"><p>Tropas más un dado. En empate gana quien defiende.</p></div>${g.crimen ? '<h2>Pistas</h2><div class="t"><p>Si alguien tiene una carta, esa carta es inocente. Solo puedes preguntar por territorios tuyos: los sospechosos llevan un «?» en el mapa.</p><p>Hacia la ronda 3 o 4, el iPad empieza a descubrir pistas para todos en cada ronda.</p></div>' : ''}<h2>${MAPA[g.mapa].n}</h2><div class="t"><p>${MAPA[g.mapa].regla}</p></div>`;
+const pagAyuda = (g, k) => `<div class="t negra"><small>${MODO[g.modo][0]}</small><h1>Cómo se gana</h1></div>${g.j[k].rol ? '<div class="t rojo"><h2>Tú eres el traidor</h2><p>Para ti es al revés: ganas si no lo resuelven. Que no se note.</p></div>' : ''}<div class="t">${pasos(g.modo)}</div>${fin('¡A jugar!', 'ayuda')}<h2>En cada ronda</h2><div class="t g"><p><b>Recluta:</b> cada tropa cuesta 2 monedas.</p><p><b>Elige hasta 3 órdenes:</b> atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>Pulsa Enviar órdenes</b> y mira el iPad. Nadie las ve hasta que acaba la ronda.</p></div><h2>Tus monedas</h2><div class="t g"><p>Cada ronda cobras por territorio, y lo mismo por cada conquista de la ronda anterior.</p><p><b>Comienzo:</b> 1 moneda. <b>Mitad:</b> 2. <b>Final:</b> 3.</p></div><h2>Combate</h2><div class="t"><p>Tropas más un dado. En empate gana quien defiende.</p></div>${g.crimen ? '<h2>Pistas</h2><div class="t"><p>Si alguien tiene una carta, esa carta es inocente. Solo puedes preguntar por territorios tuyos: los sospechosos llevan un «?» en el mapa.</p><p>Hacia la ronda 3 o 4, el iPad empieza a descubrir pistas para todos en cada ronda.</p></div>' : ''}<h2>Bromas</h2><div class="t"><p>Por 1 o 2 monedas le lías la pantalla a otro. Hasta ${MAXBROMAS} por ronda, y nadie sabe quién ha sido.</p></div><h2>${MAPA[g.mapa].n}</h2><div class="t"><p>${MAPA[g.mapa].regla}</p></div>`;
+
+// ---------- 8b. DOS MÓVILES PARA UNA CASA (estilo consola de dos pantallas) ----------
+const soyMapa = () => { const d = P.doble(); return !Number.isInteger(yo()) && P.myPlayer().getState('mapa') && d && d.k !== undefined ? d : null; };
+const conMapaAparte = () => { const d = P.doble(); return !!(d && d.con && Number.isInteger(yo())); };
+const loDelMapa = (g, k) => {
+  const cm = ui.carta !== null, vale = cm ? LUGAR.map((_, i) => i).filter(i => g.due[i] >= 0 && !amigos(g, g.due[i], k) && (g.j[k].man[ui.carta] !== 'soborno' || g.tro[i] <= 2)) : ui.desde !== null ? VECINO[ui.desde] : pasoGuia(g, k) === 1 ? tierras(g, k) : null;
+  return { sel: ui.desde !== null ? ui.desde : cm ? null : ui.sel, vale, rec: plan.rec };
+};
+const peticion = () => { // el dueño decide: quien haga de mapa ve sus cartas
+  const d = P.doble(), p = d && d.pide && d.pide[0];
+  return p ? `<div class="t rojo g"><h2>${limpia(p.n)} quiere ser tu mapa</h2><p>Verá todo lo tuyo. Acepta solo si jugáis juntos.</p><div class="g c2">${bot('No', 'parNo', p.id)}${bot('Aceptar', 'parSi', p.id)}</div></div>` : '';
+};
+function pintaSoloMapa(g, d) {
+  const j = g && d.ok ? g.j[d.k] : null, juega = !!j && !g.gana && !g.fase, pag = $('pag');
+  $('nav').style.display = 'none'; $('cab').style.display = $('marco').style.display = juega ? '' : 'none';
+  pag.style.display = juega ? 'none' : ''; pag.className = 'g llena'; ui.pant = 'mapa';
+  if (juega) {
+    const o = d.o || {}, nuevo = !ui.entero;
+    $('cab').innerHTML = `${escudo(d.k)}<div class="crece">${nom(d.k)}, mapa</div><span class="d">${ic('troop')}${tropas(g, d.k)}</span><span id="hora">${reloj(g)}</span><button data-a="mapaFuera" aria-label="Dejar de ser el mapa">✕</button>`;
+    pintaMapa(document.querySelector('#mapa svg'), g, { sel: o.sel, vale: o.vale, rec: o.rec, sos: sospechosos(g, j) });
+    if (nuevo) { // el mapa llena la pantalla, empezando por lo tuyo
+      ui.entero = true; const c = $('mapa'), t = tierras(g, d.k)[0]; acerca(Math.max(c.clientWidth / 772, c.clientHeight / 728));
+      if (t !== undefined) { c.scrollLeft = CENTRO[t][0] * zoom - c.clientWidth / 2; c.scrollTop = CENTRO[t][1] * zoom - c.clientHeight / 2; }
+    }
+    sufre(g, d.k);
+    return;
+  }
+  ui.entero = false;
+  if (g && g.gana && d.ok) { pag.innerHTML = `<div class="fincab ${g.gana.ks.includes(d.k) ? 'gano' : ''}">${g.gana.ks.includes(d.k) ? '¡Habéis ganado!' : 'Otra vez será'}</div>${resultado(g)}`; return; }
+  const t = d.ok ? (g && g.fase ? ['Juicio final', 'Decidid juntos el veredicto en el otro móvil.'] : [`Eres el mapa de ${limpia(d.n)}`, 'Poned los dos móviles tumbados, este encima del otro. El mapa saldrá aquí al empezar.']) : d.falta ? ['Falta el otro móvil', `Esperando a que vuelva quien lleva ${nom(d.k)}.`] : d.no ? ['No te ha aceptado', 'Elige otra casa o vuelve a pedirlo.'] : [`Pídeselo a ${limpia(d.n)}`, 'Tiene que pulsar Aceptar en su móvil.'];
+  pag.innerHTML = `<div class="t negra f">${escudo(d.k)}<div class="crece"><h1>${t[0]}</h1><p>${t[1]}</p></div></div>${bot(d.ok ? 'Dejar de ser el mapa' : 'Volver a elegir casa', 'mapaFuera')}`;
+}
+// Al girar el móvil, el mapa se vuelve a ajustar a la pantalla
+let tumbado = window.innerWidth > window.innerHeight;
+window.addEventListener('resize', () => {
+  const t = window.innerWidth > window.innerHeight;
+  if (t === tumbado) return;
+  tumbado = t; ui.entero = false; ui.centra = true;
+  if (!mesa) setTimeout(() => pintaMovil(leer()), 350);
+});
+// Un toque en el móvil del mapa llega aquí, al de los mandos
+P.alToque = x => {
+  const g = leer(), k = yo();
+  if (!g || g.gana || g.fase || !plan || !g.j[k] || !LUGAR[x]) return;
+  ui.msg = ''; ayuda = false;
+  if (ui.tab === 'Pistas' && g.sit.includes(LUGAR[x])) TOCA.ficha(g, k, 't,' + x);
+  else { if (ui.tab !== 'Mapa') { ui.tab = 'Mapa'; $('pag').scrollTop = 0; } TOCA.ter(g, k, x); }
+  pintaMovil(leer());
+};
+P.alMapa = () => { if (soyMapa()) pintaMovil(leer()); };
 
 function pintaMovil(g) {
-  const k = yo(), c = ajustes(), dentro = g ? g.j[k] : null, pag = $('pag'), conMapa = dentro && ui.tab === 'Mapa' && !g.gana && !g.fase && !ayuda;
+  const sm = soyMapa();
+  $('movil').classList.toggle('solomapa', !!sm);
+  if (sm) { pintaSoloMapa(g, sm); return; }
+  $('pag').style.display = '';
+  const k = yo(), c = ajustes(), dentro = g ? g.j[k] : null, pag = $('pag'), conMapa = dentro && ui.tab === 'Mapa' && !g.gana && !g.fase && !ayuda && !conMapaAparte();
   $('nav').style.display = $('cab').style.display = dentro && !g.gana ? '' : 'none';
+  $('movil').classList.toggle('sinnav', !(dentro && !g.gana));
   $('marco').style.display = conMapa ? '' : 'none';
   const pant = [!!g, dentro ? ui.tab : k, ayuda, !!(g && g.gana), g && g.r].join();
   pag.className = 'g' + (conMapa ? '' : ' llena') + (ui.pant !== pant ? ' anim' : '');
@@ -1512,8 +1820,8 @@ function pintaMovil(g) {
   if (!dentro) {
     ui.tab = 'Mapa'; ui.q = ui.a = ui.t = null; ayuda = false; visto = '';
     const puedo = g ? vivos(g).filter(x => !de(x)) : CASAS, elegida = CASAS.includes(k);
-    pag.innerHTML = `<div class="t negra"><small>${g ? 'Partida en marcha' : `${MODO[c.modo][0]}, mapa ${MAPA[c.mapa].n}`}</small><h1>Elige tu casa</h1></div><div class="g c2">${CASA.map((h, i) => `<button data-a="casa" data-x="${i}" class="casa ${k === i ? 'si' : ''}" style="border-color:${h[1]}" ${(de(i) && k !== i) || (g && !puedo.includes(i)) ? 'disabled' : ''}>${escudo(i)}<b>${h[0]}</b><small>${de(i) ? limpia(de(i).getProfile().name) : g && g.j[i] && g.j[i].bot ? 'La lleva la máquina' : h[3]}</small></button>`).join('')}</div>` +
-      (g ? '<p>Puedes entrar cogiendo una casa libre.</p>' : `<div class="t"><p>${MODO[c.modo][1]}</p>${c.modo === 'equipos' && elegida ? `<b>Tu equipo: ${lista(plantel(c).filter(x => equipos(c, plantel(c)).e[x] === c.eq[k]).map(nom))}</b>` : ''}</div><div class="t negra"><b>${elegida ? 'Listo. Mira el iPad' : 'Toca una casa'}</b><br><small>El modo, el mapa y el inicio se eligen en el iPad.</small></div>`);
+    pag.innerHTML = peticion() + (elegida && conMapaAparte() ? `<div class="t"><b>El móvil de ${limpia(P.doble().con)} será tu mapa</b>${bot('Separar los móviles', 'parFin')}</div>` : '') + `<div class="t negra"><small>${g ? 'Partida en marcha' : `${MODO[c.modo][0]}, mapa ${MAPA[c.mapa].n}`}</small><h1>Elige tu casa</h1></div><div class="g c2">${CASA.map((h, i) => `<button data-a="casa" data-x="${i}" class="casa ${k === i ? 'si' : ''}" style="border-color:${h[1]}" ${g && !de(i) && !puedo.includes(i) ? 'disabled' : ''}>${escudo(i)}<b>${h[0]}</b><small>${de(i) ? limpia(de(i).getProfile().name) + (k === i ? '' : '. Toca para ser su mapa') : g && g.j[i] && g.j[i].bot ? 'La lleva la máquina' : h[3]}</small></button>`).join('')}</div>` +
+      (g ? '<p>Coge una casa libre, o toca la de un compañero para que tu móvil sea su mapa.</p>' : `<div class="t"><p>${MODO[c.modo][1]}</p>${c.modo === 'equipos' && elegida ? `<b>Tu equipo: ${lista(plantel(c).filter(x => equipos(c, plantel(c)).e[x] === c.eq[k]).map(nom))}</b>` : ''}</div><div class="t negra"><b>${elegida ? 'Listo. Mira el iPad' : 'Toca una casa'}</b><br><small>El modo, el mapa y el inicio se eligen en el iPad.</small></div><div class="t"><b>¿Jugáis dos juntos?</b><p>Uno elige la casa. El otro toca esa misma casa, y su móvil será el mapa. Tumbad los móviles, uno encima del otro.</p></div>`);
     return;
   }
   if (!plan || plan.r !== clave(g)) {
@@ -1526,18 +1834,24 @@ function pintaMovil(g) {
   }
   if (g.gana) { pag.innerHTML = `<div class="fincab ${g.gana.ks.includes(k) ? 'gano' : ''}">${g.gana.ks.includes(k) ? '¡Has ganado!' : 'Otra vez será'}</div>${resultado(g)}<div class="t negra"><b>¿Otra?</b><br><small>La siguiente partida se empieza desde el iPad.</small></div>`; return; }
   $('cab').innerHTML = `${escudo(k)}<div class="crece">${nom(k)}</div><span class="d">${ic('coin')}${oro(g, k)}</span><span class="d">${ic('troop')}${tropas(g, k)}</span><span id="hora">${reloj(g)}</span><button data-a="ayuda" aria-label="Cómo se juega">?</button>`;
-  const tabs = g.fase ? ['Pistas'] : ['Mapa', 'Cartas', 'Tratos'].concat(g.crimen ? 'Pistas' : []), n = ofertas(g, k).length;
+  const tabs = g.fase ? ['Pistas'] : ['Mapa', 'Cartas', 'Tratos'].concat(g.crimen ? 'Pistas' : [], 'Bromas'), n = ofertas(g, k).length;
   if (!tabs.includes(ui.tab)) ui.tab = tabs[0];
+  sufre(g, k);
   if (ui.tab === 'Pistas') ui.nuevo = false;
   $('nav').style.gridTemplateColumns = `repeat(${tabs.length}, 1fr)`;
-  $('nav').innerHTML = tabs.map(t => `<button data-a="tab" data-x="${t}" class="${ui.tab === t && !ayuda ? 'si' : ''}">${ic({ Mapa: 'mapa', Cartas: 'naipe', Tratos: 'trade', Pistas: 'search' }[t])}${t}${(t === 'Tratos' && n) || (t === 'Pistas' && ui.nuevo) ? '<i></i>' : ''}</button>`).join('');
-  if (ayuda) { pag.innerHTML = pagAyuda(g, k); return; }
+  $('nav').innerHTML = tabs.map(t => `<button data-a="tab" data-x="${t}" class="${ui.tab === t && !ayuda ? 'si' : ''}">${ic({ Mapa: 'mapa', Cartas: 'naipe', Tratos: 'trade', Pistas: 'search', Bromas: 'tomate' }[t])}${t === 'Mapa' && conMapaAparte() ? 'Órdenes' : t}${(t === 'Tratos' && n) || (t === 'Pistas' && ui.nuevo) ? '<i></i>' : ''}</button>`).join('');
+  if (ayuda) { pag.innerHTML = peticion() + pagAyuda(g, k); return; }
   if (ui.tab === 'Mapa') {
-    const cm = ui.carta !== null, vale = cm ? LUGAR.map((_, i) => i).filter(i => g.due[i] >= 0 && !amigos(g, g.due[i], k) && (g.j[k].man[ui.carta] !== 'soborno' || g.tro[i] <= 2)) : ui.desde !== null ? VECINO[ui.desde] : null;
-    pintaMapa(document.querySelector('#mapa svg'), g, { sel: ui.desde !== null ? ui.desde : cm ? null : ui.sel, vale, rec: plan.rec, sos: sospechosos(g, g.j[k]) });
+    pintaMapa(document.querySelector('#mapa svg'), g, Object.assign(loDelMapa(g, k), { sos: sospechosos(g, g.j[k]) }));
     if (ui.centra) { ui.centra = false; const t = tierras(g, k)[0]; if (t !== undefined) { acerca(1); $('mapa').scrollLeft = CENTRO[t][0] - 190; $('mapa').scrollTop = CENTRO[t][1] - 130; } }
   }
-  pag.innerHTML = { Mapa: pagMapa, Cartas: pagCartas, Tratos: pagTratos, Pistas: pagPistas }[ui.tab](g, k);
+  pag.innerHTML = { Mapa: pagMapa, Cartas: pagCartas, Tratos: pagTratos, Pistas: pagPistas, Bromas: pagBromas }[ui.tab](g, k);
+  if (conMapaAparte()) {
+    const o = JSON.stringify(loDelMapa(g, k));
+    if (o !== ui.dicho) { ui.dicho = o; P.directo(JSON.parse(o)); }
+    if (ui.tab === 'Mapa') pag.innerHTML += `<small>El mapa está en el móvil de ${limpia(P.doble().con)}. Lo que toque allí se abre aquí.</small>${bot('Separar los móviles', 'parFin')}`;
+  } else ui.dicho = '';
+  pag.innerHTML = peticion() + pag.innerHTML;
   $('marco').classList.toggle('bajo', $('marco').clientHeight < 200);
   if (ui.tab === 'Mapa' && ui.enfoca !== undefined) { // el territorio tocado queda a la vista aunque el panel crezca
     const c = $('mapa'), q = CENTRO[ui.enfoca], x = q[0] * zoom - c.scrollLeft, y = q[1] * zoom - c.scrollTop;
@@ -1582,11 +1896,19 @@ function pon(g, o) {
   plan.ord.push(o); return true;
 }
 const TOCA = {
-  casa: (g, k, x) => mio('casa', +x),
+  casa: (g, k, x) => {
+    if (de(+x) && k !== +x) { mio('casa', null); mio('mapa', { k: +x, id: Math.random().toString(36).slice(2, 10) }); ui.pide = +x; return; }
+    mio('mapa', null); mio('casa', +x);
+  },
+  mapaFuera: () => { mio('mapa', null); ui.entero = false; },
+  parSi: (g, k, x) => mio('par', x),
+  parNo: (g, k, x) => mio('no', (P.myPlayer().getState('no') || []).concat(x).slice(-9)),
+  parFin: () => { const p = P.myPlayer().getState('par'); mio('no', (P.myPlayer().getState('no') || []).concat(p).slice(-9)); mio('par', null); },
   ayuda: () => { ayuda = !ayuda; $('pag').scrollTop = 0; },
   tab: (g, k, x) => { ayuda = false; ui.tab = x; ui.carta = null; $('pag').scrollTop = 0; },
   ter: (g, k, x) => {
     x = +x;
+    if (soyMapa()) { P.directo(x); return; }
     if (g.j[k].fan) { plan.mal = x; return; }
     if (ui.carta !== null) {
       if (amigos(g, g.due[x], k)) { ui.msg = 'Elige un territorio rival.'; return; }
@@ -1615,7 +1937,9 @@ const TOCA = {
   esp: (g, k, x) => { if (plan.esp === +x) plan.esp = null; else if (plan.esp === null && oro(g, k) < espia(k)) ui.msg = 'No te llega para un espía.'; else plan.esp = +x; },
   compra: () => { plan.compra = !plan.compra; },
   quita: (g, k, x) => { plan.ord.splice(+x, 1); },
-  envia: () => mio('ord', plan),
+  broA: (g, k, x) => { ui.bro = +x; },
+  broma: (g, k, x) => { if (g.pausa) { ui.msg = 'La partida está en pausa.'; return; } mio('bro', { id: 'b' + Math.random().toString(36).slice(2, 10), a: ui.bro, t: x, r: clave(g) }); },
+  envia: () => { acabaGuia(); mio('ord', plan); }, saltaGuia: acabaGuia,
   cambia: () => mio('ord', null),
   usa: (g, k, x) => {
     if (plan.carta && plan.carta.i === +x) { plan.carta = null; return; }
@@ -1712,10 +2036,11 @@ entrada.then(() => {
       if (g.fase && ui.t !== null && ui.q && ui.a) plan.jui = { t: ui.t, q: ui.q, a: ui.a };
       mio('ord', plan);
     }
-    const ahora = JSON.stringify([P.getRoomCode(), g, P.getState('cfg'), jugadores.map(j => [j.id, j.getState('casa'), j.getProfile().name, j.getState('ord'), j.getState('ofe'), j.getState('resp')])]);
+    const ahora = JSON.stringify([P.getRoomCode(), P.doble(), mesa && CASAS.map(P.mapaDe), g, P.getState('cfg'), jugadores.map(j => [j.id, j.getState('casa'), j.getProfile().name, j.getState('ord'), j.getState('ofe'), j.getState('resp')])]);
     if (ahora !== antes) { antes = ahora; mesa ? pintaMesa(g) : pintaMovil(g); }
     const r = $(mesa ? 'reloj' : 'hora');
     if (g && r && !g.gana) r.textContent = reloj(g);
+    if (mesa) Son.cuenta(g);
     $('aviso').hidden = !P.estado; $('aviso').textContent = P.estado;
   }, 400);
 });

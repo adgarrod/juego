@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reino Revuelto">
 <title>Reino Revuelto</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Urbanist:wght@500;700;800&display=swap">
 <style>
@@ -569,6 +572,7 @@
 #juego .suceso { position: relative; z-index: 4; } #parte { z-index: 4; }
 #juego .mm svg { height: 50px; } #juego .mm { font-size: 14px; padding: 5px; } #juego .parbot > .ic { width: 34px; height: 34px; margin: 0 12px 0 0; flex: none; } #juego .drags button { min-height: 44px; } .reto { font-size: 26px; } #juego .alto { min-height: 78px; } #juego .jefe { background: #17384f; }
 #juego .f .crece { margin-right: 10px; min-width: 0; }
+#juego .ptodo { width: 100%; margin-top: 8px; min-height: 48px; }
 #juego .cara { display: inline-flex; width: 48px; height: 48px; flex: none; align-items: center; justify-content: center; }
 #juego .cara img, #juego .cara svg { width: 100%; height: 100%; object-fit: contain; display: block; }
 #juego .cara.mini_c { width: 40px; height: 40px; }
@@ -930,6 +934,10 @@
 #juego #movil[class*="cl-"] #pag .pie9 button:not(.fin) { flex: 1; min-height: 54px; }
 @media (orientation: landscape) and (max-height: 520px) { #juego .turno9 { min-height: 44px; } #juego .pie9 { max-width: 460px; margin: 0 auto; width: 100%; } #juego #movil[class*="cl-"] #pag > button.fin { max-width: 340px; margin: 0 auto; width: 100%; min-height: 46px; } #juego #movil[class*="cl-"] #pag .pie9 button { min-height: 46px; } #juego .vic > h1 { font-size: 22px; }  }
 #juego .avisa { text-align: center; }
+#juego #movil .t.pasi { padding: 12px 14px; min-height: max-content; height: auto; flex-shrink: 0; }
+#juego #movil[class*="cl-"] .pasi.puesta { background: #fff3b8; border-color: #ffd34d; }
+#juego .diario p { margin: 0 0 5px; font-size: 14px; line-height: 1.25; }
+#juego #lado .diario p { font-size: 12px; }
 </style>
 </head>
 <body>
@@ -954,6 +962,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script async src="https://unpkg.com/nosleep.js@0.12.0/dist/NoSleep.min.js"></script>
 <script>
 // ---------- 0. CONEXIÓN: los móviles hablan directamente con el iPad ----------
 const Red = (() => {
@@ -967,6 +976,11 @@ const Red = (() => {
   const miId = lee('id') || letras(12);
   if (!mesa) pon('id', miId);
 
+  // Diario de la conexión: sirve para saber por qué se ha caído alguien
+  let diario = lee('diario') || []; const apunta9 = t => { const u = diario[diario.length - 1]; if (u && u[1] === t && Date.now() - u[0] < 60000) return; diario = diario.concat([[Date.now(), t]]).slice(-30); pon('diario', diario); };
+  setTimeout(() => apunta9('Página abierta, versión ' + VERSION), 0);
+  document.addEventListener('visibilitychange', () => apunta9(document.hidden ? 'Pantalla apagada o en otra app' : 'De vuelta'));
+  window.addEventListener('error', e => { if (e.message) apunta9('Error: ' + e.message + ' ' + (e.lineno || '')); }); window.addEventListener('unhandledrejection', e => apunta9('Error: ' + String((e.reason && e.reason.message) || e.reason).slice(0, 90)));
   const crea = (id, n, s) => gente[id] = {
     id, n, s: s || {}, dentro: false, adios: [],
     getProfile() { return { name: this.n }; },
@@ -974,8 +988,8 @@ const Red = (() => {
     setState(k, v) { this.s[k] = copia(v); if (!mesa) manda({ t: 'p', k, v }); },
     onQuit(f) { this.adios = [f]; }
   };
-  const entra = p => { if (!p.dentro) { p.dentro = true; oyentes.forEach(f => f(p)); } };
-  const sale = p => { if (p.dentro) { p.dentro = false; p.adios.forEach(f => f()); } };
+  const entra = p => { if (!p.dentro) { if (mesa) apunta9(p.n + ' ha entrado'); p.dentro = true; oyentes.forEach(f => f(p)); } };
+  const sale = p => { if (p.dentro) { if (mesa) apunta9(p.n + ' se ha desconectado'); p.dentro = false; p.adios.forEach(f => f()); } };
   const manda = m => { if (tubo && tubo.open) tubo.send(m); };
 
   // --- iPad ---
@@ -997,7 +1011,10 @@ const Red = (() => {
     if (m.t === 'hola') {
       const id = String(m.id), nuevo9 = !gente[id], p = gente[id] || crea(id, '', {});
       p.n = String(m.n).slice(0, 14); Object.assign(p.s, m.s);
+      const suyo9 = G.g && !G.g.gana ? G.g.j.findIndex(j => j && !j.bot && String(j.n).trim().toLowerCase() === String(p.n).trim().toLowerCase()) : -1, viejo9 = p.s.casa;
+      if (suyo9 >= 0 && viejo9 === suyo9) Object.values(gente).forEach(x => { if (x !== p && x.s.casa === suyo9 && String(x.n).trim().toLowerCase() !== String(p.n).trim().toLowerCase()) { delete x.s.casa; if (con[x.id] && con[x.id].open) con[x.id].send({ t: 'casa' }); } });
       if (p.s.casa !== undefined && !casaLibre(p)) delete p.s.casa;
+      if (suyo9 >= 0 && !Number.isInteger(p.s.casa) && !Object.values(gente).some(x => x !== p && x.dentro && x.s.casa === suyo9 && Date.now() - vistoEn[x.id] < 5000)) { Object.values(gente).forEach(x => { if (x !== p && x.s.casa === suyo9) { sale(x); delete x.s.casa; } }); p.s.casa = suyo9; }
       if (G.g && !G.g.gana && !Number.isInteger(p.s.casa)) { // vuelve alguien desde otro navegador o tras borrar datos: por su nombre recupera su personaje
         const iguala9 = t => String(t).trim().toLowerCase(), q = Object.values(gente).find(x => x !== p && Number.isInteger(x.s.casa) && G.g.j[x.s.casa] && iguala9(x.n) === iguala9(p.n) && (!x.dentro || Date.now() - vistoEn[x.id] > 5000));
         if (q) { p.s = Object.assign({}, q.s, m.s, { casa: q.s.casa }); sale(q); delete q.s.casa; }
@@ -1087,7 +1104,7 @@ const Red = (() => {
       peer.on('disconnected', otra);
       peer.on('error', e => {
         if (e.type === 'peer-unavailable' || e.type === 'webrtc') return;
-        const solos = !Object.values(gente).some(p => p.dentro);
+        apunta9('Aviso de red: ' + e.type); const solos = !Object.values(gente).some(p => p.dentro);
         if (e.type === 'unavailable-id') { // el código sigue ocupado: se reintenta y, si no se libera, sala nueva
           if (solos) api.estado = 'Abriendo la sala…';
           if (solos && ++fallos >= (G.g ? 5 : 2)) { fallos = 0; sala = letras(5); peer.destroy(); }
@@ -1113,7 +1130,7 @@ const Red = (() => {
       peer = new Peer();
       const este = peer;
       peer.on('error', e => {
-        if (este !== peer || Date.now() - ultimo < 5000) return; // hay conexión con el iPad: no molestar
+        apunta9('Aviso de red: ' + e.type); if (este !== peer || Date.now() - ultimo < 5000) return; // hay conexión con el iPad: no molestar
         api.estado = e.type === 'peer-unavailable' ? 'No encuentro la sala ' + sala + '. Escanea otra vez el QR del iPad.' : 'Conectando… (' + e.type + ')';
         ocupado = Math.min(ocupado, Date.now() - 7000); // reintenta pronto
       });
@@ -1121,8 +1138,8 @@ const Red = (() => {
         tubo = peer.connect(PRE + sala, { reliable: true });
         tubo.on('open', () => manda({ t: 'hola', id: miId, ses, n: nombre, s: yo.s }));
         tubo.on('data', m => {
-          ultimo = Date.now(); api.estado = ''; intentos = 0; api.caido = false;
-          if (m.t === 'fuera') { fuera = true; api.estado = 'Has abierto el juego en otra pestaña. Usa esa, o recarga esta.'; peer.destroy(); return; }
+          ultimo = Date.now(); api.estado = ''; if (intentos) apunta9('Conexión recuperada'); intentos = 0; api.caido = false;
+          if (m.t === 'fuera') { apunta9('Abierto en otra pestaña'); fuera = true; api.estado = 'Has abierto el juego en otra pestaña. Usa esa, o recarga esta.'; peer.destroy(); return; }
           if (m.t === 'mio') { yo.s = Object.assign({}, m.s, yo.s); if (m.s.casa === undefined) delete yo.s.casa; entra(yo); api.listo(); }
           if (m.t === 'toque') api.alToque(m.v);
           if (m.t === 'ds' && G.ds) { G.ds.o = m.v; api.alMapa(); }
@@ -1146,7 +1163,7 @@ const Red = (() => {
       if (fuera) return;
       manda({ t: 'vivo' });
       const t = Date.now();
-      if (t - ultimo > 8000 && t - ocupado > 10000) { intentos++; api.caido = intentos > 1; api.estado = intentos > 1 ? 'Sin conexión con el iPad' : 'Reconectando…'; llama(); }
+      if (t - ultimo > 8000 && t - ocupado > 10000) { intentos++; apunta9(`Sin noticias del iPad en ${Math.round((t - ultimo) / 1000)} s. Intento ${intentos}`); api.caido = intentos > 1; api.estado = intentos > 1 ? 'Sin conexión con el iPad' : 'Reconectando…'; llama(); }
     }, 2000);
     // Al desbloquear el móvil o volver a la página, se reconecta al momento
     const vuelve = () => { const t = Date.now(); if (!document.hidden && !fuera && t - ultimo > 4000 && t - ocupado > 3000) { api.estado = 'Reconectando…'; llama(); } };
@@ -1157,7 +1174,7 @@ const Red = (() => {
     estado: 'Conectando…', listo: () => {},
     alToque: () => {}, alMapa: () => {}, directo: v => manda({ t: 'd', v }), doble: () => G.ds,
     mapaDe: k => { const d = dueno(k), c = d && compa(d); return c ? c.n : ''; },
-    caido: false, onPlayerJoin: f => oyentes.push(f),
+    diario: () => diario, caido: false, onPlayerJoin: f => oyentes.push(f),
     isStreamScreen: () => mesa, isHost: () => mesa,
     myPlayer: () => gente[miId], getRoomCode: () => sala,
     getState: k => copia(G[k]), setState: (k, v) => { G[k] = copia(v); },
@@ -1175,7 +1192,7 @@ const Red = (() => {
 })();
 
 // ---------- 1. AJUSTES ----------
-const VERSION = '5.3';
+const VERSION = '5.4';
 const TROPAS = 3, MONEDAS = 5;
 const TIEMPO = 180; // segundos por ronda. La ronda acaba antes si todos han enviado
 const RITMO = [['Rápida', TIEMPO, 7], ['Normal', TIEMPO, 10]]; // nombre, segundos por ronda, rondas
@@ -2070,6 +2087,7 @@ const HAB = {
   filoluz: { cl: 'asesino', n: 'Daga de luz', t: 'luz', c: 3, p: 155, o: 'uno', marca: 1, d: 'Lo que más temen las sombras.' },
   humo: { cl: 'asesino', n: 'Cortina de humo', t: 'sombra', c: 4, p: 0, o: 'equipo', e: { esquiva: [1, 1] }, d: 'Todo el grupo esquiva un turno.' },
   segador: { cl: 'asesino', n: 'Segador de almas', t: 'sombra', c: 7, p: 330, o: 'uno', eje: 20, def: 1, d: 'Definitiva. Aún peor si está marcado.' },
+  basico: { n: 'Golpe básico', t: 'fisico', c: 0, p: 62, o: 'uno', d: 'Sin gastar energía. Sale si no llevas ninguna técnica gratis.' },
   // Manuales: los vende el entrenador y los aprende cualquiera
   m_hielo: { n: 'Filo helado', t: 'hielo', c: 2, p: 125, o: 'uno', oro: 70, d: 'Perfecto contra el fuego.' }, m_fuego: { n: 'Filo ardiente', t: 'fuego', c: 2, p: 120, o: 'uno', oro: 70, e: { quema: [.4, 2] }, d: 'Perfecto contra el hielo.' },
   m_luz: { n: 'Filo de luz', t: 'luz', c: 2, p: 125, o: 'uno', oro: 80, d: 'Perfecto contra las sombras.' }, m_rayo: { n: 'Chispazo', t: 'rayo', c: 2, p: 115, o: 'uno', oro: 60, e: { aturde: [.25, 1] }, d: 'Puede aturdir.' },
@@ -2089,7 +2107,10 @@ const PASIVA = { // se activan solas a los niveles 3, 7 y 11: clave, nombre, qu�
   cazador: [['ojo', 'Vista de águila', '+8 de crítico.'], ['rastro', 'Rastreador', 'Domar es un 15 % más fácil y ganas un 15 % más de oro.'], ['lazo', 'Lazo', 'Cada golpe de tus bestias te cura un 3 %.']],
   asesino: [['reflejos', 'Reflejos', 'Esquivas un 8 % más.'], ['remate', 'Remate', 'Pegas un 25 % más a quien tenga poca vida.'], ['acecho', 'Acecho', 'Tu primer golpe de cada combate es crítico.']]
 };
-const pas = (j, x) => { const i = PASIVA[j.cl].findIndex(p => p[0] === x); return i >= 0 && j.nv >= NIV_PAS[i]; };
+const huecosPas = j => NIV_PAS.filter(n => j.nv >= n).length; // al nivel 3 un hueco, al 7 dos y al 11 tres
+const pasivasDe = j => j.pac ? j.pac.slice(0, huecosPas(j)) : PASIVA[j.cl].slice(0, huecosPas(j)).map(p => p[0]);
+const pas = (j, x) => pasivasDe(j).includes(x);
+const sinGratis = j => !j.hab.some(h => HAB[h].c === 0 && HAB[h].p);
 const TITULO = { // n nombre, i dibujo, d qué da, c cómo se gana, m meta, v contador, h pista si es oculto, cl solo de esa clase, b efecto
   novato: { n: 'Recién llegado', i: '🌱', d: '+5 % de experiencia', c: 'Empezar la campaña', m: 0, v: () => 0, b: { xp: 5 } },
   lobos: { n: 'Asesino de lobos', i: '🐺', d: '+20 % de daño a las bestias', c: 'Vence a 4 lobos', m: 4, v: c => (c.lobo || 0) + (c.lobob || 0), b: { bes: 20 } },
@@ -2226,7 +2247,7 @@ function empiezaClases(g, c) {
   g.due = LUGAR.map(() => NADIE); g.tro = LUGAR.map(() => 0); g.r = 1; g.n0 = n;
 }
 function fijaClase(g, k, cl) { // personaje nuevo de nivel 1
-  const j = g.j[k]; Object.assign(j, { cl, nv: 1, xp: 0, pts: 0, eq: {}, inv: [], hab: deClase(cl).slice(0, 4), sab: deClase(cl).slice(0, 4), me: {}, pen: [], col: {}, act: [], fra: { vida: 2, energia: 1, limpia: 0 }, m: 30, est: '', esen: ['fuego'], par: [], cu: {}, tit: ['novato'], ti: 'novato', car: 100, es: {}, en: 4, pos: 0, st: { dan: 0, cura: 0, gan: 0, conq: 0 }, ua: 0 });
+  const j = g.j[k]; Object.assign(j, { cl, nv: 1, xp: 0, pts: 0, eq: {}, inv: [], hab: deClase(cl).slice(0, 4), sab: deClase(cl).slice(0, 4), me: {}, pen: [], col: {}, act: [], fra: { vida: 2, energia: 1, limpia: 0 }, m: 30, est: '', esen: ['fuego'], par: [], cu: {}, tit: ['novato'], ti: 'novato', car: 100, pac: [], es: {}, en: 4, pos: 0, st: { dan: 0, cura: 0, gan: 0, conq: 0 }, ua: 0 });
   if (cl === 'necro') { j.col.esqueleto = { r: 0, n: 1, w: 0 }; j.act = ['esqueleto']; } if (cl === 'cazador') { j.col.lobo = { r: 0, n: 1, w: 0 }; j.act = ['lobo']; }
   j.vi = vidaMax(j); j.eq[0] = hazItem(j, 1, 0, 0); delete j.eq[0].t; nuevaMision(j, g);
 }
@@ -2317,7 +2338,7 @@ function turnoBat(g, b) {
     delete j.libre; let o = b.ac[k] || {}, h = o.h;
     if (FRASCO[o.f] && j.fra[o.f] > 0) { j.fra[o.f]--; let n = 0; if (o.f === 'vida') n = cura2(k, k, vidaMax(j) * .5); if (o.f === 'energia') j.en = Math.min(MAXENER, j.en + 5); if (o.f === 'limpia') Object.keys(j.es).forEach(x => { if (ESTADO[x][2]) delete j.es[x]; }); di(`${j.n} usa ${FRASCO[o.f][0].toLowerCase()}.`, { q: 'cura', a: 'k' + k, b: ['k' + k], n: [n], i: FRASCO[o.f][1] }); return; }
     b.ult2 = k; if (o.don && (j.car || 0) >= 100) { usaDon(k); return; }
-    if (!HAB[h] || !j.hab.includes(h) || costeH(j, h) > j.en) h = j.hab.find(x => costeH(j, x) <= j.en && HAB[x].p) || j.hab.find(x => costeH(j, x) <= j.en); if (!h) { di(`${j.n} recupera el aliento.`, { q: 'pierde', a: 'k' + k }); return; }
+    if (!HAB[h] || !(j.hab.includes(h) || (h === 'basico' && sinGratis(j))) || costeH(j, h) > j.en) h = j.hab.find(x => costeH(j, x) <= j.en && HAB[x].p) || 'basico'; if (!h) { di(`${j.n} recupera el aliento.`, { q: 'pierde', a: 'k' + k }); return; }
     const X = HAB[h]; j.en -= costeH(j, h); let e = b.es[o.to] && b.es[o.to].v > 0 ? b.es[o.to] : E()[0], al = H().includes(o.to) ? o.to : k; const tipo = tipoHab(j, h, e), nombre = X.com ? (COMBO[claveCombo(j.par.length === 2 ? j.par : [])] || [X.n])[0] : X.n;
     if (X.p) {
       const L = X.o === 'todos' ? E() : [e], pj = potHab(j, h) + (X.eje ? X.eje * (e.mar || 0) * (1 + tit(j, 'eje') / 100) : 0), R = L.map(q => pega(k, q, pj, tipo, X)); if (X.eje) { if (e.mar >= 5) suma2(j, 'ejec'); e.mar = 0; }
@@ -2472,7 +2493,7 @@ function llega(g, k, t) { // pisa una casilla sin enemigos
 const PIDE = {
   ir: (g, k, t) => { t = +t; const j = g.j[k]; if (g.fase !== 'mapa' || enBat(g, k) || !g.cas[t] || t === j.pos) return false; const c = ruta(g, j.pos, t); if (!c) return false; const C = g.cas[t]; j.vic = null; if (C.q === 'guarida' || C.ok) { llega(g, k, t); return true; } const b = g.ba[t]; if (b && b.ks.length >= 5) return false; j.pos = c.length > 1 ? c[c.length - 2] : j.pos; empiezaBat(g, k, t); return true; },
   caza: (g, k) => { const j = g.j[k], c = g.cas[j.pos]; if (g.fase !== 'mapa' || enBat(g, k) || !['min', 'elite', 'cofre'].includes(c.q)) return false; if (g.ba[j.pos] && g.ba[j.pos].ks.length >= 5) return false; empiezaBat(g, k, j.pos, 1); return true; },
-  hab: (g, k, h, to) => { const b = enBat(g, k), j = g.j[k]; if (!b || b.fin || j.vi <= 0 || !j.hab.includes(h) || costeH(j, h) > j.en) return false; b.ac[k] = { h, to: to === null || to === undefined ? undefined : +to }; return true; },
+  hab: (g, k, h, to) => { const b = enBat(g, k), j = g.j[k]; if (!b || b.fin || j.vi <= 0 || !(j.hab.includes(h) || (h === 'basico' && sinGratis(j))) || costeH(j, h) > j.en) return false; b.ac[k] = { h, to: to === null || to === undefined ? undefined : +to }; return true; },
   fra: (g, k, f) => { const b = enBat(g, k), j = g.j[k]; if (!FRASCO[f] || !(j.fra[f] > 0)) return false; if (b) { if (j.vi <= 0 || b.fin) return false; b.ac[k] = { f }; return true; } if (f !== 'vida' || j.vi >= vidaMax(j)) return false; j.fra[f]--; j.vi = Math.min(vidaMax(j), j.vi + Math.round(vidaMax(j) * .5)); return true; },
   huye: (g, k) => { const b = enBat(g, k); if (!b || b.jefe) return false; const j = g.j[k]; b.ks = b.ks.filter(q => q !== k); delete b.ac[k]; j.pos = b.de[k]; suma2(j, 'huye'); if (j.vi <= 0) suma2(j, 'caidas'); revisaTitulos(g, k); if (j.vi <= 0) j.vi = Math.round(vidaMax(j) * .3); j.es = {}; if (!b.ks.length) delete g.ba[b.t]; else sumaVida(g, b); return true; },
   don: (g, k) => { const b = enBat(g, k), j = g.j[k]; if (!b || b.fin || j.vi <= 0 || (j.car || 0) < 100) return false; b.ac[k] = { don: 1 }; return true; },
@@ -2484,7 +2505,8 @@ const PIDE = {
   frasco: (g, k, f) => { const j = g.j[k]; if (!FRASCO[f] || !enTienda(g, k) || j.m < FRASCO[f][2] || j.fra[f] >= 9) return false; j.m -= FRASCO[f][2]; j.fra[f]++; return true; },
   otras: (g, k) => { const j = g.j[k], p = 10 + 2 * j.nv; if (!enTienda(g, k) || j.m < p) return false; j.m -= p; surtido(g, j); return true; },
   manual: (g, k, h) => { const j = g.j[k]; if (!enMaestro(g, k) || !(j.mtx || []).includes(h) || j.m < HAB[h].oro || j.sab.includes(h)) return false; j.m -= HAB[h].oro; aprende(j, h); return true; },
-  cambia: (g, k, h, sale) => { const j = g.j[k]; if (ocupado(g, k) || !j.sab.includes(h) || j.hab.includes(h)) return false; const i = j.hab.indexOf(sale); if (i < 0 && j.hab.length >= 4) return false; const n = j.hab.slice(); if (i < 0) n.push(h); else n[i] = h; if (!n.some(x => HAB[x].c === 0 && HAB[x].p)) return false; j.hab = n; j.pen = j.pen.filter(x => x !== h); return true; },
+  cambia: (g, k, h, sale) => { const j = g.j[k]; if (ocupado(g, k) || !j.sab.includes(h) || j.hab.includes(h)) return false; const i = j.hab.indexOf(sale); if (i < 0 && j.hab.length >= 4) return false; const n = j.hab.slice(); if (i < 0) n.push(h); else n[i] = h; j.hab = n; j.pen = j.pen.filter(x => x !== h); return true; },
+  pasiva: (g, k, x) => { const j = g.j[k], n = huecosPas(j); if (ocupado(g, k) || !n || !PASIVA[j.cl].some(p => p[0] === x)) return false; const l = pasivasDe(j).filter(p => p !== x), v = j.vi / vidaMax(j); if (pasivasDe(j).includes(x)) return false; j.pac = l.slice(Math.max(0, l.length - n + 1)).concat(x); j.vi = Math.max(1, Math.round(vidaMax(j) * v)); return true; },
   deja: (g, k, h) => { const j = g.j[k]; if (!j.pen.includes(h)) return false; j.pen = j.pen.filter(x => x !== h); return true; },
   mejora: (g, k, h) => { const j = g.j[k]; if (ocupado(g, k) || j.pts < 1 || !j.sab.includes(h) || !mejorable(h) || (j.me[h] || 0) >= 3) return false; j.pts--; j.me[h] = (j.me[h] || 0) + 1; return true; },
   estilo: (g, k, x) => { const j = g.j[k]; if (ocupado(g, k) || !ESTILO[j.cl] || !ESTILO[j.cl][x] || j.nv < 3) return false; const p = j.vi / vidaMax(j); j.est = x; j.vi = Math.max(1, Math.round(vidaMax(j) * p)); return true; },
@@ -2499,10 +2521,10 @@ function ia(g, k, b) {
   if (b.carga || (b.av && b.av[0].m === 'fin')) { const s = l.find(h => HAB[h].o === 'equipo' && (HAB[h].e || {}).esquiva) || l.find(h => HAB[h].eq); if (s) return { h: s, to: 0 }; }
   const bu = l.find(h => (HAB[h].e || {}).bendito && HAB[h].o === 'equipo'); if (bu && al.length > 2 && !j.es.bendito && Math.random() < .5) return { h: bu };
   const E = b.es.map((e, i) => i).filter(i => b.es[i].v > 0).sort((a, z) => b.es[a].v - b.es[z].v), at = l.filter(h => HAB[h].p).map(h => { const e = b.es[E[0]], X = HAB[h], n = potHab(j, h) * mults(tipoHab(j, h, e), e.t) * (X.o === 'todos' ? Math.min(E.length, 2) : 1) + (X.eje || 0) * (e.mar || 0); return [n * (1 - (X.c > 3 && !b.jefe && e.v < e.m * .3 ? .5 : 0)) * (.85 + Math.random() * .3), h]; }).sort((x, y) => y[0] - x[0]);
-  return at.length ? { h: at[0][1], to: E[0] } : { h: l[0] };
+  return at.length ? { h: at[0][1], to: E[0] } : { h: 'basico', to: E[0] };
 }
 function botAnda(g, k) { // un paso de una máquina por el mapa
-  const j = g.j[k]; if (j.vic) { cobraPresa(g, k); j.vic = null; return true; } j.pen = [];
+  const j = g.j[k]; if (j.vic) { cobraPresa(g, k); j.vic = null; return true; } j.pen = []; if (pasivasDe(j).length < huecosPas(j)) j.pac = PASIVA[j.cl].slice(0, huecosPas(j)).map(p => p[0]);
   while (j.pts > 0) { const h = j.hab.filter(x => (j.me[x] || 0) < 3 && HAB[x].p)[0]; if (!h) break; j.pts--; j.me[h] = (j.me[h] || 0) + 1; } if (ESTILO[j.cl] && j.nv >= 3 && !j.est) j.est = azar(Object.keys(ESTILO[j.cl]));
   const nuevas = j.sab.filter(h => HAB[h].cl && !j.hab.includes(h) && HAB[h].p > 0); if (nuevas.length) { const flojo = j.hab.filter(h => HAB[h].c > 0 && HAB[h].p > 0).sort((a, z) => HAB[a].p - HAB[z].p)[0]; if (flojo && HAB[nuevas[0]].p > HAB[flojo].p) j.hab[j.hab.indexOf(flojo)] = nuevas[0]; }
   const val = x => { const B = TITULO[x].b; return (B.dano || 0) * 1.5 + (B.todo || 0) * 2.5 + (B.drag || 0) * .6 + (B.vida || 0) + (B.def || 0) * .7 + (B.cria || 0) * .6 + (B.cura || 0) * .5 + (B.eje || 0) * .4 + (B.bes || 0) * .2 + (B.debil || 0) * .5; }; const mejorT = (j.tit || ['novato']).slice().sort((a, z) => val(z) - val(a))[0]; if (mejorT !== j.ti) PIDE.titulo(g, k, mejorT);
@@ -3278,6 +3300,16 @@ const mini = i => { esculpe(i); return `<svg viewBox="0 0 772 728" style="backgr
 // Lugares donde aún pudo ser el crimen, según lo que sabe quien mira
 const sospechosos = (g, j) => g.gana ? [] : g.sit.filter(c => !g.vista.includes(c) && !(j && (j.c.includes(c) || j.s[c] !== undefined))).map(c => LUGAR.indexOf(c));
 
+// La pantalla no se apaga mientras se juega: si el iPad se bloquea, se caen todos los móviles
+let candado = null, vela = null;
+function despierto() {
+  const video = () => { if (!window.NoSleep) return; if (!vela) vela = new window.NoSleep(); try { const p = vela.enable(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+  if (!navigator.wakeLock) { video(); return; }
+  if (candado && !candado.released) return;
+  navigator.wakeLock.request('screen').then(c => { candado = c; }).catch(video);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) despierto(); });
+const pagDiario = () => `<div class="t negra f"><div class="crece"><h1>Diagnóstico</h1><small>Lo último que ha pasado con la conexión. Hazle una foto si algo falla.</small></div></div><div class="t diario">${P.diario().slice().reverse().map(x => `<p><b>${new Date(x[0]).toTimeString().slice(0, 8)}</b> ${limpia(x[1])}</p>`).join('') || '<p>Nada raro.</p>'}</div>`;
 // Pinta solo lo que ha cambiado: lo demás se queda como está, sin parpadeos ni animaciones que empiezan otra vez
 function iguala(a, b) {
   if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
@@ -3369,7 +3401,17 @@ const Son = (() => {
     }
   };
 })();
-const botSon = () => `<button data-m="son" class="son" aria-label="${Son.mudo() ? 'Activar el sonido' : 'Silenciar'}">${ic(Son.mudo() ? 'mudo' : 'sonido')}</button>`;
+// Pantalla completa en el iPad. Si se abre desde el icono de la pantalla de inicio ya lo está
+const enTodo = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const puedeTodo = () => !navigator.standalone && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const icoTodo = () => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${enTodo() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`;
+const botTodo = () => puedeTodo() ? `<button data-m="todo" class="son" aria-label="${enTodo() ? 'Salir de pantalla completa' : 'Pantalla completa'}">${icoTodo()}</button>` : '';
+const pideTodo = () => {
+  const d = document, e = d.documentElement;
+  try { const p = enTodo() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(() => {}); } catch (x) {}
+};
+['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { if (P.isStreamScreen()) pintaMesa(leer()); setTimeout(() => window.dispatchEvent(new Event('resize')), 250); }));
+const botSon = () => botTodo() +  `<button data-m="son" class="son" aria-label="${Son.mudo() ? 'Activar el sonido' : 'Silenciar'}">${ic(Son.mudo() ? 'mudo' : 'sonido')}</button>`;
 
 // ---------- 6c. MÚSICA DE FONDO (solo en el iPad, compuesta y tocada al momento: no descarga nada) ----------
 const Musica = (() => {
@@ -3438,13 +3480,13 @@ const PULSA = {
   menu: () => { seguro = false; cambiaCfg({ n: ajustes().n + 1 }); P.setState('g', null); },
   qr: x => { $('qrgrande').hidden = x !== '1'; $('qrgrande').innerHTML = x === '1' ? `<div>${qr()}</div><h1>Sala ${P.getRoomCode()}</h1><p>Escanea para entrar o volver a la partida. Toca para cerrar.</p>` : ''; },
   pausa: () => { const g = leer(); if (!g || g.gana) return; if (g.pausa) { g.fin = Date.now() + g.pausa; delete g.pausa; } else g.pausa = Math.max(1000, g.fin - Date.now()); guarda(g); },
-  son: () => Son.cambia(), mus: () => Musica.cambia(), ya: () => { const g = leer(); if (!g || g.gana || g.pausa) return; g.fin = Math.min(g.fin, Date.now() + 1200); guarda(g); }, cero: () => { const v = marcador(); guardaMarcador({ t: Date.now(), p: v.p, n: 0, x: {} }); pintaFinal(leer()); },
+  todo: () => pideTodo(), son: () => Son.cambia(), mus: () => Musica.cambia(), ya: () => { const g = leer(); if (!g || g.gana || g.pausa) return; g.fin = Math.min(g.fin, Date.now() + 1200); guarda(g); }, cero: () => { const v = marcador(); guardaMarcador({ t: Date.now(), p: v.p, n: 0, x: {} }); pintaFinal(leer()); },
   sala: () => P.nuevaSala(), seguro: x => { seguro = x === '1'; },
   salta: () => { cola = []; clearTimeout(espera); espera = null; sigue(); }
 };
 $('mesa').addEventListener('click', e => {
   Son.despierta();
-  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+  despierto();
   const b = e.target.closest('[data-m]');
   if (!b || b.disabled) return;
   PULSA[b.getAttribute('data-m')](b.getAttribute('data-x'));
@@ -3459,7 +3501,7 @@ function qr() {
 }
 function pintaMenu() {
   const c = ajustes(), falta = pega(c), ks = plantel(c), eq = equipos(c, ks).e, deEq = c.modo === 'equipos';
-  $('menu').innerHTML = `<div class="portada"><svg class="corona" viewBox="0 0 24 24"><path d="M4 19h16M4 15.500L3 6l5 4 4-6 4 6 5-4-1 9.500z"/></svg><h1>Reino<br>Revuelto</h1><div id="qr">${qr()}</div><p>Escanea para jugar. Sala <b>${P.getRoomCode()}</b></p><div class="f"><small>Versión ${VERSION}</small><span class="f">${botMus()}${botSon()}</span></div></div>
+  $('menu').innerHTML = `<div class="portada"><svg class="corona" viewBox="0 0 24 24"><path d="M4 19h16M4 15.500L3 6l5 4 4-6 4 6 5-4-1 9.500z"/></svg><h1>Reino<br>Revuelto</h1><div id="qr">${qr()}</div><p>Escanea para jugar. Sala <b>${P.getRoomCode()}</b></p><div class="f"><small>Versión ${VERSION}</small><span class="f">${botMus()}${botSon()}</span></div>${puedeTodo() && !enTodo() ? m('Pantalla completa', 'todo', '', 'ptodo') : ''}</div>
   <div class="g panel"><div class="g c5">${CASA.map((h, k) => { const p = de(k), juega = ks.includes(k), llega = p && !yaEstan.includes(p.id); if (llega) { yaEstan.push(p.id); Son.toca('entra'); } return `<button class="jug f ${juega ? '' : 'libre'} ${p ? 'gente' : ''} ${llega ? 'llega' : ''}" style="border-color:${p ? h[1] : 'transparent'}" ${deEq && p ? `data-m="eq" data-x="${k}"` : 'disabled'}>${escudo(k)}<span class="crece"><b>${p ? limpia(p.getProfile().name) : juega ? 'Máquina' : 'Libre'}</b><small>${deEq && juega ? 'Equipo ' + (eq[k] + 1) : h[0]}${p && p.getState('marca') ? `, ${p.getState('marca')} pts` : ''}${P.mapaDe(k) ? ' + ' + limpia(P.mapaDe(k)) : ''}</small></span></button>`; }).join('')}</div>${deEq ? '<p class="nota">Toca a un jugador para cambiarlo de equipo.</p>' : ''}
   <h2>Modo de juego</h2><div class="g c6">${Object.keys(MODO).map(x => m(ic(MODO[x][2]) + MODO[x][0], 'modo', x, 'alto' + (c.modo === x ? ' si' : ''))).join('')}</div><p class="nota">${MODO[c.modo][1]}</p>${c.modo === 'dragon' ? `<div class="g c3 drags">${RETO.map((x, i) => m(`<span class="f"><span class="reto">${x[3]}</span><span class="crece">${x[0]}<br><small>${x[1]}</small></span></span>`, 'drag', i, (c.drag === undefined ? 1 : c.drag) === i ? 'si' : '')).join('')}</div>` : ''}
   <h2>${c.modo === 'dragon' ? 'Primer mapa. Después, Glaciar y Volcán' : 'Mapa'}</h2><div class="g c5">${MAPA.map((x, i) => m(mini(i) + x.n, 'mapa', i, 'mm' + (c.mapa === i ? ' si' : ''))).join('')}</div>${c.modo === 'dragon' ? '' : `<p class="nota">Hasta ${Math.floor(MAPA[c.mapa].L.length / 2)} jugadores. ${MAPA[c.mapa].regla}</p>`}
@@ -3551,7 +3593,7 @@ function pintaMesa(g) {
   }
   if (!cola.length && !espera && !g.gana) mapaMesa(g);
   let h = `<div class="t negra g"><div class="f"><div class="crece"><span>${g.acto ? `Cap. ${g.acto} de 3 ${'❤️'.repeat(Math.max(0, g.vidas))}` : MODO[g.modo][0]}</span><div id="reloj" class="${g.pausa ? 'quieto' : ''}">${g.gana ? 'Fin' : reloj(g)}</div><b>${g.dr ? `Turno ${g.dr.t}` : g.fase === 'juicio' ? 'Juicio' : g.fase === 'clase' ? 'Elegid clase' : g.fase === 'mapa' ? (g.despierta ? '¡A la guarida!' : 'para que despierte') : `Ronda ${g.r} de ${g.max}`}</b></div><button data-m="qr" data-x="1" class="qrmini" aria-label="Ampliar el QR">${qr()}</button></div><div class="barra"><i style="width:${g.modo === 'dragon' ? Math.max(0, (g.acto || 0) - (g.dr ? .4 : 1)) / 3 * 100 : Math.min(100, g.r / g.max * 100)}%"></i></div><div class="f"><small class="crece">¿Te has caído? Escanea el QR. Sala ${P.getRoomCode()}</small>${botMus()}${botSon()}</div></div>`;
-  h += seguro ? `<b>Se perderá la partida actual</b>${m('Seguir jugando', 'seguro', 0, 'si')}${botOtra(g, 'Reiniciar con los mismos', '')}${m('Cambiar modo o mapa', 'menu')}${m('Crear otra sala', 'sala')}` : g.gana ? m('Reiniciar o salir', 'seguro', 1) : `<div class="g c3 mandos">${m(g.pausa ? '▶️<br>Seguir' : '⏸️<br>Pausa', 'pausa', '', g.pausa ? 'si' : '')}${m('⏩<br>No esperar', 'ya', '', '', g.pausa)}${m('🚪<br>Salir', 'seguro', 1)}</div>`;
+  h += seguro ? `<b>Se perderá la partida actual</b>${m('Seguir jugando', 'seguro', 0, 'si')}${botOtra(g, 'Reiniciar con los mismos', '')}${m('Cambiar modo o mapa', 'menu')}${m('Crear otra sala', 'sala')}${pagDiario()}` : g.gana ? m('Reiniciar o salir', 'seguro', 1) : `<div class="g c3 mandos">${m(g.pausa ? '▶️<br>Seguir' : '⏸️<br>Pausa', 'pausa', '', g.pausa ? 'si' : '')}${m('⏩<br>No esperar', 'ya', '', '', g.pausa)}${m('🚪<br>Salir', 'seguro', 1)}</div>`;
   if (!g.gana && g.modo !== 'dragon') h += `<div class="t meta"><b>Cómo se gana:</b> ${MODO[g.modo][3][2]}</div>`;
   if (g.modo === 'dragon' && g.acto) h += ladoCampana(g);
   else if (g.fase === 'clase') h += `<div class="t g ${vivos(g).length > 5 ? 'muchos' : ''}">${vivos(g).map(k => { const p = de(k), o = p && p.getState('ord'), v = p && p.getState('voy'), c2 = g.j[k].cl || (v && v.r === clave(g) && CLASE[v.z] ? v.z : ''); return `<div class="f">${escudo(k)}<div class="crece"><h2>${g.j[k].n}</h2><small>${c2 ? `${CLASE[c2].i} ${CLASE[c2].n}` : 'Sin clase'}</small></div>${estado(!p ? (g.j[k].bot ? 'Máquina' : 'Ausente') : o && o.r === clave(g) ? 'Listo' : 'Eligiendo')}</div>`; }).join('')}</div>`;
@@ -3754,7 +3796,7 @@ function gasta(t) {
 }
 
 const pasos = x => `<div class="pasos">${MODO[x][3].map((p, i) => `<div class="f"><b>${i + 1}</b><span class="crece">${p}</span></div>`).join('')}</div>`;
-const pagAyuda = (g, k) => `<div class="t negra"><small>${MODO[g.modo][0]}</small><h1>Cómo se gana</h1></div>${g.j[k].rol ? '<div class="t rojo"><h2>Tú eres el traidor</h2><p>Para ti es al revés: ganas si no lo resuelven. Que no se note.</p></div>' : ''}<div class="t">${pasos(g.modo)}</div>${fin('¡A jugar!', 'ayuda')}${g.modo === 'dragon' ? '<h2>El mapa</h2><div class="t g"><p>Toca una casilla vecina y pulsa el botón. Si tiene enemigos, hay que vencerlos para conquistarla.</p><p>Por lo conquistado te mueves libre. Puedes entrar a ayudar a un compañero.</p></div><h2>El combate</h2><div class="t g"><p>Elige una de tus cuatro técnicas. Las que brillan son las más eficaces.</p><p><b>⚡ Energía:</b> cada turno ganas 2. Hay una técnica gratis.</p><p>🔥 teme a ❄️. ❄️ teme a 🔥. 🌑 teme a ✨. ✨ teme a 🌑. ⚡ teme a 🌿. 🌿 teme a 🔥 y ❄️.</p></div><h2>Crecer</h2><div class="t g"><p>Cada nivel te hace más fuerte y te da un punto para mejorar técnicas.</p><p>En el campamento 🏕️ y las aldeas 🏪 te curas y compras. El entrenador 🎓 enseña técnicas.</p></div><h2>El dragón</h2><div class="t g"><p>El combate empieza cuando llegáis todos a la guarida, o cuando se acaba el tiempo.</p><p>Si perdéis, gastáis un corazón y podéis prepararos otra vez.</p></div>' : `<h2>En cada ronda</h2><div class="t g"><p><b>Recluta:</b> cada tropa cuesta 2 monedas.</p><p><b>Elige hasta 3 órdenes:</b> atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>Pulsa Enviar órdenes</b> y mira el iPad. Nadie las ve hasta que acaba la ronda.</p></div><h2>Tus monedas</h2><div class="t g"><p>Cada ronda cobras por territorio, y lo mismo por cada conquista de la ronda anterior.</p><p><b>Comienzo:</b> 1 moneda. <b>Mitad:</b> 2. <b>Final:</b> 3.</p></div><h2>Combate</h2><div class="t"><p>Tropas más un dado. En empate gana quien defiende.</p></div>${g.crimen ? '<h2>Pistas</h2><div class="t"><p>Si alguien tiene una carta, esa carta es inocente. Solo puedes preguntar por territorios tuyos: los sospechosos llevan un «?» en el mapa.</p><p>Hacia la ronda 3 o 4, el iPad empieza a descubrir pistas para todos en cada ronda.</p></div>' : ''}<h2>Gastar monedas</h2><div class="t g"><p><b>Construir:</b> toca un territorio tuyo. Mercado, castillo o torre. Si te lo conquistan, el edificio cambia de dueño.</p><p><b>Subasta:</b> cada 3 rondas. Pujáis a escondidas y solo paga quien gana.</p><p><b>Se busca:</b> pon precio a un rival. Lo cobra quien le quite un territorio.</p></div><h2>Bromas</h2><div class="t"><p>Por 1 o 2 monedas le lías la pantalla a otro. Hasta ${MAXBROMAS} por ronda, y nadie sabe quién ha sido.</p></div><h2>${MAPA[g.mapa].n}</h2><div class="t"><p>${MAPA[g.mapa].regla}</p></div>`}`;
+const pagAyuda = (g, k) => `<div class="t negra"><small>${MODO[g.modo][0]}</small><h1>Cómo se gana</h1></div>${g.j[k].rol ? '<div class="t rojo"><h2>Tú eres el traidor</h2><p>Para ti es al revés: ganas si no lo resuelven. Que no se note.</p></div>' : ''}<div class="t">${pasos(g.modo)}</div>${fin('¡A jugar!', 'ayuda')}${g.modo === 'dragon' ? '<h2>El mapa</h2><div class="t g"><p>Toca una casilla vecina y pulsa el botón. Si tiene enemigos, hay que vencerlos para conquistarla.</p><p>Por lo conquistado te mueves libre. Puedes entrar a ayudar a un compañero.</p></div><h2>El combate</h2><div class="t g"><p>Elige una de tus cuatro técnicas. Las que brillan son las más eficaces.</p><p><b>⚡ Energía:</b> cada turno ganas 2. Hay una técnica gratis.</p><p>🔥 teme a ❄️. ❄️ teme a 🔥. 🌑 teme a ✨. ✨ teme a 🌑. ⚡ teme a 🌿. 🌿 teme a 🔥 y ❄️.</p></div><h2>Crecer</h2><div class="t g"><p>Cada nivel te hace más fuerte y te da un punto para mejorar técnicas.</p><p>En el campamento 🏕️ y las aldeas 🏪 te curas y compras. El entrenador 🎓 enseña técnicas.</p></div><h2>El dragón</h2><div class="t g"><p>El combate empieza cuando llegáis todos a la guarida, o cuando se acaba el tiempo.</p><p>Si perdéis, gastáis un corazón y podéis prepararos otra vez.</p></div>' + pagDiario() : `<h2>En cada ronda</h2><div class="t g"><p><b>Recluta:</b> cada tropa cuesta 2 monedas.</p><p><b>Elige hasta 3 órdenes:</b> atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>Pulsa Enviar órdenes</b> y mira el iPad. Nadie las ve hasta que acaba la ronda.</p></div><h2>Tus monedas</h2><div class="t g"><p>Cada ronda cobras por territorio, y lo mismo por cada conquista de la ronda anterior.</p><p><b>Comienzo:</b> 1 moneda. <b>Mitad:</b> 2. <b>Final:</b> 3.</p></div><h2>Combate</h2><div class="t"><p>Tropas más un dado. En empate gana quien defiende.</p></div>${g.crimen ? '<h2>Pistas</h2><div class="t"><p>Si alguien tiene una carta, esa carta es inocente. Solo puedes preguntar por territorios tuyos: los sospechosos llevan un «?» en el mapa.</p><p>Hacia la ronda 3 o 4, el iPad empieza a descubrir pistas para todos en cada ronda.</p></div>' : ''}<h2>Gastar monedas</h2><div class="t g"><p><b>Construir:</b> toca un territorio tuyo. Mercado, castillo o torre. Si te lo conquistan, el edificio cambia de dueño.</p><p><b>Subasta:</b> cada 3 rondas. Pujáis a escondidas y solo paga quien gana.</p><p><b>Se busca:</b> pon precio a un rival. Lo cobra quien le quite un territorio.</p></div><h2>Bromas</h2><div class="t"><p>Por 1 o 2 monedas le lías la pantalla a otro. Hasta ${MAXBROMAS} por ronda, y nadie sabe quién ha sido.</p></div><h2>${MAPA[g.mapa].n}</h2><div class="t"><p>${MAPA[g.mapa].regla}</p></div>`}`;
 
 // ---------- 8b. DOS MÓVILES PARA UNA CASA (estilo consola de dos pantallas) ----------
 const soyMapa = () => { const d = P.doble(); return !Number.isInteger(yo()) && P.myPlayer().getState('mapa') && d && d.k !== undefined ? d : null; };
@@ -4016,11 +4058,11 @@ $('movil').addEventListener('click', e => {
   const a = b.getAttribute('data-a'), g = leer();
   ui.msg = '';
   if (g && !g.gana && plan && CAMBIAN.includes(a) && enviado(g)) mio('ord', null);
-  if (ui.pide && ui.pide.a === a && ui.pide.x === b.getAttribute('data-x') && Date.now() - ui.pide.t < 4000 && g && g.modo === 'dragon') return; // ya va de camino
-  ui.toco = { a, x: b.getAttribute('data-x') };
+  if (ui.pide && ui.pide.a === a && ui.pide.x === b.getAttribute('data-x') && ui.pide.y === b.getAttribute('data-y') && (g.j[yo()].ua || 0) < ui.pide.id && Date.now() - ui.pide.t < 1500 && g && g.modo === 'dragon') return; // ya va de camino
+  ui.toco = { a, x: b.getAttribute('data-x'), y: b.getAttribute('data-y') };
   TOCA[a](g, yo(), b.getAttribute('data-x'), b.getAttribute('data-y'));
   pintaMovil(leer());
-  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+  despierto();
 });
 
 // ---------- 9. COMBATE FINAL: PANTALLA DEL IPAD ----------
@@ -4197,7 +4239,7 @@ const estados = es => Object.keys(es || {}).map(x => `<i class="est_c ${ESTADO[x
 const energia2 = n => `<span class="ener">${Array.from({ length: MAXENER }, (_, i) => `<i class="${i < n ? 'si' : ''}"></i>`).join('')}</span>`;
 const bandaR = r => `<span class="rar" style="background:${RAREZA[r][1]}">${RAREZA[r][0]}</span>`, rango = r => `<b class="rango" style="background:${RANGO[r][2]}">${RANGO[r][0]}</b>`;
 const pide = (a, x, y) => { const g = leer(), k = yo(), o = P.myPlayer().getState('acc'), l = o && o.p === g.p ? o.l : [], u = l.length ? l[l.length - 1].id : 0; const id = Math.max(Date.now(), u + 1, (g.j[k].ua || 0) + 1); mio('acc', { p: g.p, l: l.slice(-7).concat({ id, a, x, y: y === undefined ? null : y }) }); ui.pide = Object.assign({ id, t: Date.now(), que: a }, ui.toco); };
-const enCamino = j => ui.pide && (j.ua || 0) < ui.pide.id && Date.now() - ui.pide.t < 4000 ? ui.pide : null; // pedido que el iPad aún no ha contestado
+const enCamino = j => ui.pide && (j.ua || 0) < ui.pide.id && Date.now() - ui.pide.t < 3000 ? ui.pide : null; // pedido que el iPad aún no ha contestado
 
 // ---- Combate: se guarda aquí lo que se está viendo y se cuenta golpe a golpe
 let bt = null;
@@ -4252,7 +4294,7 @@ function pagBatalla(g, k) {
   if (env) return h + `<div class="t hecho"><b>${env.don ? DON[j.cl][0] : env.f ? FRASCO[env.f][0] : HAB[env.h].n}</b><p>${bt.ks.length > 1 ? 'Actúa antes quien más velocidad tiene.' : ''}</p></div>` + (solo ? '' : entretieneC());
   if (ui.ali) return h + `<h2>${HAB[ui.ali].n}: ¿a quién?</h2><div class="g c2">${bt.ks.filter(q => g.j[q].vi > 0).map(q => `<button data-a="aAli" data-x="${q}" class="f aliado">${cara(g.j[q].cl, 'mini_c')}<span class="crece">${q === k ? 'A mí' : g.j[q].n}</span><b>${g.j[q].vi}</b></button>`).join('')}</div>${bot('Volver', 'aAli', '')}`;
   if (ui.saco) return h + `<div class="g c3 saco">${Object.keys(FRASCO).map(f => `<button data-a="usaF" data-x="${f}" ${j.fra[f] ? '' : 'disabled'}><i>${FRASCO[f][1]}</i><b>${FRASCO[f][0]} ×${j.fra[f]}</b><small>${FRASCO[f][3]}</small></button>`).join('')}</div>${bot('Volver', 'saco', '')}`;
-  return h + `<div class="g c2 habs">${j.hab.map(x => botHab(j, x, bt.es[ui.obj])).join('')}</div><div class="g c2 fila9">${recursoClase(j, bt)}${botDon(j)}</div>`;
+  return h + `<div class="g c2 habs">${j.hab.concat(sinGratis(j) ? 'basico' : []).map(x => botHab(j, x, bt.es[ui.obj])).join('')}</div><div class="g c2 fila9">${recursoClase(j, bt)}${botDon(j)}</div>`;
 }
 const botDon = j => { const D = DON[j.cl], c = Math.min(100, j.car || 0), ok = c >= 100; return `<button data-a="donC" class="don ${ok ? 'lleno' : ''}" ${ok ? '' : 'disabled'} style="--p:${c}%"><span class="f"><i>${D[1]}</i><span class="crece"><b>${D[0]}</b><small>${ok ? '¡Listo para usar!' : `Carga: ${c} %`}</small></span></span></button>`; };
 function botHab(j, h, e, quieta) {
@@ -4280,7 +4322,7 @@ function pagVictoria(g, k) {
   if (v.f) h += `<div class="t f"><i class="ico">${FRASCO[v.f][1]}</i><b class="crece">${FRASCO[v.f][0]}</b></div>`;
   return h + `</div>${p && !p.res ? `<div class="pie9"><button class="fin si" data-a="presa" data-x="">${CLASE[j.cl].i} ${{ necro: 'Extraer', gladia: 'Reclamar', hechi: 'Absorber', paladin: 'Reclutar', cazador: 'Domar', asesino: 'Robar' }[j.cl]} ${p.p} %</button>${bot('Seguir', 'cierraV')}</div>` : fin('Seguir', 'cierraV')}`;
 }
-function pagAprende(g, k) { const j = g.j[k], h = j.pen[0]; return `<div class="t negra"><small>Solo puedes llevar cuatro</small><h1>¿Aprender ${HAB[h].n}?</h1><p>${chipT(HAB[h].t)} ${HAB[h].d}</p></div><h2>Toca la que quieras cambiar</h2><div class="g c2 habs">${j.hab.map(x => `<button data-a="cambiaH" data-x="${h}" data-y="${x}" class="hb" style="--t:${TIPO[HAB[x].t][1]}"><span class="f"><i>${TIPO[HAB[x].t][2]}</i><b class="crece">${HAB[x].n}</b></span><small>${HAB[x].d}</small><span class="cos">${HAB[x].c ? '⚡' + HAB[x].c : 'gratis'}</span></button>`).join('')}</div>${bot('Ahora no: guardarla', 'dejaH', h)}<small>Las que no llevas se guardan. Puedes cambiarlas en Técnicas cuando no estés luchando.</small>`; }
+function pagAprende(g, k) { const j = g.j[k], h = j.pen[0]; return `<div class="t negra"><small>Solo puedes llevar cuatro</small><h1>¿Aprender ${HAB[h].n}?</h1><p>${chipT(HAB[h].t)} ${HAB[h].d}</p></div><h2>Toca la que quieras cambiar</h2><div class="g c2 habs">${j.hab.map(x => `<button data-a="cambiaH" data-x="${h}" data-y="${x}" class="hb" style="--t:${TIPO[HAB[x].t][1]}"><span class="f"><i>${TIPO[HAB[x].t][2]}</i><b class="crece">${HAB[x].n}</b></span><small>${HAB[x].d}</small><span class="cos">${HAB[x].c ? '⚡' + HAB[x].c : 'gratis'}</span></button>`).join('')}</div>${bot('Ahora no: guardarla', 'dejaH', h)}${!HAB[h].c || j.hab.filter(x => !HAB[x].c && HAB[x].p).length > 1 ? '' : '<small>Si quitas tu técnica gratis, podrás usar un Golpe básico, algo más flojo.</small>'}<small>Las que no llevas se guardan. Puedes cambiarlas en Técnicas cuando no estés luchando.</small>`; }
 
 // ---- Mapa de casillas
 function pintaCasillas(svg, g, k) {
@@ -4326,11 +4368,16 @@ function pagHeroe(g, k) {
   <h2>Tu misión secreta</h2><div class="t f"><i class="ico">📜</i><div class="crece"><b>${MISION2[m.x][0].replace('%n', m.n)}</b><div class="bv"><i style="width:${m.v / m.n * 100}%;background:#ffb01f"></i></div><small>${m.v} de ${m.n}. Premio: ${20 + 15 * g.acto} de oro y experiencia</small></div></div>
   <h2>En esta campaña</h2><div class="g c3 cifras"><div class="t"><b>${j.st.gan}</b><small>combates</small></div><div class="t"><b>${j.st.dan}</b><small>daño</small></div><div class="t"><b>${j.st.conq}</b><small>casillas</small></div></div>${j.nv < 10 ? `<small>Al nivel 10 evolucionas a ${C.ev}: +8 % en todo.</small>` : ''}`;
 }
+function bloquePas(j) {
+  const n = huecosPas(j), l = pasivasDe(j), sig = NIV_PAS.find(x => j.nv < x);
+  return `<h2>Pasivas: ${l.length} de ${n} ${n === 1 ? 'hueco' : 'huecos'}</h2><small>${!n ? 'El primer hueco se abre al nivel 3.' : l.length < n ? '<b>¡Tienes un hueco libre! Elige una.</b>' : n < 3 ? 'Siempre están activas. Si pones otra, sustituye a la más antigua.' : 'Llevas las tres.'}${sig ? ` Otro hueco al nivel ${sig}.` : ''}</small>${PASIVA[j.cl].map(p => { const si = l.includes(p[0]); return `<div class="t f pasi ${si ? 'puesta' : n ? '' : 'no'}"><i>${si ? '🔆' : n ? '⭕' : '🔒'}</i><div class="crece"><b>${p[1]}</b><small>${p[2]}</small></div>${si ? '<b>Activa</b>' : n ? bot(l.length < n ? 'Activar' : 'Cambiar', 'pasivaC', p[0], 1) : ''}</div>`; }).join('')}`;
+}
+const pagPasiva = (g, k) => { const j = g.j[k]; return `<div class="t negra"><small>Nivel ${j.nv}</small><h1>¡Hueco de pasiva nuevo!</h1><p>Elige la que quieras activar. Podrás cambiarla en Técnicas cuando no estés luchando.</p></div>${PASIVA[j.cl].filter(p => !pasivasDe(j).includes(p[0])).map(p => `<div class="t f pasi"><i>🔆</i><div class="crece"><b>${p[1]}</b><small>${p[2]}</small></div>${bot('Activar', 'pasivaC', p[0], 1)}</div>`).join('')}`; };
 function pagTecnicas(g, k) {
   const j = g.j[k], fila = (h, lleva2) => { const X = HAB[h], n = j.me[h] || 0; return `<div class="t tec" style="--t:${TIPO[X.t][1]}"><div class="f"><i>${TIPO[X.t][2]}</i><div class="crece"><b>${X.n}</b><small>${X.d}</small><small class="dat">${X.c ? `⚡${X.c}` : 'Gratis'} · ${X.p ? 'Poder ' + Math.round(potHab(j, h)) : 'Apoyo'} · ${{ uno: 'Un enemigo', todos: 'Todos los enemigos', yo: 'Tú', aliado: 'Un aliado', equipo: 'Todo el grupo' }[X.o]}</small></div>${mejorable(h) ? `<span class="estre">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>` : ''}</div>${(j.pts && n < 3 && mejorable(h)) || !lleva2 ? `<div class="g c2">${lleva2 ? '' : bot('Llevarla', 'llevaH', h, 1)}${j.pts && n < 3 && mejorable(h) ? bot('Mejorar +12 %', 'mejoraH', h) : ''}</div>` : ''}</div>`; };
   if (ui.lleva && j.sab.includes(ui.lleva) && !j.hab.includes(ui.lleva)) return `<div class="t negra"><h1>${HAB[ui.lleva].n}</h1><p>¿En lugar de cuál?</p></div><div class="g c2 habs">${j.hab.map(x => `<button data-a="cambiaH" data-x="${ui.lleva}" data-y="${x}" class="hb" style="--t:${TIPO[HAB[x].t][1]}"><span class="f"><i>${TIPO[HAB[x].t][2]}</i><b class="crece">${HAB[x].n}</b></span><small>${HAB[x].d}</small></button>`).join('')}</div>${bot('Volver', 'llevaH', '')}`;
   const otras = j.sab.filter(h => !j.hab.includes(h)), faltan = deClase(j.cl).filter(h => !j.sab.includes(h));
-  return `${enMaestro(g, k) ? `<div class="t negra f"><i class="ico">🎓</i><div class="crece"><h2>El entrenador</h2><small>Enseña una técnica a quien pague. Tienes ${j.m} de oro.</small></div></div>${(j.mtx || []).map(h => `<div class="t tec" style="--t:${TIPO[HAB[h].t][1]}"><div class="f"><i>${TIPO[HAB[h].t][2]}</i><div class="crece"><b>${HAB[h].n}</b><small>${HAB[h].d}</small></div>${j.sab.includes(h) ? '<b>Sabida</b>' : bot(`🪙 ${HAB[h].oro}`, 'manualC', h, 1, j.m < HAB[h].oro)}</div></div>`).join('')}` : ''}<div class="t negra poder9"><small>Poder de ${CLASE[j.cl].n.toLowerCase()}</small><h2>${DON[j.cl][1]} ${DON[j.cl][0]}</h2><p>${DON[j.cl][2]}</p><div class="bv"><i style="width:${Math.min(100, j.car || 0)}%;background:#ffd34d"></i></div><small>Se carga ganando combates y en cada turno contra un dragón.</small></div><div class="f"><h1 class="crece">Tus cuatro técnicas</h1>${j.pts ? `<b class="ptos">${uno(j.pts, 'punto')}</b>` : ''}</div>${j.hab.map(h => fila(h, 1)).join('')}<h2>Pasivas</h2>${PASIVA[j.cl].map((p, i) => `<div class="t f pasi ${j.nv >= NIV_PAS[i] ? '' : 'no'}"><i>${j.nv >= NIV_PAS[i] ? '🔆' : '🔒'}</i><div class="crece"><b>${p[1]}</b><small>${p[2]}</small></div>${j.nv >= NIV_PAS[i] ? '' : `<small>nivel ${NIV_PAS[i]}</small>`}</div>`).join('')}${otras.length ? `<h2>Guardadas</h2>${otras.map(h => fila(h)).join('')}` : ''}${faltan.length ? `<h2>Por aprender</h2><div class="t">${faltan.map(h => `<p class="f"><span class="crece">${TIPO[HAB[h].t][2]} ${HAB[h].n}</span><small>nivel ${NIV_HAB[deClase(j.cl).indexOf(h)]}</small></p>`).join('')}</div>` : ''}`;
+  return `${enMaestro(g, k) ? `<div class="t negra f"><i class="ico">🎓</i><div class="crece"><h2>El entrenador</h2><small>Enseña una técnica a quien pague. Tienes ${j.m} de oro.</small></div></div>${(j.mtx || []).map(h => `<div class="t tec" style="--t:${TIPO[HAB[h].t][1]}"><div class="f"><i>${TIPO[HAB[h].t][2]}</i><div class="crece"><b>${HAB[h].n}</b><small>${HAB[h].d}</small></div>${j.sab.includes(h) ? '<b>Sabida</b>' : bot(`🪙 ${HAB[h].oro}`, 'manualC', h, 1, j.m < HAB[h].oro)}</div></div>`).join('')}` : ''}<div class="t negra poder9"><small>Poder de ${CLASE[j.cl].n.toLowerCase()}</small><h2>${DON[j.cl][1]} ${DON[j.cl][0]}</h2><p>${DON[j.cl][2]}</p><div class="bv"><i style="width:${Math.min(100, j.car || 0)}%;background:#ffd34d"></i></div><small>Se carga ganando combates y en cada turno contra un dragón.</small></div><div class="f"><h1 class="crece">Tus cuatro técnicas</h1>${j.pts ? `<b class="ptos">${uno(j.pts, 'punto')}</b>` : ''}</div>${j.hab.map(h => fila(h, 1)).join('')}${bloquePas(j)}${otras.length ? `<h2>Guardadas</h2>${otras.map(h => fila(h)).join('')}` : ''}${faltan.length ? `<h2>Por aprender</h2><div class="t">${faltan.map(h => `<p class="f"><span class="crece">${TIPO[HAB[h].t][2]} ${HAB[h].n}</span><small>nivel ${NIV_HAB[deClase(j.cl).indexOf(h)]}</small></p>`).join('')}</div>` : ''}`;
 }
 function pagColeccion(g, k) {
   const j = g.j[k], C = COLEC[j.cl];
@@ -4374,19 +4421,19 @@ function pintaCampana(g, k) { // todo el móvil durante la campaña
   const j = g.j[k], pag = $('pag'), era = ui.eraMio; if (j.vic && j.vic.id === ui.vicV) j.vic = null; const cm9 = $('movil').className.replace(/ ?(cl-\w+|solomapa|sinnav)/g, '') + ' cl-' + j.cl; if ($('movil').className !== cm9) $('movil').className = cm9; $('cab').style.display = pag.style.display = ''; sigueBat(g, k);
   if (bt && bt.anda && document.querySelector('#movil .bat.anda')) return; // se está contando el turno
   if (!TABC.includes(ui.tab)) ui.tab = 'Aventura'; if (ui.capV !== g.acto) { ui.capV = g.acto; ui.sel = null; ui.centra = true; }
-  const b = enBat(g, k), lucha2 = !!(bt && ((b && !b.fin) || bt.anda)), vic = j.vic && !lucha2 && (!bt || bt.listo || !bt.id), apr = !lucha2 && !vic && j.pen.length > 0 && !ui.noPen, mapa2 = !lucha2 && !vic && !apr && ui.tab === 'Aventura' && g.fase === 'mapa' && !ayuda;
+  const b = enBat(g, k), lucha2 = !!(bt && ((b && !b.fin) || bt.anda)), vic = j.vic && !lucha2 && (!bt || bt.listo || !bt.id), apr = !lucha2 && !vic && (j.pen.length > 0 || pasivasDe(j).length < huecosPas(j)), mapa2 = !lucha2 && !vic && !apr && ui.tab === 'Aventura' && g.fase === 'mapa' && !ayuda;
   ui.eraMio = !!(b && !b.fin && !bt.anda && j.vi > 0 && !b.ac[k] && !enCamino(j)); if (ui.eraMio && !era && bt && bt.ks.length > 1) vibra(40);
   if (b && ui.eraBat !== b.id) { ui.eraBat = b.id; ui.tab = 'Aventura'; ui.saco = false; ui.ali = null; $('pag').scrollTop = 0; }
   $('nav').style.display = ''; $('marco').style.display = mapa2 ? '' : 'none';
   const pant = ['C', ui.tab, lucha2, !!vic, apr, ayuda, g.acto, ui.lleva, !!ui.vtit].join(); const cp9 = 'g' + (mapa2 ? '' : ' llena') + (ui.pant !== pant ? ' anim' : ''); if (ui.pant !== pant || !pag.className.startsWith(cp9)) pag.className = cp9; if (ui.pant !== pant) pag.scrollTop = 0; ui.pant = pant;
   $('cab').innerHTML = `${cara(j.cl, 'cabe')}<div class="crece"><b>${j.n}</b><small class="tcab">${nomTit(j)}</small><div class="bv"><i style="width:${anchoV(j.vi, vidaMax(j))}%;background:${colorV(anchoV(j.vi, vidaMax(j)))}"></i></div></div><span class="d">Nv ${j.nv}</span><span class="d">🪙${j.m}</span><span id="hora">${reloj(g)}</span><button data-a="ayuda" aria-label="Cómo se juega">?</button>`;
-  $('nav').style.gridTemplateColumns = 'repeat(5, 1fr)'; const pun = { 'Técnicas': j.pts > 0 || j.pen.length, 'Mochila': enTienda(g, k) || j.inv.some(it => poder(conItem(j, it)) > poder(j) * 1.03), 'Héroe': ESTILO[j.cl] && j.nv >= 3 && !j.est };
+  $('nav').style.gridTemplateColumns = 'repeat(5, 1fr)'; const pun = { 'Técnicas': j.pts > 0 || j.pen.length || pasivasDe(j).length < huecosPas(j), 'Mochila': enTienda(g, k) || j.inv.some(it => poder(conItem(j, it)) > poder(j) * 1.03), 'Héroe': ESTILO[j.cl] && j.nv >= 3 && !j.est };
   $('nav').innerHTML = TABC.map(t => `<button data-a="tabC" data-x="${t}" class="${ui.tab === t && !ayuda ? 'si' : ''}"><span class="ni">${{ Aventura: lucha2 ? '⚔️' : '🗺️', 'Héroe': CLASE[j.cl].i, 'Técnicas': '📖', 'Colección': COLEC[j.cl][1], Mochila: '🎒' }[t]}</span>${t === 'Colección' ? COLEC[j.cl][0] : t}${pun[t] ? '<i></i>' : ''}</button>`).join('');
   if (ayuda) { pag.innerHTML = pagAyuda(g, k) ; return; }
   if (mapa2) { pintaCasillas(document.querySelector('#mapa svg'), g, k); if (ui.centra) { ui.centra = false; setTimeout(() => { acerca(1); $('mapa').scrollLeft = CENTRO[j.pos][0] - $('mapa').clientWidth / 2; $('mapa').scrollTop = CENTRO[j.pos][1] - $('mapa').clientHeight / 2; }, 30); } }
   pag.innerHTML = ui.tab !== 'Aventura' && !(bt && bt.anda) ? (lucha2 ? '<div class="t rojo"><b>Estás en combate</b><small>Aquí puedes mirar, pero no cambiar nada.</small></div>' : '') + { 'Héroe': pagHeroe, 'Técnicas': pagTecnicas, 'Colección': pagColeccion, Mochila: pagMochila }[ui.tab](g, k)
-    : lucha2 ? pagBatalla(g, k) : vic ? pagVictoria(g, k) : apr ? pagAprende(g, k) : g.fase === 'dragon' ? (g.dr.pierde ? `<div class="t rojo centro_c"><h1>${DRAGON[g.dr.tipo].n} os ha vencido</h1><p>Os queda ${uno(g.vidas, 'corazón')}. Volvéis al campamento: preparaos mejor y atacad otra vez.</p></div>` : '<div class="t hecho"><h1>¡A por el siguiente capítulo!</h1><p>Mira el iPad.</p></div>') : pagMapaC(g, k);
-  const pe = enCamino(j); if (pe) { const q = [...document.querySelectorAll('#movil [data-a]')].find(e => e.dataset.a === pe.a && e.dataset.x === pe.x); if (q) q.classList.add('mand'); clearTimeout(ui.tpe); ui.tpe = setTimeout(() => { ui.pide = null; pintaMovil(leer()); }, 4100); }
+    : lucha2 ? pagBatalla(g, k) : vic ? pagVictoria(g, k) : apr ? (j.pen.length ? pagAprende(g, k) : pagPasiva(g, k)) : g.fase === 'dragon' ? (g.dr.pierde ? `<div class="t rojo centro_c"><h1>${DRAGON[g.dr.tipo].n} os ha vencido</h1><p>Os queda ${uno(g.vidas, 'corazón')}. Volvéis al campamento: preparaos mejor y atacad otra vez.</p></div>` : '<div class="t hecho"><h1>¡A por el siguiente capítulo!</h1><p>Mira el iPad.</p></div>') : pagMapaC(g, k);
+  const pe = enCamino(j); if (pe) { const q = [...document.querySelectorAll('#movil [data-a]')].find(e => e.dataset.a === pe.a && e.dataset.x === pe.x && (e.dataset.y || null) === (pe.y || null)); if (q) q.classList.add('mand'); clearTimeout(ui.tpe); ui.tpe = setTimeout(() => { ui.pide = null; pintaMovil(leer()); }, 3100); }
   if (bt && bt.nuevo && lucha2) setTimeout(() => { if (bt) bt.nuevo = 0; }, 900);
 }
 Object.assign(TOCA, {
@@ -4396,7 +4443,7 @@ Object.assign(TOCA, {
   obj: (g, k, x) => { if (bt && bt.s.e[+x] > 0) ui.obj = +x; },
   hab: (g, k, x) => { const b = enBat(g, k); if (!b || b.ac[k]) return; if (HAB[x].o === 'aliado' && bt.ks.filter(q => g.j[q].vi > 0).length > 1) { ui.ali = x; return; } pide('hab', x, HAB[x].o === 'aliado' ? k : ui.obj); },
   aAli: (g, k, x) => { const h = ui.ali; ui.ali = null; if (x !== '') pide('hab', h, +x); }, saco: (g, k, x) => { ui.saco = !!x; }, usaF: (g, k, x) => { ui.saco = false; pide('fra', x); }, huye: () => pide('huye'), pasa: (g, k) => { const j = g.j[k], h = j.hab.find(x => HAB[x].c === 0); pide('hab', h, ui.obj); },
-  donC: () => pide('don'), tituloC: (g, k, x) => pide('titulo', x), presa: () => pide('presa'), cierraV: (g, k) => { ui.vicV = g.j[k].vic && g.j[k].vic.id; bt = null; pide('sigue'); }, cambiaH: (g, k, x, y) => { ui.lleva = null; pide('cambia', x, y); }, dejaH: (g, k, x) => pide('deja', x), llevaH: (g, k, x) => { ui.lleva = x || null; $('pag').scrollTop = 0; }, mejoraH: (g, k, x) => pide('mejora', x), manualC: (g, k, x) => pide('manual', x),
+  pasivaC: (g, k, x) => pide('pasiva', x), donC: () => pide('don'), tituloC: (g, k, x) => pide('titulo', x), presa: () => pide('presa'), cierraV: (g, k) => { ui.vicV = g.j[k].vic && g.j[k].vic.id; bt = null; pide('sigue'); }, cambiaH: (g, k, x, y) => { ui.lleva = null; pide('cambia', x, y); }, dejaH: (g, k, x) => pide('deja', x), llevaH: (g, k, x) => { ui.lleva = x || null; $('pag').scrollTop = 0; }, mejoraH: (g, k, x) => pide('mejora', x), manualC: (g, k, x) => pide('manual', x),
   estiloC: (g, k, x) => pide('estilo', x), activaC: (g, k, x) => pide('activa', x), equipa: (g, k, x) => pide('equipa', x), vendeC: (g, k, x) => pide('vende', x), compraC: (g, k, x) => pide('compra', x), frascoC: (g, k, x) => pide('frasco', x), otrasC: () => pide('otras'), hueco: (g, k, x) => { ui.hueco = ui.hueco === +x ? null : +x; }
 });
 

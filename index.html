@@ -573,6 +573,7 @@
 #juego .mm svg { height: 50px; } #juego .mm { font-size: 14px; padding: 5px; } #juego .parbot > .ic { width: 34px; height: 34px; margin: 0 12px 0 0; flex: none; } #juego .drags button { min-height: 44px; } .reto { font-size: 26px; } #juego .alto { min-height: 78px; } #juego .jefe { background: #17384f; }
 #juego .f .crece { margin-right: 10px; min-width: 0; }
 #juego .ptodo { width: 100%; margin-top: 8px; min-height: 48px; }
+#juego #movil { padding-top: env(safe-area-inset-top); } #juego #mesa { padding-top: max(12px, env(safe-area-inset-top)); } #juego .todom { width: 100%; min-height: 52px; justify-content: center; } #juego .todom .ic { width: 22px; height: 22px; margin: 0 10px 0 0; }
 #juego .cara { display: inline-flex; width: 48px; height: 48px; flex: none; align-items: center; justify-content: center; }
 #juego .cara img, #juego .cara svg { width: 100%; height: 100%; object-fit: contain; display: block; }
 #juego .cara.mini_c { width: 40px; height: 40px; }
@@ -972,7 +973,11 @@ const Red = (() => {
   const letras = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
   const PRE = 'el-rey-ha-muerto-', oyentes = [], gente = {}, con = {}, vistoEn = {};
   let sala = (location.hash.match(/sala=([A-Z0-9]+)/) || [])[1] || '', G = {}, peer, tubo, ultimo = 0, antes = '', enviadoEn = 0;
-  const mesa = !sala && Math.min(screen.width, screen.height) > 520;
+  // Abierto desde el icono: el icono guarda la sala del día en que se creó, así que manda la última usada
+  const icono9 = !!navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches), chico9 = Math.min(screen.width, screen.height) <= 520;
+  let pide9 = false; try { pide9 = sessionStorage.getItem('rey-pide') === '1'; } catch (e) {}
+  const mesa = !sala && !pide9 && !chico9;
+  if (pide9) sala = ''; else if (icono9 && !mesa) sala = lee('sala') || sala;
   const miId = lee('id') || letras(12);
   if (!mesa) pon('id', miId);
 
@@ -1123,7 +1128,7 @@ const Red = (() => {
     pon('nombre', nombre);
     let ocupado = 0, fuera = false, desfase = null, bruto = null, intentos = 0;
     const ses = letras(8);
-    pon('sala', sala);
+    pon('sala', sala); try { sessionStorage.removeItem('rey-pide'); } catch (e) {} if (location.hash !== '#sala=' + sala) history.replaceState(null, '', '#sala=' + sala);
     const llama = () => {
       ocupado = Date.now();
       if (peer) peer.destroy();
@@ -1181,6 +1186,7 @@ const Red = (() => {
     enlace: () => location.href.split('#')[0] + '#sala=' + sala,
     nuevaSala: () => { localStorage.removeItem('rey-partida2'); location.reload(); },
     nombre: () => lee('nombre') || '',
+    otraSala: () => { try { sessionStorage.setItem('rey-pide', '1'); } catch (e) {} location.reload(); },
     conocido: () => !!sala && lee('sala') === sala && !!lee('nombre'),
     insertCoin: () => new Promise(ok => {
       if (mesa) { abreMesa(); ok(); return; }
@@ -1192,7 +1198,7 @@ const Red = (() => {
 })();
 
 // ---------- 1. AJUSTES ----------
-const VERSION = '5.4';
+const VERSION = '5.5';
 const TROPAS = 3, MONEDAS = 5;
 const TIEMPO = 180; // segundos por ronda. La ronda acaba antes si todos han enviado
 const RITMO = [['Rápida', TIEMPO, 7], ['Normal', TIEMPO, 10]]; // nombre, segundos por ronda, rondas
@@ -3410,7 +3416,13 @@ const pideTodo = () => {
   const d = document, e = d.documentElement;
   try { const p = enTodo() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(() => {}); } catch (x) {}
 };
-['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { if (P.isStreamScreen()) pintaMesa(leer()); setTimeout(() => window.dispatchEvent(new Event('resize')), 250); }));
+['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { if (P.isStreamScreen()) pintaMesa(leer()); else if (!$('nombre')) pintaMovil(leer()); setTimeout(() => window.dispatchEvent(new Event('resize')), 250); }));
+// En el móvil: Android tiene botón; el iPhone solo deja quitar las barras abriéndolo desde un icono
+let sinTodo = false;
+const deIcono = () => !!navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const todoMovil = () => deIcono() ? '' : puedeTodo() && !sinTodo
+  ? `<button data-a="todoM" class="todom f">${icoTodo()}<b>${enTodo() ? 'Salir de pantalla completa' : 'Pantalla completa'}</b></button>`
+  : `<div class="t g todoi"><b>Pantalla completa en el iPhone</b><small>1. Toca <b>Compartir</b> en Safari (puede estar dentro de <b>···</b>).<br>2. Elige <b>Añadir a pantalla de inicio</b>.<br>3. Cierra esta pestaña y abre el icono.<br>4. Entra con <b>el mismo nombre</b>, ${limpia(P.myPlayer().getProfile().name)}. Si te pide sala, es <b>${P.getRoomCode()}</b>.</small></div>`;
 const botSon = () => botTodo() +  `<button data-m="son" class="son" aria-label="${Son.mudo() ? 'Activar el sonido' : 'Silenciar'}">${ic(Son.mudo() ? 'mudo' : 'sonido')}</button>`;
 
 // ---------- 6c. MÚSICA DE FONDO (solo en el iPad, compuesta y tocada al momento: no descarga nada) ----------
@@ -3796,7 +3808,7 @@ function gasta(t) {
 }
 
 const pasos = x => `<div class="pasos">${MODO[x][3].map((p, i) => `<div class="f"><b>${i + 1}</b><span class="crece">${p}</span></div>`).join('')}</div>`;
-const pagAyuda = (g, k) => `<div class="t negra"><small>${MODO[g.modo][0]}</small><h1>Cómo se gana</h1></div>${g.j[k].rol ? '<div class="t rojo"><h2>Tú eres el traidor</h2><p>Para ti es al revés: ganas si no lo resuelven. Que no se note.</p></div>' : ''}<div class="t">${pasos(g.modo)}</div>${fin('¡A jugar!', 'ayuda')}${g.modo === 'dragon' ? '<h2>El mapa</h2><div class="t g"><p>Toca una casilla vecina y pulsa el botón. Si tiene enemigos, hay que vencerlos para conquistarla.</p><p>Por lo conquistado te mueves libre. Puedes entrar a ayudar a un compañero.</p></div><h2>El combate</h2><div class="t g"><p>Elige una de tus cuatro técnicas. Las que brillan son las más eficaces.</p><p><b>⚡ Energía:</b> cada turno ganas 2. Hay una técnica gratis.</p><p>🔥 teme a ❄️. ❄️ teme a 🔥. 🌑 teme a ✨. ✨ teme a 🌑. ⚡ teme a 🌿. 🌿 teme a 🔥 y ❄️.</p></div><h2>Crecer</h2><div class="t g"><p>Cada nivel te hace más fuerte y te da un punto para mejorar técnicas.</p><p>En el campamento 🏕️ y las aldeas 🏪 te curas y compras. El entrenador 🎓 enseña técnicas.</p></div><h2>El dragón</h2><div class="t g"><p>El combate empieza cuando llegáis todos a la guarida, o cuando se acaba el tiempo.</p><p>Si perdéis, gastáis un corazón y podéis prepararos otra vez.</p></div>' + pagDiario() : `<h2>En cada ronda</h2><div class="t g"><p><b>Recluta:</b> cada tropa cuesta 2 monedas.</p><p><b>Elige hasta 3 órdenes:</b> atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>Pulsa Enviar órdenes</b> y mira el iPad. Nadie las ve hasta que acaba la ronda.</p></div><h2>Tus monedas</h2><div class="t g"><p>Cada ronda cobras por territorio, y lo mismo por cada conquista de la ronda anterior.</p><p><b>Comienzo:</b> 1 moneda. <b>Mitad:</b> 2. <b>Final:</b> 3.</p></div><h2>Combate</h2><div class="t"><p>Tropas más un dado. En empate gana quien defiende.</p></div>${g.crimen ? '<h2>Pistas</h2><div class="t"><p>Si alguien tiene una carta, esa carta es inocente. Solo puedes preguntar por territorios tuyos: los sospechosos llevan un «?» en el mapa.</p><p>Hacia la ronda 3 o 4, el iPad empieza a descubrir pistas para todos en cada ronda.</p></div>' : ''}<h2>Gastar monedas</h2><div class="t g"><p><b>Construir:</b> toca un territorio tuyo. Mercado, castillo o torre. Si te lo conquistan, el edificio cambia de dueño.</p><p><b>Subasta:</b> cada 3 rondas. Pujáis a escondidas y solo paga quien gana.</p><p><b>Se busca:</b> pon precio a un rival. Lo cobra quien le quite un territorio.</p></div><h2>Bromas</h2><div class="t"><p>Por 1 o 2 monedas le lías la pantalla a otro. Hasta ${MAXBROMAS} por ronda, y nadie sabe quién ha sido.</p></div><h2>${MAPA[g.mapa].n}</h2><div class="t"><p>${MAPA[g.mapa].regla}</p></div>`}`;
+const pagAyuda = (g, k) => `<div class="t negra"><small>${MODO[g.modo][0]}</small><h1>Cómo se gana</h1></div>${todoMovil()}${g.j[k].rol ? '<div class="t rojo"><h2>Tú eres el traidor</h2><p>Para ti es al revés: ganas si no lo resuelven. Que no se note.</p></div>' : ''}<div class="t">${pasos(g.modo)}</div>${fin('¡A jugar!', 'ayuda')}${g.modo === 'dragon' ? '<h2>El mapa</h2><div class="t g"><p>Toca una casilla vecina y pulsa el botón. Si tiene enemigos, hay que vencerlos para conquistarla.</p><p>Por lo conquistado te mueves libre. Puedes entrar a ayudar a un compañero.</p></div><h2>El combate</h2><div class="t g"><p>Elige una de tus cuatro técnicas. Las que brillan son las más eficaces.</p><p><b>⚡ Energía:</b> cada turno ganas 2. Hay una técnica gratis.</p><p>🔥 teme a ❄️. ❄️ teme a 🔥. 🌑 teme a ✨. ✨ teme a 🌑. ⚡ teme a 🌿. 🌿 teme a 🔥 y ❄️.</p></div><h2>Crecer</h2><div class="t g"><p>Cada nivel te hace más fuerte y te da un punto para mejorar técnicas.</p><p>En el campamento 🏕️ y las aldeas 🏪 te curas y compras. El entrenador 🎓 enseña técnicas.</p></div><h2>El dragón</h2><div class="t g"><p>El combate empieza cuando llegáis todos a la guarida, o cuando se acaba el tiempo.</p><p>Si perdéis, gastáis un corazón y podéis prepararos otra vez.</p></div>' + pagDiario() : `<h2>En cada ronda</h2><div class="t g"><p><b>Recluta:</b> cada tropa cuesta 2 monedas.</p><p><b>Elige hasta 3 órdenes:</b> atacar, defender${g.crimen ? ', preguntar o acusar' : ''}.</p><p><b>Pulsa Enviar órdenes</b> y mira el iPad. Nadie las ve hasta que acaba la ronda.</p></div><h2>Tus monedas</h2><div class="t g"><p>Cada ronda cobras por territorio, y lo mismo por cada conquista de la ronda anterior.</p><p><b>Comienzo:</b> 1 moneda. <b>Mitad:</b> 2. <b>Final:</b> 3.</p></div><h2>Combate</h2><div class="t"><p>Tropas más un dado. En empate gana quien defiende.</p></div>${g.crimen ? '<h2>Pistas</h2><div class="t"><p>Si alguien tiene una carta, esa carta es inocente. Solo puedes preguntar por territorios tuyos: los sospechosos llevan un «?» en el mapa.</p><p>Hacia la ronda 3 o 4, el iPad empieza a descubrir pistas para todos en cada ronda.</p></div>' : ''}<h2>Gastar monedas</h2><div class="t g"><p><b>Construir:</b> toca un territorio tuyo. Mercado, castillo o torre. Si te lo conquistan, el edificio cambia de dueño.</p><p><b>Subasta:</b> cada 3 rondas. Pujáis a escondidas y solo paga quien gana.</p><p><b>Se busca:</b> pon precio a un rival. Lo cobra quien le quite un territorio.</p></div><h2>Bromas</h2><div class="t"><p>Por 1 o 2 monedas le lías la pantalla a otro. Hasta ${MAXBROMAS} por ronda, y nadie sabe quién ha sido.</p></div><h2>${MAPA[g.mapa].n}</h2><div class="t"><p>${MAPA[g.mapa].regla}</p></div>`}`;
 
 // ---------- 8b. DOS MÓVILES PARA UNA CASA (estilo consola de dos pantallas) ----------
 const soyMapa = () => { const d = P.doble(); return !Number.isInteger(yo()) && P.myPlayer().getState('mapa') && d && d.k !== undefined ? d : null; };
@@ -3883,7 +3895,7 @@ function pintaMovil(g) {
     if (ui.prac && !g) { pag.innerHTML = peticion() + pagEntrena(); return; }
     const puedo = g ? vivos(g).filter(x => !de(x)) : CASAS, elegida = CASAS.includes(k);
     if (ui.pareja && (elegida || ui.pareja !== 'mandos')) { pag.innerHTML = peticion() + pagPareja(g, k, elegida, c); return; }
-    pag.innerHTML = peticion() + (elegida && conMapaAparte() ? `<div class="t"><b>El móvil de ${limpia(P.doble().con)} será tu mapa</b>${bot('Separar los móviles', 'parFin')}</div>` : '') + `<div class="t negra"><small>${g ? 'Partida en marcha' : `${MODO[c.modo][0]}, mapa ${MAPA[c.mapa].n}`}</small><h1>${!g && elegida ? 'Listo. Mira el iPad' : ui.pareja === 'mandos' ? 'Elegid vuestra casa' : `¡Hola, ${limpia(P.myPlayer().getProfile().name).slice(0, 14)}! Elige tu casa`}</h1></div>${elegida && conMapaAparte() ? '' : `<button data-a="pareja" data-x="uno" class="f parbot">${DOSMOV}<span class="crece"><b>Jugar en pareja con dos móviles</b><small>Uno es el mapa y el otro, los mandos</small></span></button>`}${!g && elegida ? bot('Entrenar minijuegos mientras esperas', 'prac', 1) : ''}<div class="g c2">${CASA.map((h, i) => `<button data-a="casa" data-x="${i}" class="casa ${k === i ? 'mia2' : ''}" style="--k:${h[1]};--t:${h[2]}" ${g && !de(i) && !puedo.includes(i) ? 'disabled' : ''}>${escudo(i)}<b>${h[0]}</b><small>${de(i) ? limpia(de(i).getProfile().name) + (k === i ? '' : '. Toca para ser su mapa') : g && g.j[i] && g.j[i].bot ? 'La lleva la máquina' : h[3]}</small></button>`).join('')}</div>` +
+    pag.innerHTML = peticion() + (elegida && conMapaAparte() ? `<div class="t"><b>El móvil de ${limpia(P.doble().con)} será tu mapa</b>${bot('Separar los móviles', 'parFin')}</div>` : '') + `<div class="t negra"><small>${g ? 'Partida en marcha' : `${MODO[c.modo][0]}, mapa ${MAPA[c.mapa].n}`}</small><h1>${!g && elegida ? 'Listo. Mira el iPad' : ui.pareja === 'mandos' ? 'Elegid vuestra casa' : `¡Hola, ${limpia(P.myPlayer().getProfile().name).slice(0, 14)}! Elige tu casa`}</h1></div>${g ? '' : todoMovil()}${elegida && conMapaAparte() ? '' : `<button data-a="pareja" data-x="uno" class="f parbot">${DOSMOV}<span class="crece"><b>Jugar en pareja con dos móviles</b><small>Uno es el mapa y el otro, los mandos</small></span></button>`}${!g && elegida ? bot('Entrenar minijuegos mientras esperas', 'prac', 1) : ''}<div class="g c2">${CASA.map((h, i) => `<button data-a="casa" data-x="${i}" class="casa ${k === i ? 'mia2' : ''}" style="--k:${h[1]};--t:${h[2]}" ${g && !de(i) && !puedo.includes(i) ? 'disabled' : ''}>${escudo(i)}<b>${h[0]}</b><small>${de(i) ? limpia(de(i).getProfile().name) + (k === i ? '' : '. Toca para ser su mapa') : g && g.j[i] && g.j[i].bot ? 'La lleva la máquina' : h[3]}</small></button>`).join('')}</div>` +
       (g ? '<p>Coge una casa libre, o toca la de un compañero para que tu móvil sea su mapa.</p>' : `<div class="t"><p>${MODO[c.modo][1]}</p>${c.modo === 'equipos' && elegida ? `<b>Tu equipo: ${lista(plantel(c).filter(x => equipos(c, plantel(c)).e[x] === c.eq[k]).map(nom))}</b>` : ''}</div><div class="t negra"><b>${elegida ? 'Puedes cambiar de casa hasta que empiece' : 'Toca una casa'}</b><br><small>El modo, el mapa y el inicio se eligen en el iPad.</small></div>`);
     return;
   }
@@ -3982,6 +3994,7 @@ const TOCA = {
   parNo: (g, k, x) => mio('no', (P.myPlayer().getState('no') || []).concat(x).slice(-9)),
   pareja: (g, k, x) => { ui.pareja = x || null; $('pag').scrollTop = 0; },
   parFin: () => { const p = P.myPlayer().getState('par'); mio('no', (P.myPlayer().getState('no') || []).concat(p).slice(-9)); mio('par', null); },
+  todoM: () => { const antes = enTodo(); pideTodo(); if (!antes) setTimeout(() => { if (!enTodo()) { sinTodo = true; pintaMovil(leer()); } }, 1200); },
   ayuda: () => { ayuda = !ayuda; $('pag').scrollTop = 0; },
   tab: (g, k, x) => { ayuda = false; ui.tab = x; ui.carta = null; $('pag').scrollTop = 0; },
   ter: (g, k, x) => {
@@ -4468,7 +4481,7 @@ const pideNombre = () => {
   const hay = P.getRoomCode();
   $('nav').style.display = $('cab').style.display = $('marco').style.display = 'none';
   $('pag').className = 'g llena';
-  $('pag').innerHTML = `<div class="t negra"><small>Reino Revuelto${hay ? ', sala ' + hay : ''}</small><h1>Únete a la partida</h1></div><form class="t g"><b>Tu nombre</b><input id="nombre" maxlength="14" autocomplete="off" value="${limpia(P.nombre())}">${hay ? '' : '<b>Código de la sala</b><input id="codigo" maxlength="5" autocapitalize="characters" autocomplete="off">'}<button class="fin si">Entrar</button><small id="espera"></small></form>`;
+  $('pag').innerHTML = `<div class="t negra"><small>Reino Revuelto${hay ? ', sala ' + hay : ''}</small><h1>Únete a la partida</h1></div><form class="t g"><b>Tu nombre</b><input id="nombre" maxlength="14" autocomplete="off" value="${limpia(P.nombre())}">${hay ? '' : '<b>Código de la sala</b><input id="codigo" maxlength="5" autocapitalize="characters" autocomplete="off">'}<button class="fin si">Entrar</button><small id="espera"></small>${hay ? '<button type="button" onclick="P.otraSala()">Tengo otro código de sala</button>' : ''}</form>`;
   const f = document.querySelector('#pag form');
   f.onsubmit = e => {
     e.preventDefault();
@@ -4524,7 +4537,7 @@ entrada.then(() => {
     const r = $(mesa ? 'reloj' : 'hora');
     if (g && r && !g.gana) { const t9 = reloj(g); if (r.textContent !== t9) r.textContent = t9; }
     if (mesa) { Son.cuenta(g); gritos(); Musica.ambiente(g); } else if (g && r) r.classList.toggle('prisa', !g.gana && !g.pausa && !enviado(g) && g.fin - Date.now() < 16000);
-    const av9 = P.caido ? `<b>${P.estado}</b><small>Tu personaje está a salvo en el iPad. Comprueba que el iPad está encendido y con el juego en pantalla.</small><button onclick="location.reload()">Volver a entrar</button>` : P.estado || ''; if ($('aviso').t9 !== av9) { $('aviso').t9 = av9; $('aviso').hidden = !av9; $('aviso').innerHTML = av9; }
+    const av9 = P.caido ? `<b>${P.estado}</b><small>Tu personaje está a salvo en el iPad. Comprueba que el iPad está encendido y con el juego en pantalla.</small><button onclick="location.reload()">Volver a entrar</button>${deIcono() ? '<button onclick="P.otraSala()">Escribir otro código</button>' : ''}` : P.estado || ''; if ($('aviso').t9 !== av9) { $('aviso').t9 = av9; $('aviso').hidden = !av9; $('aviso').innerHTML = av9; }
   }, 400);
 });
 </script>

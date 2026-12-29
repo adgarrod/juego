@@ -1091,7 +1091,7 @@ const Red = (() => {
 })();
 
 // ---------- 1. AJUSTES ----------
-const VERSION = '5.1';
+const VERSION = '5.2';
 const TROPAS = 3, MONEDAS = 5;
 const TIEMPO = 180; // segundos por ronda. La ronda acaba antes si todos han enviado
 const RITMO = [['Rápida', TIEMPO, 7], ['Normal', TIEMPO, 10]]; // nombre, segundos por ronda, rondas
@@ -3194,6 +3194,22 @@ const mini = i => { esculpe(i); return `<svg viewBox="0 0 772 728" style="backgr
 // Lugares donde aún pudo ser el crimen, según lo que sabe quien mira
 const sospechosos = (g, j) => g.gana ? [] : g.sit.filter(c => !g.vista.includes(c) && !(j && (j.c.includes(c) || j.s[c] !== undefined))).map(c => LUGAR.indexOf(c));
 
+// Pinta solo lo que ha cambiado: lo demás se queda como está, sin parpadeos ni animaciones que empiezan otra vez
+function iguala(a, b) {
+  if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+  if (a.nodeType !== 1) return;
+  for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+  for (let i = 0; i < b.attributes.length; i++) { const t = b.attributes[i]; if (a.getAttribute(t.name) !== t.value) a.setAttribute(t.name, t.value); }
+  hijos(a, b);
+}
+function hijos(a, b) {
+  const n = Array.from(b.childNodes); let x = a.firstChild;
+  n.forEach(q => { if (!x) { a.appendChild(q); return; } const s = x.nextSibling; if (x.nodeType === q.nodeType && x.nodeName === q.nodeName) iguala(x, q); else a.replaceChild(q, x); x = s; });
+  while (x) { const s = x.nextSibling; a.removeChild(x); x = s; }
+}
+function cambia(el, html) { const t = el.namespaceURI === 'http://www.w3.org/2000/svg' ? document.createElementNS(el.namespaceURI, 'svg') : document.createElement('div'); t.innerHTML = html; hijos(el, t); }
+const HTML9 = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+['pag', 'cab', 'nav', 'lado'].forEach(id => { if ($(id)) Object.defineProperty($(id), 'innerHTML', { configurable: true, get() { return HTML9.get.call(this); }, set(v) { cambia(this, v); } }); });
 function pintaMapa(svg, g, o) {
   const M = MAPA[g.mapa], firma = JSON.stringify([g.due, g.tro, g.acu, g.hunde, g.mapa, g.sit, g.edi, o]);
   if (svg.firma === firma) return;
@@ -3214,7 +3230,7 @@ function pintaMapa(svg, g, o) {
       <rect class="nomb" x="${-w / 2}" y="9" width="${w}" height="25" rx="12" fill="#111" fill-opacity=".86"/>
       <g text-anchor="middle" font-family="Urbanist, sans-serif" font-weight="800"><g class="cir"><circle cy="-15" r="23" fill="${c[1]}" stroke="#111" stroke-width="4"/><text y="-7" font-size="25" fill="${c[2]}">${n}</text>${o.sos && o.sos.includes(i) ? '<circle cx="22" cy="-33" r="13" fill="#ffd34d" stroke="#111" stroke-width="3"/><text x="22" y="-27" font-size="18" fill="#111">?</text>' : ''}${edi(g, i) || (o.obra && o.obra.t === i) ? `<g transform="translate(-24,-33)" opacity="${edi(g, i) ? 1 : .6}"><circle r="15" fill="#fff" stroke="#111" stroke-width="3"/><text y="6" font-size="17" text-anchor="middle">${EMO[edi(g, i) || o.obra.e]}</text></g>` : ''}</g><text class="nomb" y="27" font-size="16" fill="#fff">${LUGAR[i]}</text></g></g></g>`;
   });
-  svg.innerHTML = s;
+  cambia(svg, s);
 }
 
 // ---------- 6b. SONIDO (solo en el iPad, hecho al momento: no descarga nada) ----------
@@ -3940,7 +3956,7 @@ function pintaLucha(g) {
   const av = c.querySelector('.avisa'), B = d.b, ver = hay && !d.caido && !d.pierde && !contando && !cola.length && B.av;
   av.hidden = !ver; if (ver) av.innerHTML = `<b>Prepara ${B.av.map(x => golpeDe(g, x)[0].toLowerCase()).join(' y ')}</b>${B.av[0].a.length ? ' contra ' + (B.av[0].a.length === enPie(g).length && B.av[0].a.length > 1 ? 'todos' : lista(B.av[0].a.map(k => g.j[k].n))) : ''}. ${FASE3[B.fa || 0]}`;
   const L = $('lucha'); if (!L) return;
-  L.innerHTML = vivos(g).map(k => filaHeroe(g, k, q.vi)).join('');
+  cambia(L, vivos(g).map(k => filaHeroe(g, k, q.vi)).join(''));
   mueveBarras(L);
 }
 // Mientras se espera: reacciones que salen en el iPad y entrenamiento
@@ -4188,7 +4204,7 @@ function pintaCasillas(svg, g, k) {
     const dib = c.q === 'guarida' ? `<text y="2" font-size="58">🐉</text>` : bic ? `<image href="${RETRATO[c.e]}" x="-36" y="-54" width="72" height="72"/>` : segura(c) ? `<text y="0" font-size="42">${CASILLA[c.q][1]}</text>` : '';
     s += `<g data-a="cter" data-x="${i}"><polygon points="${f}" fill="transparent"/><g transform="translate(${CENTRO[i]})" text-anchor="middle" font-family="Urbanist, sans-serif" font-weight="800">${gente2.length && !bic ? '' : dib}${gente2.map((q, n) => { const x = (n - (gente2.length - 1) / 2) * 30 + (bic ? 26 : 0); return `<g transform="translate(${x},${bic ? -8 : -22})"><circle r="${q === k ? 27 : 20}" fill="${CLASE[g.j[q].cl].c}" stroke="${q === k ? '#ffd34d' : '#fff'}" stroke-width="4"/><image href="${RETRATO[g.j[q].cl]}" x="${q === k ? -26 : -19}" y="${q === k ? -27 : -20}" width="${q === k ? 52 : 38}" height="${q === k ? 52 : 38}"/></g>`; }).join('')}${pel ? '<text x="34" y="-30" font-size="30" class="late">⚔️</text>' : ''}${c.q === 'elite' && !c.ok ? '<text x="-34" y="-30" font-size="26">💀</text>' : c.q === 'cofre' && !c.ok ? '<text x="-34" y="-30" font-size="26">🎁</text>' : ''}<rect x="${-w / 2}" y="13" width="${w}" height="25" rx="12" fill="${bic ? '#7a1f1a' : '#111'}" fill-opacity=".88"/><text y="31" font-size="16" fill="#fff">${LUGAR[i]}</text>${bic ? `<g transform="translate(36,10)"><circle r="14" fill="#ffd34d" stroke="#111" stroke-width="3"/><text y="6" font-size="16" fill="#111">${c.l}</text></g>` : ''}</g></g>`;
   });
-  svg.innerHTML = s;
+  cambia(svg, s);
 }
 function pagMapaC(g, k) {
   const j = g.j[k], pos = j.pos, s = ui.sel !== null && ui.sel !== undefined && ui.sel !== pos ? ui.sel : pos, c = g.cas[s], D = DRAGON[g.acto - 1]; let h = j.avi && j.avi.id !== ui.aviV ? `<div class="t aviso2" data-a="aviV">${j.avi.x}</div>` : '';

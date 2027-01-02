@@ -1237,6 +1237,30 @@
 #juego #movil .vic .presa.f .crece { margin-left: 12px; text-align: left; }
 #juego .fila9 .recu > span { margin: 0; }
 @media (max-width: 370px) { #juego .fila9 .recu .cara { width: 21px !important; height: 27px !important; }  }
+
+#juego #zoom #gran { padding: 0; }
+#juego #zoom #gran .ic { width: 22px; height: 22px; }
+#juego #zoom #gran.si { background: #ffc530; color: #1a1420; }
+#juego #movil.solomapa #gran { display: none; }
+#juego .barram h2 { margin: 0; }
+#juego #pag .barram button { min-height: 48px; padding: 0 16px; flex: none; }
+#juego .barram .esc { margin-right: 10px; }
+@media (orientation: portrait) { #juego #movil.mapc #pag { display: grid; grid-template-columns: minmax(0, 1fr) 124px; grid-gap: 8px; padding-top: 8px; padding-bottom: 8px; align-items: stretch; } #juego #movil.mapc #pag > * { grid-column: 1 / -1; margin: 0; } #juego #movil.mapc #pag > .sitio_c { padding: 6px 9px; } #juego #movil.mapc #pag > .sitio_c .ico { font-size: 28px; } #juego #movil.mapc #pag > .sitio_c h2 { font-size: 17px; line-height: 1.1; } #juego #movil.mapc #pag > .sitio_c small { font-size: 12.5px; line-height: 1.2; } #juego #movil.mapc #pag > .sitio_c div { font-size: 13.5px; line-height: 1.25; } #juego #movil.mapc #pag > .sitio_c .cara { width: 46px; height: 58px; margin-right: 8px; } #juego #movil.mapc #pag > .sitio_c.tira11 { grid-column: 1; } #juego #movil.mapc #pag > .sitio_c.tira11 + * { grid-column: 2; } #juego #movil.mapc #pag > button.fin { position: static; min-height: 58px; padding: 4px 8px; font-size: 15px; line-height: 1.1; white-space: normal; box-shadow: none; } #juego #movil.mapc #pag > .sitio_c.tira11 + .g { display: flex; flex-direction: column; } #juego #movil.mapc #pag > .sitio_c.tira11 + .g button { flex: 1; min-height: 44px; margin: 0 0 6px; padding: 2px 6px; font-size: 13.5px; line-height: 1.1; white-space: normal; } #juego #movil.mapc #pag > .sitio_c.tira11 + .g button:last-child { margin: 0; }  }
+#juego #movil.mapc #zoom { bottom: 34px; }
+@media (orientation: landscape) and (max-height: 520px) { #juego #movil.mapc #zoom { bottom: 8px; } #juego #movil.mgran #marco { grid-column: 1 / 3; grid-row: 2; margin-right: 8px; } #juego #movil.mgran #pag { grid-column: 1; grid-row: 2; align-self: end; z-index: 4; margin: 0 0 14px 16px; padding: 8px; max-height: 70%; border-radius: 18px; } #juego #movil.mgran.mapc #marco { grid-row: 1 / 3; margin-top: 6px; } #juego #movil.mgran.mapc #pag { background: rgba(14,12,18,.9); }  }
+#juego .frag12 { border-color: #4f9fff !important; }
+#juego .frag12 > button.f { width: 100%; background: none; border: 0; padding: 0; margin: 0; min-height: 0; box-shadow: none; text-align: left; color: inherit; }
+#juego .frag12 > button.f .crece { margin-left: 10px; }
+#juego .frag12 > button.f small { display: block; }
+#juego .frag12 > button:not(.f) { width: 100%; margin-top: 8px; }
+#juego .para12 { display: grid; grid-template-columns: minmax(0, 1fr) 92px 122px; grid-gap: 7px; align-items: center; margin-top: 8px; }
+#juego .para12 b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#juego #pag .para12 button { min-height: 44px; margin: 0; padding: 2px 6px; font-size: 14px; line-height: 1.1; white-space: normal; }
+#juego .ofer12 { border-color: #4f9fff !important; }
+#juego .ofer12 .crece { margin-left: 10px; }
+#juego .ofer12 .g { margin-top: 8px; }
+#juego .ofer12 small { display: block; }
+#juego #pag .ofer12 button { min-height: 46px; }
 </style>
 </head>
 <body>
@@ -1244,7 +1268,7 @@
 <div id="aviso" hidden></div>
 <div id="movil" hidden>
   <div id="cab" class="f"></div>
-  <div id="marco"><div id="mapa"><div class="hoja"><canvas class="lz"></canvas><svg viewBox="0 0 772 728"></svg></div></div><div id="zoom"><button id="todo">Ver todo</button><button id="menos" aria-label="Alejar">−</button><button id="mas" aria-label="Acercar">+</button></div></div>
+  <div id="marco"><div id="mapa"><div class="hoja"><canvas class="lz"></canvas><svg viewBox="0 0 772 728"></svg></div></div><div id="zoom"><button id="gran" aria-label="Agrandar o reducir el mapa"></button><button id="todo">Ver todo</button><button id="menos" aria-label="Alejar">−</button><button id="mas" aria-label="Acercar">+</button></div></div>
   <div id="pag"></div>
   <div id="nav" class="g c4 negra"></div>
 </div>
@@ -1496,15 +1520,15 @@ const Red = (() => {
 })();
 
 // ---------- 1. AJUSTES ----------
-const VERSION = '11.0';
+const VERSION = '12.0';
 const TROPAS = 3, MONEDAS = 5;
 const TIEMPO = 180; // segundos por ronda. La ronda acaba antes si todos han enviado
 const RITMO = [['Rápida', TIEMPO, 7], ['Normal', TIEMPO, 10]]; // nombre, segundos por ronda, rondas
 const P = Red, $ = id => document.getElementById(id);
 const CASA = [
-  ['Lobo', '#cf4a3f', '#fff', '+1 al atacar'], ['León', '#f0b740', '#111', 'No pierde tropas al conquistar'], ['Ciervo', '#6cc09c', '#111', '+1 al defender'], ['Cuervo', '#5d50b0', '#fff', 'Roba 2 monedas al conquistar'],
-  ['Halcón', '#2f6fd0', '#fff', 'Espiar le cuesta 2 monedas'], ['Zorro', '#ef7d2d', '#111', 'Traiciona sin pagar multa'], ['Pulpo', '#ef8fbd', '#111', 'Empieza con 2 cartas'], ['Oso', '#8a5a3a', '#fff', 'Las cartas le cuestan 3 monedas'],
-  ['Cisne', '#f4f4f4', '#111', 'Sus misiones dan 4 monedas más'], ['Jabalí', '#2d3138', '#fff', 'Empieza con 5 monedas más']
+  ['Lobo', '#cf4a3f', '#fff', '+1 al atacar'], ['León', '#f0b740', '#111', 'No pierde tropas al conquistar'], ['Ciervo', '#6cc09c', '#111', '+1 al defender'], ['Cuervo', '#5d50b0', '#fff', 'Roba 1 moneda al conquistar'],
+  ['Halcón', '#2f6fd0', '#fff', 'Espiar le cuesta 2 monedas'], ['Zorro', '#ef7d2d', '#111', 'Traiciona sin pagar multa'], ['Pulpo', '#ef8fbd', '#111', 'Empieza con 2 cartas'], ['Oso', '#8a5a3a', '#fff', 'Las cartas le cuestan 2 monedas'],
+  ['Cisne', '#f4f4f4', '#111', 'Sus misiones dan 4 monedas más'], ['Jabalí', '#2d3138', '#fff', 'Empieza con 3 monedas más']
 ];
 const QUIEN = ['Reina', 'Consejero', 'Bufón', 'Capitán', 'Obispo', 'Médica'];
 const ARMA = ['Daga', 'Veneno', 'Ballesta', 'Soga', 'Maza', 'Hacha'];
@@ -1675,7 +1699,7 @@ const NADIE = 10.5; // territorio sin dueño: no es una casa, así que nunca sal
 CASA[NADIE] = ['Nadie', '#9a9a9a', '#111', ''];
 const GUARDIA = 5, AYUDA = [0, 18, 10, 6, 4]; // tropas que guardan el tesoro; monedas por ronda para el equipo con menos gente, según cuántos son
 // Con más gente hay más cartas repartidas, así que se descubren más a la vez
-const publicas = (n, traidor) => (n < 5 ? 1 : n < 7 || traidor ? 2 : 3);
+const publicas = (n, traidor) => (n < 5 ? 1 : n < 7 ? 2 : 3);
 const TESORO = MAPA.map((m, i) => i === 0 ? 4 : i === 4 ? 14 : m.T); // Las Minas, el Palacio, La Isla y La Corona
 const azar = a => a[Math.floor(Math.random() * a.length)];
 const dado = () => 1 + Math.floor(Math.random() * 6);
@@ -1695,7 +1719,7 @@ const crimen = g => !!g.sol || g.crimen;
 const amigos = (g, a, b) => a === b || (!!g.eq && g.eq[a] === g.eq[b]);
 const puntos = (g, k) => tierras(g, k).length + 2 * g.j[k].mh + 2 * (g.j[k].joya || 0);
 const espia = k => k === 4 ? 2 : 4;
-const costeCarta = k => k === 7 ? 3 : 5;
+const costeCarta = k => k === 7 ? 2 : 5;
 const uno = (n, a) => n + ' ' + (n === 1 ? a : a + (/n$/.test(a) ? 'es' : 's')).replace(/ónes$/, 'ones');
 const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l.join('');
 const precio = g => g.ev && g.ev.id === 'feria' ? 1 : 2;
@@ -1820,7 +1844,7 @@ function nueva() {
   const c = ajustes(), ks = plantel(c), hay = !['todos', 'superv', 'dragon'].includes(c.modo);
   usaMapa(c.mapa);
   const g = { p: Date.now(), r: 0, modo: c.modo, mapa: c.mapa, ritmo: c.ritmo, max: c.modo === 'dragon' ? 99 : RITMO[c.ritmo][2] + (c.modo === 'superv' ? 1 : 0), crimen: hay, eq: c.modo === 'equipos' ? equipos(c, ks).e : null, j: CASAS.map(() => null), due: [], tro: [], pac: {}, acu: [], sit: [], log: [], hechos: {}, edi: [], busca: {}, marca: [], vista: [], hunde: [], ev: null, fase: '', gana: null };
-  ks.forEach(k => { g.j[k] = { n: de(k) ? limpia(de(k).getProfile().name).slice(0, 14) : 'Máquina', bot: !de(k), m: MONEDAS + (k === 9 ? 5 : 0), cq: 0, c: [], s: {}, av: [], ban: 0, man: [azar(Object.keys(CARTA))].concat(k === 6 ? azar(Object.keys(CARTA)) : []), mh: 0, st: { conq: 0, trai: 0, res: 0, tra: 0 } }; });
+  ks.forEach(k => { g.j[k] = { n: de(k) ? limpia(de(k).getProfile().name).slice(0, 14) : 'Máquina', bot: !de(k), m: MONEDAS + (k === 9 ? 3 : 0), cq: 0, c: [], s: {}, av: [], ban: 0, man: [azar(Object.keys(CARTA))].concat(k === 6 ? azar(Object.keys(CARTA)) : []), mh: 0, st: { conq: 0, trai: 0, res: 0, tra: 0 } }; });
   if (hay) {
     // Se elige cuántos sitios sospechosos hay para que el reparto salga justo
     let sitios = 9;
@@ -1904,8 +1928,10 @@ function ronda(g) {
   }
 }
 
-// A partir de la ronda 3 (de la mitad, en Traidor) el iPad descubre pistas para todos en cada ronda
-const conPista = g => g.crimen && g.r > (g.pro ? g.max - 1 : g.max) / (g.modo === 'traidor' ? 2 : 3);
+// A partir de la ronda 3 (más tarde, en Traidor) el iPad descubre pistas para todos en cada ronda
+// En Traidor, la ronda tras la que empiezan las pistas depende de la duración y de cuántos seáis, para que gane tanto un bando como el otro
+const PISTAT = [[0, 0, 0, 5, 3, 4, 3, 3, 3, 3, 3], [0, 0, 0, 9, 8, 9, 8, 7, 7, 7, 7]];
+const conPista = g => g.crimen && g.r > (g.modo === 'traidor' ? PISTAT[g.ritmo ? 1 : 0][vivos(g).length] : (g.pro ? g.max - 1 : g.max) / 3);
 function pistaPublica(g, ks) {
   g.pub = [];
   if (!conPista(g)) return;
@@ -2059,7 +2085,7 @@ function resolver(g) {
       g.tro[t] = Math.max(1, c - (k === 1 ? 0 : Math.floor(g.tro[t] / 2)));
       g.due[t] = k; def[t] = 0;
       if (g.crimen && d !== NADIE) ensena(g, d, k);
-      if (k === 3 && d !== NADIE) { const n = Math.min(2, g.j[d].m); g.j[d].m -= n; g.j[k].m += n; }
+      if (k === 3 && d !== NADIE) { const n = Math.min(1, g.j[d].m); g.j[d].m -= n; g.j[k].m += n; }
       h.conq[k] = (h.conq[k] || 0) + 1; h.quita[k] = (h.quita[k] || []).concat(d); g.j[k].st.conq++;
       di(`${nom(k)} conquista ${LUGAR[t]}${d === NADIE ? '' : ' a ' + nom(d)}.`, t, sale, k);
       if (g.busca && g.busca[d]) { const n = g.busca[d]; delete g.busca[d]; g.j[k].m += n; h.cobra[k] = 1; g.j[k].st.caza = (g.j[k].st.caza || 0) + n; log.push({ x: `¡${nom(k)} cobra la recompensa por ${nom(d)}! +${uno(n, 'moneda')}.`, son: 'monedas' }); }
@@ -2329,7 +2355,7 @@ const NIVJ = [7, 13, 19, 25, 31, 37, 40]; // nivel del dragón de cada capítulo
 const cuantos9 = g => g.nd || 3; // campaña de 3 o de 6 dragones
 const dra = g => (g.orden || [0, 1, 5, 2, 3, 4])[Math.max(0, g.acto - 1)]; // el orden es distinto en cada campaña
 const sabido = g => !!(g.dr || g.despierta || g.gana || g.intentos); // hasta que alguien llega a la guarida, nadie sabe cuál es
-const RETO = [['Aventurero', 'Para pasarlo bien', .76, '🙂', 3], ['Héroe', 'Cuesta de verdad', 1, '😤', 2], ['Leyenda', 'Casi imposible', 1.13, '💀', 1]]; // nombre, explicación, fuerza de los enemigos, dibujo, corazones
+const RETO = [['Aventurero', 'Para pasarlo bien', .76, '🙂', 3], ['Héroe', 'Cuesta de verdad', 1, '😤', 2], ['Leyenda', 'Para expertos', 1.17, '💀', 1]]; // nombre, explicación, fuerza de los enemigos, dibujo, corazones
 const EXPLORA = [6, 14]; // solo para las simulaciones: en la partida de verdad no hay reloj
 const LARGO = 3e9, plazo = (g, ms) => Date.now() + (g.sim ? ms : LARGO); // la Campaña espera a que todos estén listos. «No esperar», en el iPad, corta la espera
 const XPR = [1.1, .62], OROR = [1, .7]; // en la campaña larga hay más combates: cada uno da algo menos
@@ -2346,7 +2372,7 @@ const ATR = { vida: ['Vida', '❤️'], atq: ['Ataque', '⚔️'], mag: ['Magia'
 const CLASE = { // nombre, dibujo, título, evolución, base y crecimiento de vida, atq, mag, def, vel, crit, res
   necro: { n: 'Necromante', i: '👁️', c: '#7a4bd1', t: 'Guardián de las tumbas', ev: 'Señor de la cripta', ev2: 'Azote de los vivos', d: 'Extrae la sombra de lo que derrota y monta un ejército.', p: 'mag', b: [64, 8, 14, 5, 9, 5, 8], g: [8.3, .9, 2.6, 1, .7, .2, .6] },
   gladia: { n: 'Gladiador', i: '🏛️', c: '#d0453a', t: 'Señor de la guerra', ev: 'Campeón eterno', ev2: 'Dios de la arena', d: 'Aguanta y pega. Cada trofeo lo hace más fuerte.', p: 'atq', b: [80, 13, 5, 9, 8, 6, 6], g: [9.2, 2.25, .4, 1.2, .6, .3, .4] },
-  hechi: { n: 'Hechicero', i: '🔮', c: '#2f86d6', t: 'Arquitecto elemental', ev: 'Archimago', ev2: 'Señor de los elementos', d: 'Absorbe esencias y las combina. Mucho daño, poca vida.', p: 'mag', b: [58, 6, 16, 4, 10, 6, 7], g: [9.1, .6, 2.85, 1.1, .8, .3, .5] },
+  hechi: { n: 'Hechicero', i: '🔮', c: '#2f86d6', t: 'Arquitecto elemental', ev: 'Archimago', ev2: 'Señor de los elementos', d: 'Absorbe esencias y las combina. Mucho daño, poca vida.', p: 'mag', b: [64, 6, 16, 4, 10, 6, 7], g: [10.9, .6, 2.85, 1.5, .8, .3, .5] },
   paladin: { n: 'Paladín', i: '🌟', c: '#d59a1c', t: 'Heredero de la luz', ev: 'Paladín celestial', ev2: 'Arcángel', d: 'Cura, protege y suma guardianes al grupo.', p: 'mag', b: [76, 10, 12, 10, 6, 4, 9], g: [10.2, 1.5, 2.15, 1.85, .5, .2, .7] },
   cazador: { n: 'Cazador', i: '🐾', c: '#3f9142', t: 'Señor de las bestias', ev: 'Alfa ancestral', ev2: 'Rey primigenio', d: 'Doma criaturas que luchan a su lado y evolucionan.', p: 'atq', b: [64, 13, 7, 6, 11, 9, 6], g: [7.4, 2.15, .8, .9, .85, .45, .5] },
   asesino: { n: 'Asesino', i: '🗡️', c: '#a02466', t: 'Segador de almas', ev: 'Sombra letal', ev2: 'La Muerte', d: 'Acumula marcas y ejecuta. Roba técnicas al enemigo.', p: 'atq', b: [64, 14, 6, 6, 13, 14, 6], g: [9.7, 2.9, .6, 1.45, 1.15, .7, .5] }
@@ -2371,17 +2397,17 @@ const HAB = {
   grito: { cl: 'gladia', n: 'Grito de guerra', i: '🎺', t: 'fisico', c: 4, p: 0, o: 'equipo', e: { bendito: [1, 2] }, r: 'Grupo: +25 % daño', d: 'Todo el grupo pega un 25 % más 2 turnos.' },
   furia: { cl: 'gladia', n: 'Furia del campeón', i: '🏆', t: 'fisico', c: 7, p: 360, o: 'uno', def: 1, r: 'Definitiva', d: 'Definitiva. El golpe más fuerte de la arena.' },
   proyectil: { cl: 'hechi', n: 'Proyectil elemental', i: '🔮', t: 'fuego', c: 0, p: 98, o: 'uno', ele: 1, r: 'Tú eliges elemento', d: 'Un golpe del elemento que elijas en Esencias.' },
-  combina: { cl: 'hechi', n: 'Combinación', i: '🌀', t: 'fuego', c: 3, p: 215, o: 'uno', com: 1, r: 'Dos golpes', d: 'Dos golpes, uno de cada una de tus dos esencias.' },
+  combina: { cl: 'hechi', n: 'Combinación', i: '🌀', t: 'fuego', c: 3, p: 230, o: 'uno', com: 1, r: 'Dos golpes', d: 'Dos golpes, uno de cada una de tus dos esencias.' },
   arcano: { cl: 'hechi', n: 'Escudo arcano', i: '🛡️', t: 'luz', c: 2, p: 0, o: 'aliado', e: { protege: [1, 3] }, r: 'Protege a uno', d: 'Tú o un compañero recibís la mitad 3 turnos.' },
   cataclismo: { cl: 'hechi', n: 'Cataclismo', i: '🌋', t: 'fuego', c: 5, p: 165, o: 'todos', e: { quema: [.7, 3] }, r: 'A todos, quema', d: 'Fuego para todos. Suele quemar.' },
   prision: { cl: 'hechi', n: 'Prisión de hielo', i: '🧊', t: 'hielo', c: 3, p: 130, o: 'uno', e: { congela: [.6, 1] }, r: 'Puede congelar', d: 'Hielo. Suele hacerle perder el turno.' },
   medita: { cl: 'hechi', n: 'Meditar', i: '🧘', t: 'luz', c: 0, p: 0, o: 'yo', ener: 5, e: { bendito: [1, 2] }, r: '+5 de energía', d: 'Recuperas 5 de energía y el turno siguiente pegas más.' },
   cadena: { cl: 'hechi', n: 'Cadena de rayos', i: '⛓️', t: 'rayo', c: 4, p: 75, o: 'uno', veces: 3, r: 'Tres rayos al azar', d: 'Tres rayos. Cada uno cae en un enemigo al azar.' },
   singular: { cl: 'hechi', n: 'Singularidad', i: '🕳️', t: 'sombra', c: 8, p: 420, o: 'uno', def: 1, r: 'Definitiva', d: 'Definitiva. Un agujero negro de bolsillo.' },
-  sagrado: { cl: 'paladin', n: 'Golpe sagrado', i: '🔨', t: 'luz', c: 0, p: 142, o: 'uno', r: 'Golpe normal', d: 'Un martillazo de luz.' },
+  sagrado: { cl: 'paladin', n: 'Golpe sagrado', i: '🔨', t: 'luz', c: 0, p: 170, o: 'uno', r: 'Golpe normal', d: 'Un martillazo de luz.' },
   curar: { cl: 'paladin', n: 'Curación divina', i: '💛', t: 'luz', c: 3, p: 0, o: 'aliado', cura: .22, limpia: 1, r: 'Cura a uno', d: 'Cura un 22 % a uno y le quita lo malo.' },
-  guardian: { cl: 'paladin', n: 'Invocar guardián', i: '👼', t: 'luz', c: 4, p: 60, o: 'uno', eq: { protege: [1, 1] }, r: 'Protege al grupo', d: 'Pega poco, pero todo el grupo recibe la mitad un turno.' },
-  juicio: { cl: 'paladin', n: 'Juicio celestial', i: '⚖️', t: 'luz', c: 4, p: 240, o: 'uno', r: 'Golpe fuerte', d: 'Tu golpe más fuerte a un solo enemigo.' },
+  guardian: { cl: 'paladin', n: 'Invocar guardián', i: '👼', t: 'luz', c: 4, p: 100, o: 'uno', eq: { protege: [1, 1] }, r: 'Protege al grupo', d: 'Pega poco, pero todo el grupo recibe la mitad un turno.' },
+  juicio: { cl: 'paladin', n: 'Juicio celestial', i: '⚖️', t: 'luz', c: 4, p: 310, o: 'uno', r: 'Golpe fuerte', d: 'Tu golpe más fuerte a un solo enemigo.' },
   baluarte: { cl: 'paladin', n: 'Baluarte', i: '🏰', t: 'fisico', c: 2, p: 0, o: 'yo', e: { provoca: [1, 2], protege: [1, 2] }, cura: .15, r: 'Vienen a por ti', d: 'Atraes los golpes, recibes la mitad y te curas un 15 %.' },
   bendice: { cl: 'paladin', n: 'Bendición', i: '🙏', t: 'luz', c: 4, p: 0, o: 'equipo', e: { bendito: [1, 3] }, r: 'Grupo: +25 % daño', d: 'Todo el grupo pega un 25 % más 3 turnos.' },
   purifica: { cl: 'paladin', n: 'Lluvia de luz', i: '🌦️', t: 'luz', c: 4, p: 0, o: 'equipo', cura: .14, limpia: 1, r: 'Cura a todos', d: 'Cura un 14 % a todos y quita lo malo.' },
@@ -2394,14 +2420,14 @@ const HAB = {
   helada: { cl: 'cazador', n: 'Flecha helada', i: '🥶', t: 'hielo', c: 2, p: 115, o: 'uno', e: { debil: [.8, 2] }, r: 'Pega un 30 % menos', d: 'Hielo. Suele dejarlo débil 2 turnos.' },
   halcon: { cl: 'cazador', n: 'Ojo de halcón', i: '🦅', t: 'fisico', c: 3, p: 120, o: 'uno', cri: 1, r: 'Crítico seguro', d: 'Siempre es golpe crítico.' },
   estampida: { cl: 'cazador', n: 'Estampida', i: '🦬', t: 'natura', c: 7, p: 270, o: 'todos', ejer: 1, def: 1, r: 'Definitiva, a todos', d: 'Definitiva. Toda la manada a la vez.' },
-  corte: { cl: 'asesino', n: 'Corte sombrío', i: '🗡️', t: 'sombra', c: 0, p: 104, o: 'uno', marca: 1, roba: .32, r: 'Marca y te cura', d: 'Pone una marca (hasta 5) y te cura un poco.' },
-  mortal: { cl: 'asesino', n: 'Veneno mortal', i: '☠️', t: 'natura', c: 2, p: 70, o: 'uno', marca: 1, e: { veneno: [1, 4] }, r: 'Envenena 4 turnos', d: 'Naturaleza. Pierde mucha vida cada turno, y lo marca.' },
-  paso: { cl: 'asesino', n: 'Paso fantasmal', i: '👣', t: 'sombra', c: 2, p: 70, o: 'uno', marca: 1, yo: { esquiva: [1, 2] }, r: 'Esquivas 2 turnos', d: 'Pegas poco, pero esquivas casi todo 2 turnos.' },
-  ejecuta: { cl: 'asesino', n: 'Ejecución', i: '⚰️', t: 'fisico', c: 3, p: 90, o: 'uno', eje: 66, r: 'Gasta las marcas', d: 'Cuantas más marcas tenga, más daño. Las gasta todas.' },
+  corte: { cl: 'asesino', n: 'Corte sombrío', i: '🗡️', t: 'sombra', c: 0, p: 138, o: 'uno', marca: 1, roba: .32, r: 'Marca y te cura', d: 'Pone una marca (hasta 5) y te cura un poco.' },
+  mortal: { cl: 'asesino', n: 'Veneno mortal', i: '☠️', t: 'natura', c: 2, p: 95, o: 'uno', marca: 1, e: { veneno: [1, 4] }, r: 'Envenena 4 turnos', d: 'Naturaleza. Pierde mucha vida cada turno, y lo marca.' },
+  paso: { cl: 'asesino', n: 'Paso fantasmal', i: '👣', t: 'sombra', c: 2, p: 90, o: 'uno', marca: 1, yo: { esquiva: [1, 2] }, r: 'Esquivas 2 turnos', d: 'Pegas poco, pero esquivas casi todo 2 turnos.' },
+  ejecuta: { cl: 'asesino', n: 'Ejecución', i: '⚰️', t: 'fisico', c: 3, p: 90, o: 'uno', eje: 88, r: 'Gasta las marcas', d: 'Cuantas más marcas tenga, más daño. Las gasta todas.' },
   abanico: { cl: 'asesino', n: 'Abanico de cuchillas', i: '🔪', t: 'fisico', c: 3, p: 96, o: 'todos', marca: 1, r: 'A todos, y marca', d: 'Daña y marca a todos los enemigos.' },
-  filoluz: { cl: 'asesino', n: 'Daga de luz', i: '🌟', t: 'luz', c: 3, p: 170, o: 'uno', r: 'Golpe fuerte', d: 'Luz. Tu golpe fuerte contra las sombras.' },
+  filoluz: { cl: 'asesino', n: 'Daga de luz', i: '🌟', t: 'luz', c: 3, p: 195, o: 'uno', r: 'Golpe fuerte', d: 'Luz. Tu golpe fuerte contra las sombras.' },
   humo: { cl: 'asesino', n: 'Cortina de humo', i: '💨', t: 'sombra', c: 4, p: 0, o: 'equipo', e: { esquiva: [1, 1] }, r: 'El grupo esquiva', d: 'Todo el grupo esquiva casi todo un turno.' },
-  segador: { cl: 'asesino', n: 'Segador de almas', i: '💀', t: 'sombra', c: 7, p: 330, o: 'uno', eje: 20, def: 1, r: 'Definitiva', d: 'Definitiva. Aún peor si está marcado.' },
+  segador: { cl: 'asesino', n: 'Segador de almas', i: '💀', t: 'sombra', c: 7, p: 390, o: 'uno', eje: 30, def: 1, r: 'Definitiva', d: 'Definitiva. Aún peor si está marcado.' },
   basico: { n: 'Golpe básico', i: '👊', t: 'fisico', c: 0, p: 62, o: 'uno', r: 'Sin energía', d: 'Sin gastar energía. Sale si no llevas ninguna técnica gratis.' },
   // Manuales: los vende el entrenador y los aprende cualquiera. Un filo de cada elemento
   m_hielo: { n: 'Filo helado', i: '❄️', t: 'hielo', c: 2, p: 122, o: 'uno', oro: 70, r: 'Contra el fuego', d: 'Eficaz contra el fuego.' },
@@ -2731,7 +2757,7 @@ function empiezaActo(g) {
   pone1('cofre', T.filter(i => d[i] >= 2)); pone1('cofre', T.filter(i => d[i] >= 1)); if (N > 17) { pone1('elite', T.filter(i => d[i] >= max * .5)); pone1('cofre', T); } if (N > 24) { pone1('aldea', T.filter(i => d[i] >= 2)); pone1('elite', T.filter(i => d[i] >= 3)); }
   g.ini = ini; g.gua = gua; g.due = T.map(() => NADIE); g.tro = T.map(() => 0);
   daSecretas(g); vivos(g).forEach(k => { const j = g.j[k]; j.pos = ini; j.vi = vidaMax(j); j.es = {}; if (!(j.vic && j.vic.jefe)) j.vic = null; j.maes = 0; surtido(g, j); j.mtx = baraja(MANUAL.filter(h => !j.sab.includes(h))).slice(0, 3); });
-  const cam = g.camino || ''; delete g.mer; delete g.est; delete g.cruce; g.paso = 0; g.suc = cadaSuceso(g); g.cor9 = (g.ritmo ? 3 : 2) * (g.camino === 'corto' ? .5 : 1);
+  const cam = g.camino || ''; delete g.mer; delete g.est; delete g.cruce; vivos(g).forEach(k => { g.j[k].pat9 = 0; }); g.paso = 0; g.suc = cadaSuceso(g); g.cor9 = (g.ritmo ? 3 : 2) * (g.camino === 'corto' ? .5 : 1);
   if (cam === 'oro') ponMas(g, 'aldea', 1); if (cam === 'elite') ponMas(g, 'elite', 3); if (cam === 'paz') { ponMas(g, 'cofre', 2); vivos(g).forEach(k => { g.j[k].fra.vida++; }); }
   g.log = []; g.fin = plazo(g, EXPLORA[g.ritmo] * 60000); if (g.trai && g.trai.act === 0) { g.traiNo = (g.traiNo || []).concat(g.trai.k); delete g.trai; } ofrecePacto(g);
 }
@@ -2879,14 +2905,15 @@ function acabaBat(g, b) { // reparte premios o manda al campamento
   const c = g.cas[b.t], P = b.pat ? .75 : 1, dv = b.es.length > 2 && !b.maz ? 1.85 : b.es.length > 1 ? 1.35 : 1, xp = b.es.reduce((s, e) => s + (13 + 5.5 * e.l) * (e.eli ? 2.6 : 1) * (e.dor ? 2 : 1), 0) * P / dv, oro = b.es.reduce((s, e) => s + (7 + 3 * e.l) * (e.eli ? 3 : 1) * (e.dor ? 3 : 1), 0) * P / dv, eli = b.es.some(e => e.eli), maz = b.maz || 0, conq = !b.pat && !maz && !c.ok, doble = conq && (c.emb || c.cor) ? 2 : 1, xpC = doble * (g.camino === 'corto' ? 1.5 : 1), oroC = doble * (g.camino === 'oro' ? 1.4 : 1), mald = conq && c.mal;
   const top = Math.max(...vivos(g).map(k => g.j[k].nv));
   b.ks.forEach(k => {
-    const j = g.j[k], nue = [], x = Math.round(premio9(g) * xp * xpC * (j.nv < top - 1 ? 1.4 : 1) * (j.nv > NIVJ[g.acto - 1] ? .15 : 1)), // por encima del nivel del dragón, el mapa ya enseña poco
-      o = Math.round(premio9(g) * oro * oroC * OROR[g.ritmo] * (.9 + Math.random() * .2) * (1 + (reli(j, 'oro') + tit(j, 'oro') + (pas(j, 'rastro') ? 15 : 0)) / 100)); let it = null;
+    const j = g.j[k], nue = []; if (b.pat) j.pat9 = (j.pat9 || 0) + 1; const po = b.pat && j.pat9 > 3 ? .25 : 1, x = Math.round(premio9(g) * po * xp * xpC * (j.nv < top - 1 ? 1.4 : 1) * (j.nv > NIVJ[g.acto - 1] ? .15 : 1)), // por encima del nivel del dragón, el mapa ya enseña poco
+      o = Math.round(premio9(g) * po * oro * oroC * OROR[g.ritmo] * (.9 + Math.random() * .2) * (1 + (reli(j, 'oro') + tit(j, 'oro') + (pas(j, 'rastro') ? 15 : 0)) / 100)); let it = null;
     b.es.forEach(e => { const Z = ESPECIE[e.e]; suma2(j, e.e); suma2(j, 't_' + e.t); if (Z.b) suma2(j, 'bes'); if (e.eli) { suma2(j, 'eli'); if (b.ks.length < 2 && b.f <= 1) suma2(j, 'elisolo'); } if (e.dor) suma2(j, 'dor'); }); if (b.ks.length > 1) suma2(j, 'grupo'); if (j.vi > 0 && j.vi < vidaMax(j) * .12) suma2(j, 'filo'); if (!(b.vi0 || {})[k]) suma2(j, 'limpio'); j.car = Math.min(100, (j.car || 0) + 34);
     if (j.vi <= 0) j.vi = 1; j.es = {}; j.st.gan++; const sub = ganaXp(g, k, x, nue); j.m += o; j.st.oro = (j.st.oro || 0) + o;
-    if (Math.random() < (eli || mald || g.camino === 'sangre' ? 1 : .3) || b.es.some(e => e.dor)) { it = hazItem(j, Math.max(1, b.es[0].l), mald ? Math.max(3, rarezaAl(g.acto, 14)) : maz === 3 ? Math.max(3, rarezaAl(g.acto, 34)) : eli ? Math.max(1, rarezaAl(g.acto, 14)) : rarezaAl(g.acto)); guardaItem(j, it); }
-    if (Math.random() < .3) { const f = azar(Object.keys(FRASCO)); j.fra[f]++; nue.f = f; }
+    if (Math.random() < (eli || mald || g.camino === 'sangre' ? 1 : .3) * po || b.es.some(e => e.dor)) { it = hazItem(j, Math.max(1, b.es[0].l), mald ? Math.max(3, rarezaAl(g.acto, 14)) : maz === 3 ? Math.max(3, rarezaAl(g.acto, 34)) : eli ? Math.max(1, rarezaAl(g.acto, 14)) : rarezaAl(g.acto)); guardaItem(j, it); }
+    if (Math.random() < .3 * po) { const f = azar(Object.keys(FRASCO)); j.fra[f]++; nue.f = f; }
     activas(j).forEach(e => { j.col[e].w++; }); if (!maz || maz === 3) j.vi = Math.min(vidaMax(j), j.vi + Math.round(vidaMax(j) * .3));
     j.vic = { id: b.id + b.n, xp: x, oro: o, it, sub, ap: nue.slice(), f: nue.f, ev: b.ev, es: b.es, pres: b.es.slice().sort((a, z) => z.eli - a.eli || z.dor - a.dor).map(q => presa(j, q)).filter(Boolean) }; // un intento por cada enemigo vencido
+    const fg = b.es.map(e => sueltaFrag(j, e, po)).filter(Boolean); if (fg.length) j.vic.frag = fg;
     if (maz) j.vic.maz = maz; if (maz === 3) { j.pts++; suma2(j, 'maz'); revisaTitulos(g, k); }
     avanza(g, k, 'gana'); if (eli) avanza(g, k, 'elite'); if (b.ks.length > 1) avanza(g, k, 'ayuda'); if (conq) { avanza(g, k, 'conq'); j.st.conq++; }
     revisaTitulos(g, k); if (sub) cuentaLog(g, `⬆️ ${j.n} sube al nivel ${j.nv}.`, { son: 'monedas', cr: { k, sub: 1 } });
@@ -2897,8 +2924,21 @@ function acabaBat(g, b) { // reparte premios o manda al campamento
     vivos(g).forEach(q => { const j = g.j[q], m = j.mis2, quedan = m.x === 'conq' ? g.cas.filter(x => !x.ok && !segura(x) && x.q !== 'guarida').length >= m.n - m.v : posible(g, j, m.x); if (['cofre', 'elite', 'conq'].includes(m.x) && !quedan) nuevaMision(j, g); }); // si otro se ha llevado lo que pedía, cambia
   }
 }
+const rango11 = e => Math.min(5, Math.max(0, Math.floor((e.l - 1) / 6) + (e.eli ? 1 : 0) + (e.dor ? 1 : 0) + (e.mal ? 1 : 0) + (e.jm ? 1 : 0)));
+// ---- Fragmentos de alma: los consiguen quienes no pueden llevarse criaturas, y solo les sirven a quienes sí
+const USACRIA = ['necro', 'cazador', 'paladin'], MAXFRAG = 6, sirveA = (j, e) => !!j && USACRIA.includes(j.cl) && (j.cl !== 'cazador' || !!(ESPECIE[e].b || ESPECIE[e].jm)), precioF = f => 18 + 14 * f.r + (ESPECIE[f.e].jm ? 20 : 0), compradores = (g, k, f) => vivos(g).filter(q => q !== k && sirveA(g.j[q], f.e));
+const mejoraCon = (j, f) => !j.col[f.e] || j.col[f.e].r < f.r;
+function sueltaFrag(j, e, po) { // tras vencer a un enemigo
+  if (USACRIA.includes(j.cl) || ESPECIE[e.e].eco !== undefined || Math.random() > (e.jm || e.eli || e.dor ? .6 : .2) * po) return null;
+  const f = { i: Math.floor(Math.random() * 1e9), e: e.e, r: rango11(e) }; j.frag = (j.frag || []).concat(f); if (j.frag.length > MAXFRAG) j.frag.splice(j.frag.indexOf(j.frag.slice().sort((a, z) => a.r - z.r)[0]), 1); return j.frag.includes(f) ? f : null;
+}
+function pasaFrag(g, k, a, f, oro) { // de k a quien lo va a usar
+  const j = g.j[k], q = g.j[a]; j.frag = j.frag.filter(x => x.i !== f.i); q.m -= oro; j.m += oro; if (!oro) j.st.reg = (j.st.reg || 0) + 1; const p = { e: f.e, r: f.r }; ganaCria(g, a, p);
+  q.avi = { id: Date.now() + Math.random(), x: `🔷 ${oro ? `Compras a ${j.n}` : `${j.n} te regala`} el alma de ${ESPECIE[f.e].n}. Ya es tuya, rango ${RANGO[p.r2][0]}.` }; if (oro) j.avi = { id: Date.now() + Math.random(), x: `🔷 ${q.n} te compra el alma de ${ESPECIE[f.e].n} por ${oro} de oro.` };
+  cuentaLog(g, `🔷 ${j.n} ${oro ? 'vende' : 'regala'} a ${q.n} el alma de ${ESPECIE[f.e].n}.`, { son: 'hechizo' });
+}
 function presa(j, e) { // lo que la clase puede sacar del enemigo vencido
-  const E = ESPECIE[e.e]; if (!e || E.eco !== undefined) return null; const r = Math.min(5, Math.max(0, Math.floor((e.l - 1) / 6) + (e.eli ? 1 : 0) + (e.dor ? 1 : 0) + (e.mal ? 1 : 0) + (e.jm ? 1 : 0))), p = Math.round(Math.max(15, Math.min(95, (e.eli ? 45 : 62) + (e.ext ? 25 : 0) + (j.nv - e.l) * 4 + tit(j, 'presa') + (pas(j, 'rastro') ? 15 : 0))));
+  const E = ESPECIE[e.e]; if (!e || E.eco !== undefined) return null; const r = rango11(e), p = Math.round(Math.max(15, Math.min(95, (e.eli ? 45 : 62) + (e.ext ? 25 : 0) + (j.nv - e.l) * 4 + tit(j, 'presa') + (pas(j, 'rastro') ? 15 : 0))));
   if (j.cl === 'necro') return { e: e.e, r, p }; if (j.cl === 'cazador') return E.b || E.jm ? { e: e.e, r, p } : null; if (j.cl === 'paladin') return { e: e.e, r, p: Math.max(20, p - 12) };
   if (j.cl === 'asesino') return { e: e.e, r, p }; if (j.cl === 'gladia') return { e: e.e, r, p: Math.min(100, p + 25) }; const l = Object.keys(TIPO).filter(t => t !== 'fisico'), n = l.filter(t => !j.esen.includes(t)), t = E.t === 'fisico' ? azar(n.length ? n : l) : E.t; return { e: '_' + t, r, p: Math.min(100, p + 25), t };
 }
@@ -2906,12 +2946,15 @@ const presas = v => v ? v.pres || (v.pre ? [v.pre] : []) : [], falta9 = v => pre
 const cobraTodas = (g, k) => { while (falta9(g.j[k].vic).length && cobraPresa(g, k)); };
 function cobraPresa(g, k) { // la siguiente que quede por intentar
   const j = g.j[k], p = falta9(j.vic)[0]; if (!p) return false; const ok = Math.random() * 100 < p.p; p.res = ok ? 1 : 2; if (!ok) { if (p.dr) j.pts += 2; return true; }
-  const c = j.col[p.e], antes = c ? c.r : -1; if (c) { c.n++; c.r = Math.max(c.r, p.r, Math.min(5, Math.floor(c.n / 3) + (p.r > c.r ? 1 : 0))); } else j.col[p.e] = { r: p.r, n: 1, w: 0 };
+  ganaCria(g, k, p); return true;
+}
+function ganaCria(g, k, p) { // la pieza entra en la colección
+  const j = g.j[k], c = j.col[p.e], antes = c ? c.r : -1; if (c) { c.n++; c.r = Math.max(c.r, p.r, Math.min(5, Math.floor(c.n / 3) + (p.r > c.r ? 1 : 0))); } else j.col[p.e] = { r: p.r, n: 1, w: 0 };
   p.nue = !c; p.sube = !!c && j.col[p.e].r > antes; p.r2 = j.col[p.e].r; avanza(g, k, 'cole'); revisaTitulos(g, k);
   if (j.cl === 'hechi') { if (!j.esen.includes(p.t)) j.esen.push(p.t); if (j.par.length < 2 && !j.par.includes(p.t)) j.par.push(p.t); if (j.par.length < 2) j.par = j.esen.slice(0, 2); }
   else if (['necro', 'cazador', 'paladin'].includes(j.cl)) { if (!j.act.includes(p.e)) j.act.push(p.e); j.act.sort((a, z) => fuerzaCria(j, z) - fuerzaCria(j, a)); }
   if (j.cl === 'asesino') { const m = 'm_' + ESPECIE[p.e].t; if (HAB[m] && aprende(j, m)) p.ap = m; }
-  if (p.r2 >= 3 && (p.nue || p.sube)) cuentaLog(g, `${CLASE[j.cl].i} ${j.n} consigue ${ESPECIE[p.e] ? ESPECIE[p.e].n : 'una esencia de ' + TIPO[p.t][0].toLowerCase()}, rango ${RANGO[p.r2][0]}.`, { son: 'hechizo' }); return true;
+  if (p.r2 >= 3 && (p.nue || p.sube)) cuentaLog(g, `${CLASE[j.cl].i} ${j.n} consigue ${ESPECIE[p.e] ? ESPECIE[p.e].n : 'una esencia de ' + TIPO[p.t][0].toLowerCase()}, rango ${RANGO[p.r2][0]}.`, { son: 'hechizo' });
 }
 const fuerzaCria = (j, e) => j.col[e] ? (15 + 6 * fz9(j.col[e]) + 8 * etapa(j.col[e])) * realce(e) : 0;
 
@@ -2926,13 +2969,15 @@ const JEFE = [ // golpes: nombre, potencia, a cuántos (9 = todos), estado
   { mv: { zarpazo: ['Zarpazo', 135, 1, ['sangra', .4, 2]], cristal: ['Lluvia de cristal', 62, 9, ['sangra', .35, 2]], mirada: ['Mirada de piedra', 95, 2, ['aturde', .4, 1]], escudo: ['Piel de obsidiana', 0, 0], nuevo: ['Fragmentación', 76, 9, ['sangra', .6, 2]], carga: ['Fin de la leyenda', 0, 0] } }
 ];
 const FASE3 = ['Normal', 'Furia', 'Desesperado'];
-const KJEFE = [[1.66, 2.84, 3.19, 3.45, 3.77, 4.32, 5.52], [1.72, 3.0, 3.28, 3.88, 4.32, 4.95, 6.24]], KGOLPE = [4.3, 5.46, 6.33, 7.32, 8.18, 9.09, 11.25]; // ajuste de vida por capítulo y ritmo, medido con miles de campañas simuladas
-const vidaJefe = (g, n) => { const l = NIVJ[g.acto - 1]; return Math.round((26 + 11 * l) * 5.2 * (n * (1 + .035 * (n - 1))) * KJEFE[g.ritmo][g.acto - 1] * (.55 + .45 * RETO[g.reto][2])); };
+const KJEFE = [[1.66, 2.84, 3.19, 3.45, 3.77, 4.32, 5.52], [1.72, 3.0, 3.28, 3.88, 4.32, 4.95, 6.24]], KGOLPE = [4.1, 5.46, 6.33, 7.32, 8.18, 9.09, 11.25]; // ajuste de vida por capítulo y ritmo, medido con miles de campañas simuladas
+// Cuantos más sois, más fácil es levantaros unos a otros: el dragón compensa con algo más de vida y de fuerza
+const GRUPO = { a: [0, .385, .7, 1.02, 1.2, 1.33, 1.43, 1.53, 1.68, 1.85, 2.02], v: [0, 1, 1, 1.05, 1.1, 1.14, 1.17, 1.19, 1.21, 1.22, 1.23] }; // fuerza y vida del dragón según cuántos seáis
+const vidaJefe = (g, n) => { const l = NIVJ[g.acto - 1]; return Math.round((26 + 11 * l) * 5.2 * (n * (1 + .035 * (n - 1))) * KJEFE[g.ritmo][g.acto - 1] * GRUPO.v[Math.min(10, n)] * (.55 + .45 * RETO[g.reto][2])); };
 function empiezaDragon(g) {
   vivos(g).forEach(k => { if (g.j[k].vic && g.j[k].vic.jefe) cobraTodas(g, k); }); // si queda un alma sin intentar, se intenta sola
   const D = DRAGON[dra(g)], J = { l: NIVJ[g.acto - 1] }, ks = vivos(g), v = Math.round(vidaJefe(g, ks.length) * (1 + (secreto9(g) ? 0 : vidaCor(g)))); g.ba = {}; g.fase = 'dragon'; g.r++; g.log = []; g.hechos = {}; g.despierta = 0;
   ks.forEach(k => { const j = g.j[k]; delete j.hielo; j.pos = g.gua; j.vi = vidaMax(j); j.es = {}; j.en = Math.min(MAXENER, 4 + reli(j, 'energia') + (pas(j, 'chispa') ? 2 : 0)); j.vic = null; });
-  const e = { e: D.m3, n: D.n, t: D.t, l: J.l, v, m: v, a: (6.4 + 2 * J.l) * KGOLPE[g.acto - 1] * RETO[g.reto][2] * ([0, .39, .7][ks.length] || Math.min(1.24, .96 + .045 * (ks.length - 3))), d: 4 + 1.2 * J.l, s: 10 + J.l * .5, es: {}, mar: 0 };
+  const e = { e: D.m3, n: D.n, t: D.t, l: J.l, v, m: v, a: (6.4 + 2 * J.l) * KGOLPE[g.acto - 1] * RETO[g.reto][2] * Math.min(g.reto === 2 ? Math.max(1.45, .6 + .1 * ks.length) : 9, GRUPO.a[Math.min(10, ks.length)]), d: 4 + 1.2 * J.l, s: 10 + J.l * .5, es: {}, mar: 0 };
   g.dr = { tipo: dra(g), v, m: v, t: 1, el: D.t, b: { jefe: 1, t: g.gua, id: Date.now(), es: [e], ks: ks.slice(), ac: {}, n: 1, f: 1, ev: [], de: {}, dan: {}, fa: 0, par: { alas: { v: Math.round(v * .12), m: Math.round(v * .12) }, cola: { v: Math.round(v * .1), m: Math.round(v * .1) }, cabeza: { v: Math.round(v * .13), m: Math.round(v * .13) } }, mira: {}, hog: g.efh || null } }; if (g.efh && g.efh.vidaj) { const n = Math.round(v * Math.min(.3, g.efh.vidaj)); e.v -= n; g.dr.v = e.v; } if ((g.plus || {}).doble && D.m3 !== 'obsidiana') g.dr.b.t2 = azar(['fuego', 'hielo', 'rayo', 'natura', 'luz', 'sombra'].filter(t => t !== D.t)); delete g.efh; if (g.trai && g.trai.act === 1) g.trai.usos = 2;
   planea(g); g.fin = plazo(g, TIEMPO * 1000);
 }
@@ -3036,6 +3081,10 @@ const PIDE = {
   pacto: (g, k, x) => { const T = g.trai; if (!T || T.k !== k || T.act !== 0) return false; if (x === 'si') { T.act = 1; const j = g.j[k]; guardaItem(j, hazItem(j, j.nv + 2, 4)); j.m += 60 * g.acto; } else { g.traiNo = (g.traiNo || []).concat(k); delete g.trai; } return true; },
   sabota: (g, k, x) => { const T = g.trai, b = enBat(g, k); if (!T || T.k !== k || T.act !== 1 || !b || !b.jefe || b.fin || T.usos < 1 || b.sab || !['cura', 'drena'].includes(x)) return false; T.usos--; b.sab = x; return true; },
   duo: (g, k, q, to) => { q = +q; const b = enBat(g, k), j = g.j[k]; if (!b || b.fin || q === k || !b.ks.includes(q) || j.vi <= 0 || g.j[q].vi <= 0 || j.en < COSTEDUO || g.j[q].en < COSTEDUO) return false; const o = b.ac[q]; if (o && o.duo !== k) return false; b.ac[k] = { duo: q, to: to === null || to === undefined ? undefined : +to }; if (g.j[q].bot || !de(q)) b.ac[q] = { duo: k }; return true; },
+  regala: (g, k, i, a) => { const j = g.j[k], f = (j.frag || []).find(x => x.i === +i); if (g.fase === 'dragon' || !f || !compradores(g, k, f).includes(+a)) return false; pasaFrag(g, k, +a, f, 0); return true; },
+  ofreceF: (g, k, i, a) => { const j = g.j[k], f = (j.frag || []).find(x => x.i === +i), q = g.j[+a]; if (g.fase === 'dragon' || !f || !compradores(g, k, f).includes(+a) || q.of) return false; q.of = { k, i: f.i, e: f.e, r: f.r, m: precioF(f) }; return true; },
+  respF: (g, k, x) => { const q = g.j[k], o = q.of; if (!o) return false; const j = g.j[o.k], f = j && (j.frag || []).find(y => y.i === o.i); if (+x && f && q.m < o.m) return false; delete q.of; if (+x && f) pasaFrag(g, o.k, k, f, o.m); else if (j) j.avi = { id: Date.now() + Math.random(), x: `🔷 ${q.n} no quiere el alma de ${ESPECIE[o.e].n}.` }; return true; },
+  vendeF: (g, k, i) => { const j = g.j[k], f = (j.frag || []).find(x => x.i === +i); if (!f || !enTienda(g, k)) return false; j.frag = j.frag.filter(x => x !== f); j.m += Math.round(precioF(f) * .5); vivos(g).forEach(q => { const o = g.j[q].of; if (o && o.k === k && o.i === f.i) delete g.j[q].of; }); return true; },
   cubre: (g, k) => { const b = enBat(g, k), j = g.j[k]; if (!b || !b.jefe || b.fin || j.vi <= 0) return false; b.ac[k] = { cub: 1 }; return true; },
   libera: (g, k, q) => { q = +q; const b = enBat(g, k), j = g.j[k]; if (!b || b.fin || q === k || !b.ks.includes(q) || j.vi <= 0 || !g.j[q].es.raiz) return false; b.ac[k] = { lib: q }; return true; },
   escena: (g, k, x) => { x = +x; if (g.fase !== 'escena' || !g.esc || g.esc.r !== undefined || (x !== 0 && x !== 1)) return false; g.esc.v[k] = x; return true; },
@@ -3066,7 +3115,7 @@ function ia(g, k, b) {
   const c = l.find(h => HAB[h].cura && HAB[h].o !== 'yo'); if (c && p < .5) return { h: c, to: peor }; const cy = l.find(h => HAB[h].cura && HAB[h].o === 'yo'); if (cy && mio2 < .5) return { h: cy };
   if (b.carga || (b.av && b.av[0].m === 'fin')) { const s = l.find(h => HAB[h].o === 'equipo' && (HAB[h].e || {}).esquiva) || l.find(h => HAB[h].eq); if (s) return { h: s, to: 0 }; }
   const bu = l.find(h => (HAB[h].e || {}).bendito && HAB[h].o === 'equipo'); if (bu && al.length > 2 && !j.es.bendito && Math.random() < .5) return { h: bu };
-  const E = b.es.map((e, i) => i).filter(i => b.es[i].v > 0).sort((a, z) => b.es[a].v - b.es[z].v), at = l.filter(h => HAB[h].p || HAB[h].leg).map(h => { const e = b.es[E[0]], X = HAB[h], n = (X.leg ? Math.max(X.leg, activas(j).length) * 1.5 * (17 + 5 * Math.max(0, ...activas(j).map(x => j.col[x].r))) : potHab(j, h) * (X.veces || 1) * (X.cri ? 1.5 : 1)) * multHab(j, h, e) * (X.o === 'todos' ? Math.min(E.length, 2) : 1) + (X.eje || 0) * (e.mar || 0); return [n * (1 - (X.c > 3 && !b.jefe && e.v < e.m * .3 ? .5 : 0)) * (.85 + Math.random() * .3), h]; }).sort((x, y) => y[0] - x[0]);
+  const E = b.es.map((e, i) => i).filter(i => b.es[i].v > 0).sort((a, z) => b.es[a].v - b.es[z].v), at = l.filter(h => HAB[h].p || HAB[h].leg).map(h => { const e = b.es[E[0]], X = HAB[h], n = (X.leg ? Math.max(X.leg, activas(j).length) * 1.5 * (17 + 5 * Math.max(0, ...activas(j).map(x => j.col[x].r))) : potHab(j, h) * (X.veces || 1) * (X.cri ? 1.5 : 1)) * multHab(j, h, e) * (X.o === 'todos' ? Math.min(E.length, 2) : 1) + (X.eje || 0) * (e.mar || 0) * (1 + tit(j, 'eje') / 100); return [n * (X.eje > 50 && (e.mar || 0) < 4 && e.v > e.m * .12 ? .35 : 1) * (X.marca && X.c < 3 && (e.mar || 0) < 5 ? 1.35 : 1) * (1 - (X.c > 3 && !b.jefe && e.v < e.m * .3 ? .5 : 0)) * (.85 + Math.random() * .3), h]; }).sort((x, y) => y[0] - x[0]);
   return at.length ? { h: at[0][1], to: E[0] } : { h: 'basico', to: E[0] };
 }
 function botAnda(g, k) { // un paso de una máquina por el mapa
@@ -3075,8 +3124,9 @@ function botAnda(g, k) { // un paso de una máquina por el mapa
   const nuevas = j.sab.filter(h => HAB[h].cl && !j.hab.includes(h) && HAB[h].p > 0); if (nuevas.length) { const flojo = j.hab.filter(h => HAB[h].c > 0 && HAB[h].p > 0).sort((a, z) => HAB[a].p - HAB[z].p)[0]; if (flojo && HAB[nuevas[0]].p > HAB[flojo].p) j.hab[j.hab.indexOf(flojo)] = nuevas[0]; }
   const val = x => { const B = TITULO[x].b; return (B.dano || 0) * 1.5 + (B.todo || 0) * 2.5 + (B.drag || 0) * .6 + (B.vida || 0) + (B.def || 0) * .7 + (B.cria || 0) * .6 + (B.cura || 0) * .5 + (B.eje || 0) * .4 + (B.bes || 0) * .2 + (B.debil || 0) * .5; }; const mejorT = (j.tit || ['novato']).slice().sort((a, z) => val(z) - val(a))[0]; if (mejorT !== j.ti) PIDE.titulo(g, k, mejorT);
   j.inv.slice().forEach(it => { if (poder(conItem(j, it)) > poder(j)) PIDE.equipa(g, k, it.i); });
+  if (j.of) return PIDE.respF(g, k, mejoraCon(j, j.of) && j.m >= j.of.m * 1.5 ? 1 : 0); for (const f of (j.frag || []).slice()) { const q = compradores(g, k, f).filter(x => mejoraCon(g.j[x], f)).sort((a, z) => g.j[a].bot - g.j[z].bot)[0]; if (q !== undefined) return PIDE.regala(g, k, f.i, q); if (enTienda(g, k)) return PIDE.vendeF(g, k, f.i); }
   if (enTienda(g, k)) { let v = 0; j.inv.slice().forEach(it => PIDE.vende(g, k, it.i)); (j.tie || []).slice().sort((a, z) => (poder(conItem(j, z)) - poder(j)) / z.o - (poder(conItem(j, a)) - poder(j)) / a.o).forEach(it => { if (poder(conItem(j, it)) > poder(j) * 1.02 && PIDE.compra(g, k, it.i)) v = 1; }); while (j.fra.vida < 3 && PIDE.frasco(g, k, 'vida')) v = 1; if (v) return true; }
-  if (j.vi < vidaMax(j) * .5 && g.cas[j.pos].q !== 'guarida') { if (j.fra.vida > 1) return PIDE.fra(g, k, 'vida'); return PIDE.ir(g, k, g.ini) || true; }
+  if (j.vi < vidaMax(j) * .5 && g.cas[j.pos].q !== 'guarida') { if (j.fra.vida > 1) return PIDE.fra(g, k, 'vida'); if (PIDE.ir(g, k, g.ini)) return true; }
   if (g.despierta && Date.now() > g.fin - 100000) return PIDE.ir(g, k, g.gua) || false;
   if (j.m > 60 + 20 * j.nv && !enTienda(g, k) && Math.random() < .5) { const s = g.cas.map((c, i) => i).filter(i => (g.cas[i].q === 'aldea' || g.cas[i].q === 'camp') && ruta(g, j.pos, i)); if (s.length) return PIDE.ir(g, k, azar(s)); }
   const l = g.cas.map((c, i) => i).filter(i => !g.cas[i].ok && g.cas[i].q !== 'guarida' && (g.cas[i].l <= j.nv + 2 || (g.ba[i] && g.ba[i].ks.length < 3)) && ruta(g, j.pos, i)).sort((a, z) => g.cas[a].l - g.cas[z].l + (Math.random() - .5) * 3 - (g.cas[a].q === 'elite' ? -2 : 0));
@@ -3107,7 +3157,7 @@ function tickRpg(g) { // cada 300 ms: peticiones, combates y máquinas
   return toca;
 }
 // Lo que cada móvil recibe: de los demás, solo lo que se ve
-function recorta(g, k) { if (g.modo !== 'dragon' || !g.j[k] || !g.j[k].cl) return; g.j.forEach((j, i) => { if (j && i !== k) ['inv', 'tie', 'mtx', 'sab', 'mis2', 'pen', 'fra', 'vic', 'eq', 'me', 'tr', 'cu', 'tit', 'sec'].forEach(x => { if (x === 'eq') { j.vmx = vidaMax(j); j.eq = {}; } else delete j[x]; }); }); if (g.fase === 'mapa') g.log = []; if (g.trai && g.trai.k !== k && !g.gana) delete g.trai; if (g.hog && g.hog.a) { const m = g.hog.a[k]; g.hog = Object.assign({}, g.hog, { n9: Object.keys(g.hog.a).length, a: m === undefined ? {} : { [k]: m } }); } if (g.dr && g.dr.b && (g.plus || {}).niebla && !g.gana) g.dr = Object.assign({}, g.dr, { b: Object.assign({}, g.dr.b, { av: null }) }); if (g.dr && g.dr.b && g.dr.b.sab) g.dr = Object.assign({}, g.dr, { b: Object.assign({}, g.dr.b, { sab: undefined }) }); }
+function recorta(g, k) { if (g.modo !== 'dragon' || !g.j[k] || !g.j[k].cl) return; g.j.forEach((j, i) => { if (j && i !== k && j.of) j.of9 = j.of.k === k ? j.of.i : -1; if (j && i !== k) ['inv', 'tie', 'mtx', 'sab', 'mis2', 'pen', 'fra', 'vic', 'eq', 'me', 'tr', 'cu', 'tit', 'sec', 'frag', 'of'].forEach(x => { if (x === 'eq') { j.vmx = vidaMax(j); j.eq = {}; } else delete j[x]; }); }); if (g.fase === 'mapa') g.log = []; if (g.trai && g.trai.k !== k && !g.gana) delete g.trai; if (g.hog && g.hog.a) { const m = g.hog.a[k]; g.hog = Object.assign({}, g.hog, { n9: Object.keys(g.hog.a).length, a: m === undefined ? {} : { [k]: m } }); } if (g.dr && g.dr.b && (g.plus || {}).niebla && !g.gana) g.dr = Object.assign({}, g.dr, { b: Object.assign({}, g.dr.b, { av: null }) }); if (g.dr && g.dr.b && g.dr.b.sab) g.dr = Object.assign({}, g.dr, { b: Object.assign({}, g.dr.b, { sab: undefined }) }); }
 
 // Marcador de la noche: partidas ganadas por cada persona, guardado en el iPad. Se borra solo tras 12 horas sin jugar
 const marcador = () => { try { const v = JSON.parse(localStorage.getItem('rey-noche')); if (v && Date.now() - v.t < 12 * 3600000) return v; } catch (e) {} return { t: 0, p: 0, n: 0, x: {} }; };
@@ -4114,6 +4164,12 @@ function pasoGuia(g, k) {
   return reclutas() || plan.ord.length ? 3 : ui.sel !== null && g.due[ui.sel] === k ? 2 : 1;
 }
 const guia = n => `<div class="t guia f"><span class="crece"><b>${n} de 3.</b> ${['', 'Toca un territorio de tu color', 'Compra tropas con el botón +', 'Pulsa Enviar órdenes. Antes puedes atacar'][n]}</span><button data-a="saltaGuia">Saltar</button></div>`;
+// Mapa grande: el panel se queda en una tira. Se recuerda en cada móvil
+const granM = () => { if (ui.gran === undefined) try { ui.gran = !!localStorage.getItem('rey-gran'); } catch (e) { ui.gran = false; } return ui.gran; };
+function barraMapa(g, k) {
+  const s = ui.sel, hay = s !== null && s !== undefined, d = hay ? g.due[s] : k;
+  return `<div class="f barram">${hay && d === NADIE ? '' : escudo(d)}<div class="crece"><h2>${hay ? LUGAR[s] : 'Mapa grande'}</h2><small>${hay ? `${d === k ? 'Tuyo' : d === NADIE ? 'Sin dueño' : 'De ' + nom(d)}, ${g.tro[s]} tropas` : 'Toca un territorio'}</small></div>${bot(enviado(g) ? 'Ver panel' : 'Dar órdenes', 'gran', '', 1)}</div>`;
+}
 function pagMapa(g, k) {
   const s = ui.sel, j = g.j[k], n = pasoGuia(g, k);
   let h = '';
@@ -4362,7 +4418,8 @@ function pintaMovil(g) {
     pintaMapa(document.querySelector('#mapa svg'), g, Object.assign(loDelMapa(g, k), { sos: sospechosos(g, g.j[k]) }));
     if (ui.centra) { ui.centra = false; const t = tierras(g, k)[0]; if (t !== undefined) { acerca(1); $('mapa').scrollLeft = CENTRO[t][0] - 190; $('mapa').scrollTop = CENTRO[t][1] - 130; } }
   }
-  pag.innerHTML = { Mapa: pagMapa, Cartas: pagCartas, Tratos: pagTratos, Pistas: pagPistas, Bromas: pagBromas, Clase: pagClase }[ui.tab](g, k);
+  $('movil').classList.remove('mapc'); const gr9 = ui.tab === 'Mapa' && granM() && !conMapaAparte() && !g.j[k].fan && ui.busca === null && !ui.obra && !(ui.desde !== null && ui.dest !== null); $('gran').classList.toggle('si', gr9); $('movil').classList.toggle('mgran', gr9);
+  pag.innerHTML = gr9 && ui.desde === null && ui.carta === null ? barraMapa(g, k) : { Mapa: pagMapa, Cartas: pagCartas, Tratos: pagTratos, Pistas: pagPistas, Bromas: pagBromas, Clase: pagClase }[ui.tab](g, k);
   if (conMapaAparte()) {
     const o = JSON.stringify(loDelMapa(g, k));
     if (o !== ui.dicho) { ui.dicho = o; P.directo(JSON.parse(o)); }
@@ -4405,7 +4462,8 @@ function acerca(z, px, py) {
 {
   const c = $('mapa'), s = c.querySelector('svg');
   s.offsetL = () => Math.max(0, (c.clientWidth - 772 * zoom) / 2); s.offsetT = () => 0;
-  $('zoom').addEventListener('click', e => { const b = e.target.closest('button'); if (b) acerca(b.id === 'todo' ? 0 : zoom * (b.id === 'mas' ? 1.35 : 1 / 1.35)); });
+  $('gran').innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  $('zoom').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'gran') { TOCA.gran(); pintaMovil(leer()); return; } if (b) acerca(b.id === 'todo' ? 0 : zoom * (b.id === 'mas' ? 1.35 : 1 / 1.35)); });
   let d0 = 0, z0 = 1;
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   c.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = zoom; } }, { passive: true });
@@ -4448,6 +4506,7 @@ const TOCA = {
     if (!VECINO[ui.desde].includes(x)) { ui.msg = 'No es vecino.'; return; }
     ui.dest = x; ui.c = quedan(g, ui.desde);
   },
+  gran: () => { ui.gran = !granM(); try { localStorage.setItem('rey-gran', ui.gran ? 1 : ''); } catch (e) {} },
   cancelar: () => { ui.desde = ui.dest = ui.carta = null; },
   obra: (g, k, x) => { ui.obra = !!x; },
   obraE: (g, k, x) => { const [t, e] = x.split(','); plan.obra = plan.obra && plan.obra.t === +t && plan.obra.e === e ? null : { t: +t, e }; ui.obra = false; if (plan.obra) ui.msg = `${EDIFICIO[e][0]} en obras. No gasta orden.`; },
@@ -4840,6 +4899,7 @@ function pagVictoria(g, k) {
   h += HB;
   if (v.ap && v.ap.length) h += v.ap.map(x => `<div class="t apre"><small>Habilidad nueva</small><h2>${TIPO[HAB[x].t][2]} ${HAB[x].n}</h2><p>${HAB[x].d}</p></div>`).join('');
   if (v.tit) h += v.tit.map(x => { const T = TITULO[x]; return `<div class="t titn ${T.h ? 'ocu' : ''}"><small>${T.h ? '🔮 ¡Título oculto descubierto!' : 'Título nuevo'}</small><h2>${T.i} ${T.n}</h2><p>${T.d}</p>${j.ti === x ? '<b>Lo llevas puesto</b>' : bot('Ponérmelo', 'tituloC', x, 1)}</div>`; }).join('');
+  (v.frag || []).forEach(f => { const C2 = compradores(g, k, f); h += `<div class="t f presa frag12">${cara(f.e, 'med')}<div class="crece"><small>🔷 Fragmento de alma</small><b>${ESPECIE[f.e].n} ${rango(f.r)}</b><small>${C2.length ? `Le sirve a ${lista(C2.map(q => g.j[q].n))}. Dáselo desde tu Mochila.` : 'Nadie del grupo lo puede usar. Véndelo en la tienda.'}</small></div></div>`; });
   if (v.maz && v.maz < 3) h += `<div class="t negra"><b>🕳️ Te queda un ${Math.round(j.vi / vidaMax(j) * 100)} % de vida</b><small>Aquí no te curas. Puedes bajar a la sala ${v.maz + 1} o irte con lo que has ganado.</small></div>`; if (v.maz === 3) h += '<div class="t apre"><small>Premio de la mazmorra</small><h2>+1 punto de habilidad</h2></div>';
   if (v.sec) h += `<div class="t apre"><small>🤫 Misión secreta cumplida</small><h2>${v.sec.t}</h2><p>+${v.sec.o} de oro y 1 punto de habilidad</p></div>`;
   if (v.esp && !(presas(v)[0] || {}).dr) h += `<div class="t apre"><small>Premio de tu clase</small><h2>${CLASE[j.cl].i} ${v.esp}</h2></div>`;
@@ -4872,15 +4932,16 @@ const pagEscena = (g, k) => { const E = g.esc, S = ESCENA[E.d], v = E.v[k], O = 
 const pagHoguera = (g, k) => { const v = g.hog.v[k], a = g.hog.a[k], D = DRAGON[dra(g)], gente = vivos(g).filter(q => q !== k && !g.j[q].bot); return `<div class="t negra f">${cara(D.m3, 'med')}<div class="crece"><small>Última noche antes del combate</small><h1>La hoguera</h1><small>${D.n}, ${TIPO[D.t][2]} ${TIPO[D.t][0].toLowerCase()}. Débil a ${debilA(D.t)}</small></div></div>${cartaSec(g, k, 1)}<h2>¿Qué preparas para el grupo?</h2>${Object.keys(HOGAR).map(x => { const n = Object.values(g.hog.v).filter(y => y === x).length; return `<button data-a="hogarC" data-x="${x}" class="camino9 f ${v === x ? 'si' : ''}"><i>${HOGAR[x][1]}</i><span class="crece"><b>${HOGAR[x][0]}</b><small>${HOGAR[x][2]}</small></span><b>${n || ''}</b></button>`; }).join('')}<small>Cuantos más elijáis lo mismo, más fuerte es.</small>${g.contrai && !g.descub && gente.length > 1 ? `<h2>¿Sospechas de alguien?</h2><small>Puede que haya un traidor… o no. Si más de la mitad acusáis a la misma persona y acertáis, ganáis un corazón. Si es inocente, pegáis menos en este combate.</small><div class="g c2">${gente.map(q => bot(`${a === q ? '👉 ' : ''}${g.j[q].n}`, 'acusaC', q, a === q)).join('')}${bot('A nadie', 'acusaC', k, a === undefined)}</div>` : ''}${g.trai && g.trai.k === k && g.trai.act === 1 ? pactoC9(g, k) : ''}`; };
 const pagCruce = (g, k) => { const v = g.cruce.v[k]; return `<div class="t negra"><small>Capítulo ${g.acto} superado</small><h1>El cruce</h1><p>¿Por dónde seguís? Gana el camino más votado.</p></div>${g.cruce.op.map(x => { const C = CAMINO[x], n = Object.values(g.cruce.v).filter(y => y === x).length; return `<button data-a="caminoC" data-x="${x}" class="camino9 f ${v === x ? 'si' : ''}"><i>${C[1]}</i><span class="crece"><b>${C[0]}</b><small>${C[2]}</small></span><b>${n || ''}</b></button>`; }).join('')}<small>${v ? 'Puedes cambiar tu voto hasta que votéis todos.' : 'Si nadie vota, sale uno al azar.'}</small>`; };
 function pagMapaC(g, k) {
-  const j = g.j[k], pos = j.pos, s = ui.sel !== null && ui.sel !== undefined && ui.sel !== pos ? ui.sel : pos, c = g.cas[s], D = DRAGON[dra(g)]; let h = pactoC9(g, k) + (j.avi && j.avi.id !== ui.aviV ? `<div class="t aviso2" data-a="aviV">${j.avi.x}</div>` : '');
+  const j = g.j[k], pos = j.pos, s = ui.sel !== null && ui.sel !== undefined && ui.sel !== pos ? ui.sel : pos, c = g.cas[s], D = DRAGON[dra(g)]; let h = ofertaC(g, k) + pactoC9(g, k) + (j.avi && j.avi.id !== ui.aviV ? `<div class="t aviso2" data-a="aviV">${j.avi.x}</div>` : '');
   if (s === pos) {
     h += `<div class="f sitio_c"><i class="ico">${CASILLA[c.q][1]}</i><div class="crece"><h2>${LUGAR[pos]}</h2><small>${c.q === 'guarida' ? `Guarida de ${nomDr(g)}. ${enPie(g).filter(q => g.j[q].pos === g.gua).length} de ${vivos(g).length} listos` : segura(c) ? { camp: (g.plus || {}).tienda ? 'Campamento. Aquí te curas' : 'Campamento. Aquí te curas y compras', aldea: (g.plus || {}).tienda ? 'Aldea. Aquí te curas' : 'Aldea. Aquí te curas y compras', maz: c.hecha ? 'Mazmorra ya limpia' : `Mazmorra, sala ${c.sala || 1} de 3`, maestro: 'El entrenador enseña técnicas', fuente: 'La fuente te cura' }[c.q] : 'Casilla conquistada'}</small></div></div>`;
-    h += c.q === 'guarida' ? `<div class="t negra"><b>El combate empieza cuando estéis todos</b><small>No hay prisa: si os falta nivel, puedes volver al mapa.${corruptas(g) ? ` Hay ${casCor(g)}: el dragón tiene un ${Math.round(vidaCor(g) * 100)} % más de vida.` : ''}</small></div>` : c.q === 'maz' && !c.hecha ? `<div class="t negra f">${cara(JEFEMAZ[g.acto - 1], 'med')}<div class="crece"><b>${ESPECIE[JEFEMAZ[g.acto - 1]].n}</b><small>${TIPO[ESPECIE[JEFEMAZ[g.acto - 1]].t][2]} Débil a ${debilA(ESPECIE[JEFEMAZ[g.acto - 1]].t)}. Espera en la sala 3.</small></div></div><small>Tres combates seguidos sin curarte. Mejor en grupo. Si os vais todos, vuelve a empezar.${c.sala > 1 ? ` Vida: ${j.vi} de ${vidaMax(j)}.` : ''}</small>${fin(g.ba[pos] ? `Ayudar a ${lista(g.ba[pos].ks.map(q => g.j[q].n))}` : c.sala > 1 ? `Bajar a la sala ${c.sala}` : 'Entrar en la mazmorra', 'mazC')}` : `<div class="g c2">${enTienda(g, k) ? bot('🛒 Entrar en la tienda', 'tabC', 'Mochila', 1) : enMaestro(g, k) ? bot('🎓 Ver al entrenador', 'tabC', 'Técnicas', 1) : segura(c) ? '' : bot(`⚔️ Buscar pelea`, 'cazar', '', 1)}${j.vi < vidaMax(j) && j.fra.vida ? bot(`🧪 Poción (${j.fra.vida})`, 'usaF', 'vida') : ''}</div><small>Toca una casilla vecina para moverte.</small>` + cartaSec(g, k);
+    h += c.q === 'guarida' ? `<div class="t negra"><b>El combate empieza cuando estéis todos</b><small>No hay prisa: si os falta nivel, puedes volver al mapa.${corruptas(g) ? ` Hay ${casCor(g)}: el dragón tiene un ${Math.round(vidaCor(g) * 100)} % más de vida.` : ''}</small></div>` : c.q === 'maz' && !c.hecha ? `<div class="t negra f">${cara(JEFEMAZ[g.acto - 1], 'med')}<div class="crece"><b>${ESPECIE[JEFEMAZ[g.acto - 1]].n}</b><small>${TIPO[ESPECIE[JEFEMAZ[g.acto - 1]].t][2]} Débil a ${debilA(ESPECIE[JEFEMAZ[g.acto - 1]].t)}. Espera en la sala 3.</small></div></div><small>Tres combates seguidos sin curarte. Mejor en grupo. Si os vais todos, vuelve a empezar.${c.sala > 1 ? ` Vida: ${j.vi} de ${vidaMax(j)}.` : ''}</small>${fin(g.ba[pos] ? `Ayudar a ${lista(g.ba[pos].ks.map(q => g.j[q].n))}` : c.sala > 1 ? `Bajar a la sala ${c.sala}` : 'Entrar en la mazmorra', 'mazC')}` : `<div class="g c2">${enTienda(g, k) ? bot('🛒 Entrar en la tienda', 'tabC', 'Mochila', 1) : enMaestro(g, k) ? bot('🎓 Ver al entrenador', 'tabC', 'Técnicas', 1) : segura(c) ? '' : bot((j.pat9 || 0) > 2 ? '⚔️ Pelea, poco premio' : '⚔️ Buscar pelea', 'cazar', '', 1)}${j.vi < vidaMax(j) && j.fra.vida ? bot(`🧪 Poción (${j.fra.vida})`, 'usaF', 'vida') : ''}</div>${g.acto === 1 && !j.st.conq ? '<small>Toca una casilla vecina para moverte.</small>' : ''}`;
   } else {
     const va = ruta(g, pos, s), pel = g.ba[s], E = c.e && !c.ok ? ESPECIE[c.e] : null;
     h += `<div class="f sitio_c">${E ? cara(c.e, 'med') : `<i class="ico">${CASILLA[c.q][1]}</i>`}<div class="crece"><h2>${LUGAR[s]}</h2>${E ? `<div>${c.q === 'elite' ? '💀 ' : ''}<b>${E.n}</b> nivel ${c.l} ${chipT(E.t)}</div><small>Débil a ${debilA(E.t)}${c.cor ? `. 🟣 Corrupta: mucho más dura, doble de oro y experiencia${c.q === 'aldea' ? '. Si la liberas, vuelve la tienda' : ''}` : c.mal ? '. ☠️ Maldita: más fuerte, objeto épico y un rango más' : c.emb ? '. ❗ Emboscada: doble de oro y experiencia' : c.q === 'cofre' ? '. Guarda un cofre' : c.q === 'elite' ? '. Élite: mejor en grupo' : ''}</small>` : `<small>${c.q === 'guarida' ? `Aquí duerme ${nomDr(g)}, nivel ${NIVJ[g.acto - 1]}. Id preparados.` : (g.plus || {}).tienda && marcaCas(g, s) === '🧙' ? 'Mercader ambulante: hoy no vende' : marcaCas(g, s) === '🧙' ? 'Mercader ambulante: un 25 % más barato' : marcaCas(g, s) === '🌠' ? '¡La estrella! El primero que llegue se la lleva' : CASILLA[c.q][0] === 'Enemigos' ? 'Conquistada' : CASILLA[c.q][0]}</small>`}</div></div>${va ? fin(c.q === 'guarida' ? 'Entrar en la guarida' : E ? (pel ? `Ayudar a ${lista(pel.ks.map(q => g.j[q].n))}` : 'Luchar por la casilla') : 'Ir', 'ir') : '<div class="t"><b>Aún no llegas</b><br><small>Conquista primero las casillas de en medio.</small></div>'}`;
     if (E && c.l > j.nv + 2) h += '<small class="ojo">⚠️ Te saca varios niveles.</small>';
   }
+  h = h.replace('<div class="g c2"></div>', ''); if (!/t negra|Aún no llegas/.test(h) && /<button/.test(h.split('sitio_c')[1] || '')) h = h.replace('sitio_c"', 'sitio_c tira11"'); // casilla y botón, en una sola fila
   return h;
 }
 // ---- Héroe, técnicas, colección y mochila
@@ -4895,7 +4956,7 @@ function pagHeroe(g, k) {
   if (ui.vtit) return pagTitulos(g, k);
   const j = g.j[k], C = CLASE[j.cl], a = atri(j), E = ESTILO[j.cl], m = j.mis2;
   return `<div>${cartaClase(j.cl, { nom: j.n, sub: j.nv >= 25 ? C.ev2 : j.nv >= 10 ? C.ev : C.n, nv: j.nv, ps: vidaMax(j), pie: `<div class="bv xp"><i style="width:${j.nv >= MAXNIV ? 100 : j.xp / faltaXp(j.nv) * 100}%"></i></div><p class="lema">${j.nv >= MAXNIV ? 'Nivel máximo' : `${j.xp} de ${faltaXp(j.nv)} de experiencia`}</p>` })}</div>
-  <button data-a="verTit" data-x="1" class="f tact"><i>${TITULO[j.ti || 'novato'].i}</i><span class="crece"><small>Tu título</small><b>${TITULO[j.ti || 'novato'].n}</b><small>${TITULO[j.ti || 'novato'].d}</small></span><b>Cambiar ›</b></button>
+  <button data-a="verTit" data-x="1" class="f tact"><i>${TITULO[j.ti || 'novato'].i}</i><span class="crece"><small>Tu título</small><b>${TITULO[j.ti || 'novato'].n}</b><small>${TITULO[j.ti || 'novato'].d}</small></span><b>Cambiar ›</b></button>${cartaSec(g, k)}
   <div class="g c2 atrs">${Object.keys(ATR).map(x => `<div class="t f"><i>${ATR[x][1]}</i><span class="crece">${ATR[x][0]}</span><b>${a[x]}${x === 'crit' ? ' %' : ''}</b></div>`).join('')}<div class="t f oscuro"><i>💪</i><span class="crece">Poder</span><b>${poder(j)}</b></div></div>
   ${E ? `<h2>${j.cl === 'gladia' ? 'Estilo de lucha' : 'Juramento'}</h2>${j.nv < 3 ? '<small>Se elige al nivel 3.</small>' : `<div class="g c2">${Object.keys(E).map(x => `<button data-a="estiloC" data-x="${x}" class="esti ${j.est === x ? 'si' : ''}"><i>${E[x][1]}</i><b>${E[x][0]}</b><small>${E[x][2]}</small></button>`).join('')}</div>`}` : ''}
   <h2>Tu misión secreta</h2><div class="t f"><i class="ico">📜</i><div class="crece"><b>${MISION2[m.x][0].replace('%n', m.n)}</b><div class="bv"><i style="width:${m.v / m.n * 100}%;background:#ffb01f"></i></div><small>${m.v} de ${m.n}. Premio: ${20 + 15 * g.acto} de oro y experiencia</small></div></div>
@@ -4918,6 +4979,12 @@ function pagColeccion(g, k) {
   const l = Object.keys(ESPECIE).filter(e => (j.cl !== 'cazador' || ESPECIE[e].b || ESPECIE[e].jm || ESPECIE[e].eco !== undefined)), tengo = l.filter(e => j.col[e]), act = activas(j), usa = ['necro', 'cazador', 'paladin'].includes(j.cl);
   return `<div class="t negra"><h1>${C[0]}</h1><p>${{ necro: maxAct(j) > 1 ? `Hasta ${maxAct(j)} sombras activas. Cada una ataca una vez después de cada golpe tuyo. Las demás no luchan.` : 'Tu sombra activa ataca una vez después de cada golpe tuyo. Al nivel 5 podrás llevar dos.', cazador: `${['Un compañero ataca', 'Dos compañeros atacan', 'Tres compañeros atacan'][maxAct(j) - 1]} contigo. Evoluciona a los 5 y a los 12 combates.`, paladin: `${['Un guardián reduce', 'Dos guardianes reducen', 'Tres guardianes reducen'][maxAct(j) - 1]} el daño que recibe todo el grupo.`, gladia: 'Cada trofeo te da ataque para siempre. Los de élite, más.', asesino: 'Cada víctima distinta te da crítico, y puede enseñarte su técnica.' }[j.cl]}</p><small>${tengo.length} de ${l.length}</small></div><div class="g c2 cole">${tengo.concat(l.filter(e => !j.col[e])).map(e => { const c = j.col[e]; if (!c) return `<div class="t cria no">${cara(e, 'med')}<b>¿…?</b></div>`; const a = act.includes(e); return `<button data-a="${usa ? 'activaC' : ''}" data-x="${e}" class="cria ${a ? 'si' : ''}">${cara(e, 'med')}${rango(c.r)}<b>${usa ? nomCria(e, c) : ESPECIE[e].n}</b><small>${RANGO[c.r][1]}${j.cl === 'cazador' ? `, ${c.w} combate${c.w === 1 ? '' : 's'}` : c.n > 1 ? `, ×${c.n}` : ''}</small>${usa ? `<small>${a ? '✓ Activo' : 'Tocar para activar'}</small>` : ''}</button>`; }).join('')}</div>`;
 }
+// Fragmentos de alma: se regalan o se venden a quien los pueda usar
+function fragC(g, k, T2) {
+  const j = g.j[k], l = (j.frag || []).slice().sort((a, z) => z.r - a.r); if (!l.length) return ''; if (ui.frg === undefined || (ui.frg !== null && !l.some(f => f.i === ui.frg))) ui.frg = l.length === 1 ? l[0].i : null;
+  return `<h2>Fragmentos de alma (${l.length} de ${MAXFRAG})</h2>${l.map(f => { const C = compradores(g, k, f), ab = ui.frg === f.i; return `<div class="t frag12"><button class="f" data-a="frgC" data-x="${f.i}">${cara(f.e, 'med')}<span class="crece"><b>${ESPECIE[f.e].n} ${rango(f.r)}</b><small>${C.length ? (ab ? '¿Para quién?' : 'Toca para regalarlo o venderlo') : 'Nadie del grupo lo puede usar'}</small></span></button>${ab ? C.map(q => { const o = g.j[q].of9; return `<div class="para12"><b>${g.j[q].n}</b>${bot('Regalar', 'regalaC', f.i + ':' + q, 1)}${o ? bot(o === f.i ? 'Esperando…' : 'Tiene otra oferta', '', '', 0, 1) : bot(`Vender 🪙 ${precioF(f)}`, 'ofreceC', f.i + ':' + q)}</div>`; }).join('') : ''}${(ab || !C.length) && T2 ? bot(`Vender en la tienda 🪙 ${Math.round(precioF(f) * .5)}`, 'vendeFC', f.i) : ''}</div>`; }).join('')}`;
+}
+const ofertaC = (g, k) => { const j = g.j[k], o = j.of; if (!o || g.fase === 'dragon' || !g.j[o.k]) return ''; const c = j.col[o.e]; return `<div class="t ofer12"><div class="f">${cara(o.e, 'med')}<div class="crece"><small>🔷 ${g.j[o.k].n} te vende un alma</small><b>${ESPECIE[o.e].n} ${rango(o.r)}</b><small>${c ? (c.r < o.r ? `La tuya es ${RANGO[c.r][0]}: subiría a ${RANGO[o.r][0]}` : 'Ya la tienes igual o mejor') : 'No la tienes'}. Tu oro: ${j.m}</small></div></div><div class="g c2">${bot(`Comprar 🪙 ${o.m}`, 'respC', 1, 1, j.m < o.m)}${bot('No, gracias', 'respC', 0)}</div></div>`; };
 function pagMochila(g, k) {
   const j = g.j[k], T2 = enTienda(g, k), v = ui.hueco; let h = '';
   if (T2) h += `<div class="t negra f"><span class="merca">🧙‍♂️</span><div class="crece"><h1>${conMer(g, k) ? 'El mercader' : 'La tienda'}</h1><small>${conMer(g, k) ? 'Todo el equipo, un 25 % más barato. ' : ''}Tienes ${j.m} de oro. En verde, lo que ganas.</small></div></div><div class="g c3 saco">${Object.keys(FRASCO).map(f => `<button data-a="frascoC" data-x="${f}" ${j.m < FRASCO[f][2] ? 'disabled' : ''}><i>${FRASCO[f][1]}</i><b>${FRASCO[f][0]}</b><small>${FRASCO[f][3]}</small><b>🪙 ${FRASCO[f][2]}</b></button>`).join('')}</div>${(j.tie || []).map(it => fichaItem(j, it, bot(`🪙 ${pvp(g, k, it)}`, 'compraC', it.i, 1, j.m < pvp(g, k, it)))).join('')}${bot(`Ver otras cosas (🪙 ${10 + 2 * j.nv})`, 'otrasC', '', 0, j.m < 10 + 2 * j.nv)}`;
@@ -4925,6 +4992,7 @@ function pagMochila(g, k) {
   if (v !== undefined && v !== null && j.eq[v]) h += fichaItem(j, j.eq[v], '<b>Puesto</b>', 1);
   const l = j.inv.filter(it => v === undefined || v === null || it.s === v).sort((a, b) => (b.i === j.forj) - (a.i === j.forj) || poder(conItem(j, b)) - poder(conItem(j, a)));
   const fg = [0, 1, 2, 3, 4].map(q => [q, j.inv.filter(x => x.r === q).sort((a, b) => a.o - b.o).slice(0, 3)]).filter(x => x[1].length === 3); h += `<div class="t forja9"><b>🔨 El herrero</b><small>${fg.length ? 'Funde tres objetos de la misma rareza y sale uno mejor. Siempre coge los tres que menos valen.' : 'Junta tres objetos de la misma rareza en la mochila y te dará uno mejor.'}</small>${fg.map(([q, l3]) => `<div class="g"><small>${l3.map(x => x.n).join(' + ')}</small>${bot(`Fundir: ${RAREZA[q][0].toLowerCase()} → ${RAREZA[q + 1][0].toLowerCase()}`, 'forjaC', q, 1)}</div>`).join('')}</div>`;
+  h += fragC(g, k, T2);
   h += `<h2>Mochila (${j.inv.length} de ${MAXINV})</h2>${l.length ? l.map(it => fichaItem(j, it, `<div class="g">${bot('Poner', 'equipa', it.i, 1)}${T2 ? bot(`Vender ${venta(it)}`, 'vendeC', it.i) : ''}</div>`)).join('') : '<small>Nada por ahora. Los enemigos sueltan equipo.</small>'}<div class="g c3 cifras">${Object.keys(FRASCO).map(f => `<div class="t"><i>${FRASCO[f][1]}</i><b>×${j.fra[f]}</b></div>`).join('')}</div>`; return h;
 }
 // La carta de cada clase: marco de su color, emblema, vida, mecánica propia y cuatro técnicas
@@ -4948,10 +5016,10 @@ function pintaCampana(g, k) { // todo el móvil durante la campaña
   const b = enBat(g, k), lucha2 = !!(bt && ((b && !b.fin) || bt.anda)), vic = j.vic && !lucha2 && (!bt || bt.listo || !bt.id), apr = !lucha2 && !vic && (j.pen.length > 0 || pasivasDe(j).length < huecosPas(j)), mapa2 = !lucha2 && !vic && !apr && ui.tab === 'Aventura' && g.fase === 'mapa' && !ayuda;
   ui.eraMio = !!(b && !b.fin && !bt.anda && j.vi > 0 && !b.ac[k] && !enCamino(j)); if (ui.eraMio && !era && bt && bt.ks.length > 1) vibra(40);
   if (b && ui.eraBat !== b.id) { ui.eraBat = b.id; ui.tab = 'Aventura'; ui.saco = false; ui.ali = null; $('pag').scrollTop = 0; }
-  $('nav').style.display = ''; $('marco').style.display = mapa2 ? '' : 'none';
+  $('nav').style.display = ''; $('marco').style.display = mapa2 ? '' : 'none'; $('movil').classList.toggle('mapc', mapa2); $('gran').classList.toggle('si', granM()); $('movil').classList.toggle('mgran', mapa2 && granM()); if (mapa2 && granM()) $('cab').style.display = 'none';
   const pant = ['C', g.fase === 'escena', ui.tab, lucha2, !!vic, apr, ayuda, g.acto, ui.lleva, !!ui.vtit].join(); const cp9 = 'g' + (mapa2 ? '' : ' llena') + (ui.pant !== pant ? ' anim' : ''); if (ui.pant !== pant || !pag.className.startsWith(cp9)) pag.className = cp9; if (ui.pant !== pant) pag.scrollTop = 0; ui.pant = pant;
   $('cab').innerHTML = `${cara(j.cl, 'cabe')}<div class="crece"><b>${j.n}</b><small class="tcab">${nomTit(j)}</small><div class="bv"><i style="width:${anchoV(j.vi, vidaMax(j))}%;background:${colorV(anchoV(j.vi, vidaMax(j)))}"></i></div></div><span class="d">Nv ${j.nv}</span><span class="d">🪙${j.m}</span><button data-a="ayuda" aria-label="Cómo se juega">?</button>`;
-  $('nav').style.gridTemplateColumns = 'repeat(5, 1fr)'; const pun = { 'Técnicas': j.pts > 0 || j.pen.length || pasivasDe(j).length < huecosPas(j), 'Mochila': enTienda(g, k) || j.inv.some(it => poder(conItem(j, it)) > poder(j) * 1.03), 'Héroe': ESTILO[j.cl] && j.nv >= 3 && !j.est };
+  $('nav').style.gridTemplateColumns = 'repeat(5, 1fr)'; const pun = { 'Aventura': !!j.of, 'Técnicas': j.pts > 0 || j.pen.length || pasivasDe(j).length < huecosPas(j), 'Mochila': enTienda(g, k) || (j.frag || []).some(f => compradores(g, k, f).length) || j.inv.some(it => poder(conItem(j, it)) > poder(j) * 1.03), 'Héroe': ESTILO[j.cl] && j.nv >= 3 && !j.est };
   $('nav').innerHTML = TABC.map(t => `<button data-a="tabC" data-x="${t}" class="${ui.tab === t && !ayuda ? 'si' : ''}"><span class="ni">${{ Aventura: lucha2 ? '⚔️' : '🗺️', 'Héroe': CLASE[j.cl].i, 'Técnicas': '📖', 'Colección': COLEC[j.cl][1], Mochila: '🎒' }[t]}</span>${t === 'Colección' ? COLEC[j.cl][0] : t}${pun[t] ? '<i></i>' : ''}</button>`).join('');
   if (ayuda) { pag.innerHTML = pagAyuda(g, k) ; return; }
   if (mapa2) { pintaCasillas(document.querySelector('#mapa svg'), g, k); if (ui.centra) { ui.centra = false; setTimeout(() => { acerca(1); $('mapa').scrollLeft = CENTRO[j.pos][0] - $('mapa').clientWidth / 2; $('mapa').scrollTop = CENTRO[j.pos][1] - $('mapa').clientHeight / 2; }, 30); } }
@@ -4970,7 +5038,7 @@ Object.assign(TOCA, {
   hab: (g, k, x) => { const b = enBat(g, k); if (!b || b.ac[k]) return; if (HAB[x].o === 'aliado' && bt.ks.filter(q => g.j[q].vi > 0).length > 1) { ui.ali = x; return; } pide('hab', x, HAB[x].o === 'aliado' ? k : ui.obj); },
   aAli: (g, k, x) => { const h = ui.ali; ui.ali = null; if (x !== '') pide('hab', h, +x); }, saco: (g, k, x) => { ui.saco = !!x; }, usaF: (g, k, x) => { ui.saco = false; pide('fra', x); }, huye: () => pide('huye'), cubreC: () => pide('cubre'), liberaC: (g, k, x) => pide('libera', x), escenaC: (g, k, x) => pide('escena', x), pasa: (g, k) => { const j = g.j[k], h = j.hab.find(x => HAB[x].c === 0) || 'basico'; pide('hab', h, ui.obj); },
   pasivaC: (g, k, x) => pide('pasiva', x), donC: () => pide('don'), tituloC: (g, k, x) => pide('titulo', x), presa: () => pide('presa'), cierraV: (g, k) => { ui.vicV = g.j[k].vic && g.j[k].vic.id; bt = null; pide('sigue'); }, cambiaH: (g, k, x, y) => { ui.lleva = null; pide('cambia', x, y); }, dejaH: (g, k, x) => pide('deja', x), llevaH: (g, k, x) => { ui.lleva = x || null; $('pag').scrollTop = 0; }, mejoraH: (g, k, x) => pide('mejora', x), manualC: (g, k, x) => pide('manual', x),
-  estiloC: (g, k, x) => pide('estilo', x), activaC: (g, k, x) => pide('activa', x), equipa: (g, k, x) => pide('equipa', x), vendeC: (g, k, x) => pide('vende', x), compraC: (g, k, x) => pide('compra', x), frascoC: (g, k, x) => pide('frasco', x), otrasC: () => pide('otras'), hueco: (g, k, x) => { ui.hueco = ui.hueco === +x ? null : +x; }
+  estiloC: (g, k, x) => pide('estilo', x), activaC: (g, k, x) => pide('activa', x), equipa: (g, k, x) => pide('equipa', x), vendeC: (g, k, x) => pide('vende', x), frgC: (g, k, x) => { ui.frg = ui.frg === +x ? null : +x; }, regalaC: (g, k, x) => pide('regala', ...x.split(':')), ofreceC: (g, k, x) => pide('ofreceF', ...x.split(':')), respC: (g, k, x) => pide('respF', x), vendeFC: (g, k, x) => pide('vendeF', x), compraC: (g, k, x) => pide('compra', x), frascoC: (g, k, x) => pide('frasco', x), otrasC: () => pide('otras'), hueco: (g, k, x) => { ui.hueco = ui.hueco === +x ? null : +x; }
 });
 
 // ---- iPad
@@ -5052,6 +5120,7 @@ if (mesa) { // el 3D y las guaridas solo se cargan en el iPad
   };
   document.head.appendChild(s);
 }
+ 
 if (!mesa) pideNombre();
 entrada.then(() => {
   let antes = '';
@@ -5073,4 +5142,4 @@ entrada.then(() => {
 </script>
 </body>
 </html>
-ç
+
